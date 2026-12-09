@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { sized } from '../../shared/images.ts'
 import type { ProductCard as Card } from '../../shared/shop.ts'
+import { useChat } from '../chat/context.ts'
 import { ProductGrid, Stars } from '../components/shop.tsx'
 import { pad, useCountdown } from '../lib/countdown.ts'
 import { useApi } from '../lib/useApi.ts'
@@ -19,6 +20,7 @@ const SYLVIE_PROMPTS = ['A cotton kurta under ₹1,500 for office', 'Earbuds wit
 
 export function Home() {
   const { data, loading } = useApi<HomeData>('catalog/home')
+  const { setOpen, send } = useChat()
   const hero = data?.bestsellers.slice(0, 3) ?? []
 
   return (
@@ -35,9 +37,9 @@ export function Home() {
             <Link to="/shop" className="rounded-full bg-ink px-6 py-3 font-medium text-paper hover:bg-charcoal">
               Shop now
             </Link>
-            <a href="#ask-sylvie" className="rounded-full border border-neutral-300 px-6 py-3 font-medium hover:border-ink">
+            <button onClick={() => setOpen(true)} className="rounded-full border border-neutral-300 px-6 py-3 font-medium hover:border-ink">
               Ask Sylvie
-            </a>
+            </button>
           </div>
           <dl className="mt-12 grid max-w-md grid-cols-3 gap-6 border-t border-neutral-200 pt-6">
             {[
@@ -117,14 +119,16 @@ export function Home() {
             <p className="text-xs uppercase tracking-[0.3em] text-saffron">Meet Sylvie</p>
             <h2 className="mt-4 font-display text-5xl font-light leading-tight">Ask for what you want, the way you'd say it.</h2>
             <p className="mt-6 max-w-md text-neutral-400">Sylvie finds products by colour, budget and occasion, checks reviews for sizing, tracks your orders and sorts out returns. Chat with her or give her a call from your browser.</p>
-            <p className="mt-6 text-sm text-neutral-500">Sylvie is arriving soon in this demo.</p>
+            <p className="mt-6 text-sm text-neutral-500">Tap a question to try it. Voice calls are coming soon.</p>
           </div>
           <ul className="grid content-center gap-3">
             {SYLVIE_PROMPTS.map((p) => (
-              <li key={p} className="rounded-2xl border border-white/10 bg-white/5 px-5 py-4 text-lg">
-                <span className="text-saffron">“</span>
-                {p}
-                <span className="text-saffron">”</span>
+              <li key={p}>
+                <button onClick={() => void send(p)} className="w-full rounded-2xl border border-white/10 bg-white/5 px-5 py-4 text-left text-lg hover:border-saffron/60 hover:bg-white/10">
+                  <span className="text-saffron">“</span>
+                  {p}
+                  <span className="text-saffron">”</span>
+                </button>
               </li>
             ))}
           </ul>

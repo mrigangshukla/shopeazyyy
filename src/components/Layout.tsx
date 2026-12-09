@@ -3,6 +3,8 @@ import { sized } from '../../shared/images.ts'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router'
 import { useAuth } from '../auth/context.ts'
 import { useCart } from '../cart/context.ts'
+import { useChat } from '../chat/context.ts'
+import { ChatWidget } from '../chat/ChatWidget.tsx'
 import { CartDrawer } from './CartDrawer.tsx'
 
 const NAV = [
@@ -13,32 +15,49 @@ const NAV = [
   { to: '/shop/home', label: 'Home' },
 ]
 
-function SearchBox({ onDone, className = '' }: { onDone?: () => void; className?: string }) {
+/** Header search. "Ask AI" mode sends the question to Sylvie instead of the keyword search. */
+function SearchBox({ onDone, className = '', id }: { onDone?: () => void; className?: string; id: string }) {
   const navigate = useNavigate()
+  const { send } = useChat()
   const [q, setQ] = useState('')
+  const [ai, setAi] = useState(false)
   const submit = (e: FormEvent) => {
     e.preventDefault()
     if (!q.trim()) return
-    navigate(`/shop?q=${encodeURIComponent(q.trim())}`)
+    if (ai) void send(q.trim(), 'search')
+    else navigate(`/shop?q=${encodeURIComponent(q.trim())}`)
     setQ('')
     onDone?.()
   }
   return (
     <form onSubmit={submit} role="search" className={`relative ${className}`}>
-      <label htmlFor="site-search" className="sr-only">
-        Search products
+      <label htmlFor={id} className="sr-only">
+        {ai ? 'Ask Sylvie to find products' : 'Search products'}
       </label>
-      <svg className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
-        <circle cx="11" cy="11" r="7" />
-        <path d="M20 20l-3.5-3.5" />
-      </svg>
+      {ai ? (
+        <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-saffron-dark" aria-hidden>✦</span>
+      ) : (
+        <svg className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+          <circle cx="11" cy="11" r="7" />
+          <path d="M20 20l-3.5-3.5" />
+        </svg>
+      )}
       <input
-        id="site-search"
+        id={id}
         value={q}
         onChange={(e) => setQ(e.target.value)}
-        placeholder="Search kurtas, earbuds, books…"
-        className="w-full rounded-full border border-neutral-300 bg-mist py-2 pl-9 pr-4 text-sm outline-none focus:border-ink focus:bg-paper"
+        placeholder={ai ? 'e.g. running shoes under ₹3,000' : 'Search kurtas, earbuds, books…'}
+        className={`w-full rounded-full border bg-mist py-2 pl-9 pr-20 text-sm outline-none focus:bg-paper ${ai ? 'border-saffron focus:border-saffron-dark' : 'border-neutral-300 focus:border-ink'}`}
       />
+      <button
+        type="button"
+        onClick={() => setAi((v) => !v)}
+        aria-pressed={ai}
+        className={`absolute right-1 top-1/2 -translate-y-1/2 rounded-full px-2.5 py-1 text-xs font-medium ${ai ? 'bg-saffron text-ink' : 'text-neutral-600 hover:bg-neutral-200'}`}
+        title={ai ? 'Back to keyword search' : 'Describe what you want and Sylvie finds it'}
+      >
+        ✦ Ask AI
+      </button>
     </form>
   )
 }
@@ -78,7 +97,7 @@ export function Layout() {
               </NavLink>
             ))}
           </nav>
-          <SearchBox className="mx-4 hidden max-w-xs flex-1 md:block" />
+          <SearchBox id="site-search" className="mx-4 hidden max-w-sm flex-1 md:block" />
           <div className="flex items-center gap-2 text-sm">
             <CartButton />
             {loading ? (
@@ -111,7 +130,7 @@ export function Layout() {
         </div>
         {open && (
           <nav className="border-t border-neutral-200 px-4 py-3 lg:hidden" aria-label="Mobile">
-            <SearchBox onDone={() => setOpen(false)} className="mb-2 md:hidden" />
+            <SearchBox id="site-search-mobile" onDone={() => setOpen(false)} className="mb-2 md:hidden" />
             {[...NAV, ...(user ? [] : [{ to: '/signin', label: 'Sign in' }, { to: '/signup', label: 'Create account' }])].map((n) => (
               <Link key={n.to} to={n.to} onClick={() => setOpen(false)} className="block py-2 text-neutral-700">
                 {n.label}
@@ -125,6 +144,7 @@ export function Layout() {
         <Outlet />
       </main>
       <CartDrawer />
+      <ChatWidget />
 
       <footer className="bg-ink text-neutral-400">
         <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-10 text-sm sm:flex-row sm:items-center sm:justify-between sm:px-6">

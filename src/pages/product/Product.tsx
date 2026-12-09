@@ -4,6 +4,7 @@ import { sized } from '../../../shared/images.ts'
 import { FREE_DELIVERY_THRESHOLD } from '../../../shared/orders.ts'
 import { discountPercent, MAX_QTY, type ProductDetail, type Review } from '../../../shared/shop.ts'
 import { useCart } from '../../cart/context.ts'
+import { AskSylvie } from '../../chat/AskSylvie.tsx'
 import { ReportButton } from '../../components/ReportButton.tsx'
 import { Price, Stars } from '../../components/shop.tsx'
 import { WriteReview } from './WriteReview.tsx'
@@ -206,6 +207,8 @@ function ProductView({ p }: { p: ProductDetail }) {
               <strong>Payment:</strong> UPI, cards or cash on delivery.
             </li>
           </ul>
+
+          <AskSylvie text={`About the ${p.name}: `} label="Ask Sylvie about this" />
 
           <div className="mt-8">
             <h2 className="text-sm font-medium">About this item</h2>
