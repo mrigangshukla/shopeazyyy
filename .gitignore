@@ -28,3 +28,6 @@ dist-ssr
 .netlify
 
 .neon
+
+# Generated from prompts/*.md
+netlify/lib/ai/prompts.gen.ts

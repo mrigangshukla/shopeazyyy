@@ -39,6 +39,8 @@ export default async (req: Request): Promise<Response> =>
     const sql = db()
     const id = new URL(req.url).pathname.replace(/^\/api\/orders\/?/, '')
     const now = new Date()
+    // Moves picked-up returns and due refunds along (fast demo timeline; see 006_sylvie.sql).
+    await sql`SELECT settle_returns()`
 
     if (!id) {
       const rows = (await sql`SELECT o.*, (SELECT json_agg(json_build_object('name', i.name, 'image', p.image, 'qty', i.qty) ORDER BY i.id)

@@ -37,7 +37,10 @@ async function send(res: ServerResponse, response: Response): Promise<void> {
   response.headers.forEach((value, key) => { if (key !== 'set-cookie') res.setHeader(key, value) })
   const cookies = response.headers.getSetCookie()
   if (cookies.length) res.setHeader('set-cookie', cookies)
-  res.end(Buffer.from(await response.arrayBuffer()))
+  // Pass the body through as it arrives, so streamed replies (Sylvie) stream in dev too.
+  if (!response.body) return void res.end()
+  for await (const chunk of response.body) res.write(chunk)
+  res.end()
 }
 
 export function netlifyFunctions(): Plugin {
@@ -45,6 +48,11 @@ export function netlifyFunctions(): Plugin {
     name: 'shopeazyyy-netlify-functions',
     apply: 'serve',
     configureServer(server) {
+      // Rebuild netlify/lib/ai/prompts.gen.ts when a prompt changes.
+      server.watcher.add('prompts')
+      server.watcher.on('change', (file) => {
+        if (/[\\/]prompts[\\/][^\\/]+\.md$/.test(file)) void import('./build-prompts.ts').then((m) => m.buildPrompts())
+      })
       server.middlewares.use(async (req, res, next) => {
         const pathname = (req.url ?? '').split('?')[0]
         if (!pathname.startsWith('/api/')) return next()

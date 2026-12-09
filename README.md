@@ -35,4 +35,15 @@ Images are stored and served by Cloudinary. Product photos come from [Pixabay](h
 ## Marketplace and uploads
 Anyone signed in can open a shop at `/sell`, add listings (live immediately) and see their orders and demo earnings after a 10% commission. Photos (listings, shop logos, review photos, profile pictures) go straight from the browser to Cloudinary with a one-off signature from `/api/uploads/sign`; the server then checks the stored file's type and size before it can be used, and limits each person to 30 uploads an hour. Three reports from different people hide a photo everywhere it appears. With `.env.dev.local`, uploads go to the `UPLOAD_FOLDER` set there (`shopeazyyy/dev-uploads`), not the live site's folder.
 
+## Sylvie (the AI assistant)
+`POST /api/chat` streams Sylvie's reply as newline-delimited JSON (`shared/chat.ts`). The code is in `netlify/lib/ai/`:
+- **Provider chain** (`providers.ts`, `agent.ts`): Gemini → Groq → OpenRouter free models, several models per provider because free limits are per model. A rate limit, error, timeout or silence moves the same conversation to the next model; every reply is logged in `chat_turns` with each attempt and the reason for any switch. If every model fails, the customer gets "agents busy" and an automatic ticket.
+- **Prompts** (`prompts/base.md` + `prompts/<provider>.md`): a shared prompt plus a small overlay per provider, bundled into `netlify/lib/ai/prompts.gen.ts` before dev, build and test.
+- **Tools** (`tools.ts`): product search with value ranking and "Best pick" / "Picked for you" badges (`shared/recommend.ts`), product details, orders, cancel, return, add to cart, tickets, failed payments. Orders are scoped to the signed-in customer, or for guests to orders proven with order ID + email.
+- **Confirm before acting** (`actions.ts`): cancel, return, add-to-cart and ticket tools only propose; `confirm_action` runs a proposal only from a later customer message, enforced by the server.
+- **Policies** (`shared/policy.ts`): cancel until shipped; return within 7 days of delivery (not Books or Beauty); refunds to the original method, or to the store wallet for cash on delivery.
+- **Memory** (`context.ts`): each signed-in customer's profile (sizes, tastes, budget, language, past issues) and recent conversations go into the prompt.
+
+For testing, `AI_FORCE_PROVIDER=groq` uses only one provider and `AI_SIMULATE_DOWN=gemini` pretends a provider is out of quota.
+
 See [PLAN.md](PLAN.md) for the full plan.
