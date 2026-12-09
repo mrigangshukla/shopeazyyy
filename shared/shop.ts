@@ -17,14 +17,14 @@ export interface Review { id: string; author: string; rating: number; title: str
 export interface ProductDetail extends ProductCard {
   description: string; optionLabel: string | null; tags: string[]; images: string[]
   returnable: boolean; categoryName: string
-  seller: { id: string; slug: string; name: string; city: string; rating: number }
+  seller: { id: string; slug: string; name: string; city: string; rating: number; isSeed: boolean }
   variants: Variant[]
   ratingBreakdown: Record<1 | 2 | 3 | 4 | 5, number>
   fit: { runs_small: number; true_to_size: number; runs_large: number }
   reviews: Review[]
 }
 
-export interface Facets { colors: string[]; sizes: string[]; sellers: { id: string; name: string }[]; price: { min: number; max: number } }
+export interface Facets { colors: string[]; sizes: string[]; /** id is the shop's slug */ sellers: { id: string; name: string }[]; price: { min: number; max: number } }
 export interface ProductList { items: ProductCard[]; total: number; page: number; pages: number; facets: Facets }
 
 export interface CartLine {

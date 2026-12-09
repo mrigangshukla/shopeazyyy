@@ -43,6 +43,15 @@ export function Privacy() {
         <p>
           Go to <strong>Account → Delete account</strong>. Your account, orders, reviews, uploads, chats and Sylvie's profile of you are deleted immediately and permanently.
         </p>
+        <p className="mt-3">
+          If you opened a shop, listings nobody has bought are deleted. Listings that other people have ordered are taken off sale but kept, without your name, so their orders still make sense.
+        </p>
+      </Section>
+
+      <Section title="Photos you upload">
+        <p>
+          Review photos, shop logos, listing photos and profile pictures are public as soon as you upload them. Anyone signed in can report a photo; after three reports it is hidden until we look at it. Only upload photos you took or have the right to use, and avoid photos that show people's faces or personal details.
+        </p>
       </Section>
     </article>
   )

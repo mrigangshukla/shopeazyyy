@@ -21,7 +21,7 @@ export default async (req: Request): Promise<Response> =>
       const rows = (await sql.query(
         `SELECT ${LINE_COLUMNS}, x.qty FROM jsonb_to_recordset($1::jsonb) AS x("variantId" text, qty int)
          JOIN variants v ON v.id = x."variantId" JOIN products p ON p.id = v.product_id JOIN sellers s ON s.id = p.seller_id
-         WHERE NOT p.hidden`,
+         WHERE p.listed AND NOT v.retired`,
         [JSON.stringify(items)],
       )) as LineRow[]
       return json({ lines: rows.map(toLine) })
@@ -34,7 +34,7 @@ export default async (req: Request): Promise<Response> =>
         sql.query(
           `SELECT ${LINE_COLUMNS}, c.qty FROM cart_items c JOIN variants v ON v.id = c.variant_id
            JOIN products p ON p.id = v.product_id JOIN sellers s ON s.id = p.seller_id
-           WHERE c.user_id = $1 AND NOT p.hidden ORDER BY c.added_at`,
+           WHERE c.user_id = $1 AND p.listed ORDER BY c.added_at`,
           [user.id],
         ),
       ])) as [unknown, LineRow[]]
@@ -51,7 +51,7 @@ export default async (req: Request): Promise<Response> =>
           await sql`DELETE FROM cart_items WHERE user_id = ${user.id} AND variant_id = ${variantId}`
           return lines()
         }
-        const v = (await sql`SELECT v.stock FROM variants v JOIN products p ON p.id = v.product_id WHERE v.id = ${variantId} AND NOT p.hidden`) as { stock: number }[]
+        const v = (await sql`SELECT v.stock FROM variants v JOIN products p ON p.id = v.product_id WHERE v.id = ${variantId} AND p.listed AND NOT v.retired`) as { stock: number }[]
         if (!v.length) throw new HttpError(404, 'That item is no longer available.')
         if (v[0].stock < 1) throw new HttpError(409, 'Sorry, that one just sold out.')
         const capped = Math.min(qty, v[0].stock)
@@ -70,7 +70,7 @@ export default async (req: Request): Promise<Response> =>
           await sql.query(
             `INSERT INTO cart_items (user_id, variant_id, qty)
              SELECT $1, v.id, least(x.qty, ${MAX_QTY}, v.stock) FROM jsonb_to_recordset($2::jsonb) AS x("variantId" text, qty int)
-             JOIN variants v ON v.id = x."variantId" WHERE v.stock > 0
+             JOIN variants v ON v.id = x."variantId" WHERE v.stock > 0 AND NOT v.retired
              ON CONFLICT (user_id, variant_id) DO UPDATE
                SET qty = least(cart_items.qty + EXCLUDED.qty, ${MAX_QTY}, (SELECT stock FROM variants WHERE id = EXCLUDED.variant_id))`,
             [user.id, JSON.stringify(items)],

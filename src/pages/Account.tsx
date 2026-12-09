@@ -1,7 +1,9 @@
 import { useState, type FormEvent } from 'react'
-import { Navigate, useNavigate } from 'react-router'
+import { Link, Navigate, useNavigate } from 'react-router'
+import { sized } from '../../shared/images.ts'
 import { useAuth } from '../auth/context.ts'
 import { Button, Field, FormError } from '../components/Field.tsx'
+import { ImagePicker } from '../components/ImagePicker.tsx'
 import { api, ApiError } from '../lib/api.ts'
 import { formatINR } from '../lib/format.ts'
 
@@ -35,7 +37,19 @@ export function Account() {
         </p>
       )}
 
-      <section className="mt-10 rounded-2xl border border-neutral-200 p-6">
+      <ProfilePicture />
+
+      <section className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-mist p-6">
+        <div>
+          <h2 className="text-lg font-medium">Sell on ShopEazyyy</h2>
+          <p className="mt-1 text-sm text-neutral-600">Open your own shop, list products and see your orders and earnings.</p>
+        </div>
+        <Link to="/sell" className="rounded-lg bg-ink px-4 py-2.5 text-sm font-medium text-paper hover:bg-charcoal">
+          Seller dashboard
+        </Link>
+      </section>
+
+      <section className="mt-6 rounded-2xl border border-neutral-200 p-6">
         <h2 className="text-lg font-medium">Details</h2>
         <dl className="mt-4 grid gap-4 text-sm sm:grid-cols-2">
           <Item label="Username" value={user.username} />
@@ -54,6 +68,47 @@ export function Account() {
         </>
       )}
     </div>
+  )
+}
+
+function ProfilePicture() {
+  const { user, setUser } = useAuth()
+  const [error, setError] = useState<string>()
+  const [busy, setBusy] = useState(false)
+  if (!user) return null
+
+  const save = async (urls: string[]) => {
+    setBusy(true)
+    setError(undefined)
+    try {
+      const r = await api<{ user: NonNullable<typeof user> }>('uploads/avatar', { body: { url: urls[0] ?? null } })
+      setUser(r.user)
+    } catch (err) {
+      setError((err as Error).message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <section className="mt-10 flex flex-wrap items-start gap-6 rounded-2xl border border-neutral-200 p-6" aria-labelledby="pic-h">
+      {user.avatar ? (
+        <img src={sized(user.avatar, 192)} alt="Your profile picture" className="h-24 w-24 rounded-full bg-mist object-cover" />
+      ) : (
+        <span className="grid h-24 w-24 place-items-center rounded-full bg-ink font-display text-4xl uppercase text-paper" aria-hidden>
+          {(user.name ?? user.username).charAt(0)}
+        </span>
+      )}
+      <div className="flex-1">
+        <h2 id="pic-h" className="text-lg font-medium">
+          Profile picture
+        </h2>
+        <p className="mt-1 text-sm text-neutral-600">Shown in the header. Optional.</p>
+        <div className="mt-3" aria-busy={busy}>
+          <ImagePicker kind="avatar" label="Choose a photo" max={1} value={user.avatar ? [user.avatar] : []} onChange={save} error={error} />
+        </div>
+      </div>
+    </section>
   )
 }
 

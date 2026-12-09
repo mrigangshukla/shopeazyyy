@@ -6,6 +6,7 @@ import {
   afterFailedLogin, changePasswordSchema, clearSessionCookie, deleteSchema, isLocked, minutesLeft,
   sessionCookie, signInSchema, signUpSchema,
 } from '../../shared/auth/rules.ts'
+import { destroy } from '../lib/cloudinary.ts'
 import { db } from '../lib/db.ts'
 import { body, handle, HttpError, isSecure, json } from '../lib/http.ts'
 import { createSession, currentUser, endOtherSessions, endSession, publicUser, requireUser, type UserRow } from '../lib/session.ts'
@@ -86,9 +87,27 @@ export default async (req: Request): Promise<Response> =>
         if (u.is_demo) throw new HttpError(403, DEMO_BLOCKED)
         const input = await body(req, deleteSchema)
         if (!(await verifyPassword(input.password, u.password_hash))) throw new HttpError(400, 'That password is wrong.', { password: 'That password is wrong.' })
-        // Orders, chats, persona, sessions and uploads go with the account (ON DELETE CASCADE);
+        // Orders, chats, persona, sessions and upload records go with the account (ON DELETE CASCADE);
         // reviews would otherwise stay up under the person's name, so delete those explicitly.
-        await sql.transaction([sql`DELETE FROM reviews WHERE user_id = ${u.id}`, sql`DELETE FROM users WHERE id = ${u.id}`])
+        // A shop's listings that other people bought must stay for their orders: they are paused and
+        // the shop is detached from the account; listings nobody bought are deleted.
+        const [shop] = (await sql`SELECT id FROM sellers WHERE user_id = ${u.id}`) as { id: string }[]
+        const photos = (await sql`SELECT public_id, url FROM uploads WHERE user_id = ${u.id}`) as { public_id: string; url: string }[]
+        await sql.transaction([
+          sql`DELETE FROM orders WHERE user_id = ${u.id}`,
+          sql`DELETE FROM reviews WHERE user_id = ${u.id}`,
+          ...(shop
+            ? [
+                sql`DELETE FROM products p WHERE p.seller_id = ${shop.id} AND NOT EXISTS (SELECT 1 FROM order_items oi WHERE oi.product_id = p.id)`,
+                sql`UPDATE products SET paused = true WHERE seller_id = ${shop.id}`,
+                sql`UPDATE sellers SET user_id = NULL, logo = NULL, description = 'This shop has closed.' WHERE id = ${shop.id}`,
+              ]
+            : []),
+          sql`DELETE FROM users WHERE id = ${u.id}`,
+        ])
+        // photos of kept listings stay so past orders still show them; everything else is deleted
+        const kept = shop ? new Set(((await sql`SELECT unnest(image || images) AS url FROM products WHERE seller_id = ${shop.id}`) as { url: string }[]).map((r) => r.url)) : new Set<string>()
+        await Promise.all(photos.filter((p) => !kept.has(p.url)).map((p) => destroy(p.public_id)))
         return json({ ok: true }, 200, { 'set-cookie': clearSessionCookie(isSecure(req)) })
       }
 
