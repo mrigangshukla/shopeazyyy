@@ -44,6 +44,8 @@ Anyone signed in can open a shop at `/sell`, add listings (live immediately) and
 - **Policies** (`shared/policy.ts`): cancel until shipped; return within 7 days of delivery (not Books or Beauty); refunds to the original method, or to the store wallet for cash on delivery.
 - **Memory** (`context.ts`): each signed-in customer's profile (sizes, tastes, budget, language, past issues) and recent conversations go into the prompt.
 
+In the browser (`src/chat/`), the "Ask Sylvie" panel streams her replies, shows product cards with their badges, and turns a proposal into Yes/No buttons (they just send "yes"/"no", so the server's rule still applies). The header search has an "Ask AI" mode, and product and order pages have shortcuts that open the chat with a question started. The chat comes back after a reload; signing out forgets it.
+
 For testing, `AI_FORCE_PROVIDER=groq` uses only one provider and `AI_SIMULATE_DOWN=gemini` pretends a provider is out of quota.
 
 See [PLAN.md](PLAN.md) for the full plan.

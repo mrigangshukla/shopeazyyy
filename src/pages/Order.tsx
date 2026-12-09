@@ -6,6 +6,7 @@ import { useAuth } from '../auth/context.ts'
 import { formatINR } from '../lib/format.ts'
 import { useApi } from '../lib/useApi.ts'
 import { NotFound } from './NotFound.tsx'
+import { AskSylvie } from '../chat/AskSylvie.tsx'
 
 interface OrderData {
   id: string; status: 'placed' | 'shipped' | 'out_for_delivery' | 'delivered' | 'cancelled'; total: number; subtotal: number; deliveryFee: number
@@ -63,7 +64,10 @@ export function Order() {
           <p className="text-sm text-neutral-500">Order {o.id}</p>
           <h2 className="font-display text-4xl font-light">{STATUS_TEXT[o.status]}</h2>
         </div>
-        <p className="text-sm text-neutral-500">Placed {time(o.placedAt)}</p>
+        <div className="text-right">
+          <p className="text-sm text-neutral-500">Placed {time(o.placedAt)}</p>
+          <AskSylvie text={`I need help with order ${o.id}: `} label="Help with this order" />
+        </div>
       </div>
 
       {o.status === 'cancelled' ? (

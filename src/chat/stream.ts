@@ -1,0 +1,118 @@
+// Reading Sylvie's streamed reply (newline-delimited JSON) and folding its events into one message.
+import type { ChatEvent } from '../../shared/chat.ts'
+
+export type ChatProduct = Extract<ChatEvent, { type: 'products' }>['items'][number]
+
+/** Sylvie's reply as it builds up. */
+export interface Reply {
+  text: string
+  /** Where the current step's text starts: a 'reset' drops everything after it. */
+  mark: number
+  status: string | null
+  products: ChatProduct[]
+  action: { id: string; summary: string } | null
+  ticketId: string | null
+  error: string | null
+  tools: string[]
+  done: boolean
+}
+
+export const emptyReply = (): Reply => ({ text: '', mark: 0, status: 'Thinking…', products: [], action: null, ticketId: null, error: null, tools: [], done: false })
+
+const TOOL_STATUS: Record<string, string> = {
+  search_products: 'Searching products…',
+  get_product: 'Looking at the product…',
+  list_orders: 'Checking your orders…',
+  get_order: 'Checking your order…',
+  verify_order: 'Verifying your order…',
+  cancel_items: 'Checking what can be cancelled…',
+  return_item: 'Checking the return…',
+  add_to_cart: 'Checking stock…',
+  create_ticket: 'Preparing a ticket…',
+  confirm_action: 'On it…',
+  payment_issues: 'Checking your payments…',
+  list_tickets: 'Checking your tickets…',
+}
+
+export function applyEvent(r: Reply, e: ChatEvent): Reply {
+  switch (e.type) {
+    case 'text':
+      return { ...r, text: r.text + e.delta, status: null }
+    case 'reset':
+      // That provider failed mid-reply; another one is starting this step again.
+      return { ...r, text: r.text.slice(0, r.mark), status: 'Thinking…' }
+    case 'tool':
+      return { ...r, mark: r.text.length, status: TOOL_STATUS[e.name] ?? 'Working on it…', tools: [...r.tools, e.name] }
+    case 'products':
+      return { ...r, products: [...r.products.filter((p) => !e.items.some((x) => x.id === p.id)), ...e.items] }
+    case 'action':
+      return { ...r, action: { id: e.id, summary: e.summary } }
+    case 'done':
+      return { ...r, status: null, done: true, ticketId: e.ticketId ?? null }
+    case 'error':
+      return { ...r, status: null, done: true, error: e.message }
+    default:
+      return r
+  }
+}
+
+/** Reads the response body line by line and calls onEvent for each event. */
+export async function readEvents(res: Response, onEvent: (e: ChatEvent) => void): Promise<void> {
+  if (!res.body) return
+  const reader = res.body.getReader()
+  const decoder = new TextDecoder()
+  let buf = ''
+  const emit = (line: string) => {
+    if (!line.trim()) return
+    try {
+      onEvent(JSON.parse(line) as ChatEvent)
+    } catch {
+      // ignore a malformed line rather than losing the whole reply
+    }
+  }
+  for (;;) {
+    const { value, done } = await reader.read()
+    if (done) break
+    buf += decoder.decode(value, { stream: true })
+    let nl: number
+    while ((nl = buf.indexOf('\n')) >= 0) {
+      emit(buf.slice(0, nl))
+      buf = buf.slice(nl + 1)
+    }
+  }
+  emit(buf + decoder.decode())
+}
+
+/** Very small, safe formatting for Sylvie's text: paragraphs, "- " lists and **bold**. */
+export type Block = { kind: 'p'; spans: Span[] } | { kind: 'ul'; items: Span[][] }
+export type Span = { text: string; bold: boolean }
+
+export function spans(line: string): Span[] {
+  const out: Span[] = []
+  const re = /\*\*(.+?)\*\*/g
+  let last = 0
+  for (const m of line.matchAll(re)) {
+    if (m.index > last) out.push({ text: line.slice(last, m.index), bold: false })
+    out.push({ text: m[1], bold: true })
+    last = m.index + m[0].length
+  }
+  if (last < line.length) out.push({ text: line.slice(last), bold: false })
+  // leftover single asterisks (italics) are just dropped
+  return out.map((s) => ({ ...s, text: s.text.replace(/(^|\s)\*(\S[^*]*?)\*(?=\s|$|[.,!?])/g, '$1$2') }))
+}
+
+export function blocks(text: string): Block[] {
+  const out: Block[] = []
+  for (const raw of text.replace(/\r/g, '').split('\n')) {
+    const line = raw.trim()
+    const item = /^[-*•]\s+(.*)$/.exec(line) ?? /^\d+[.)]\s+(.*)$/.exec(line)
+    if (item) {
+      const prev = out[out.length - 1]
+      if (prev?.kind === 'ul') prev.items.push(spans(item[1]))
+      else out.push({ kind: 'ul', items: [spans(item[1])] })
+    } else if (line) {
+      out.push({ kind: 'p', spans: spans(line.replace(/^#+\s*/, '')) })
+    }
+  }
+  return out
+}

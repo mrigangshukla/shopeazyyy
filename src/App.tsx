@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router'
 import { AuthProvider } from './auth/AuthContext.tsx'
 import { CartProvider } from './cart/CartProvider.tsx'
+import { ChatProvider } from './chat/ChatProvider.tsx'
 import { Layout } from './components/Layout.tsx'
 import { Account } from './pages/Account.tsx'
 import { ForgotPassword } from './pages/auth/ForgotPassword.tsx'
@@ -33,6 +34,7 @@ export default function App() {
       <ScrollToTop />
       <AuthProvider>
         <CartProvider>
+          <ChatProvider>
           <Routes>
             <Route element={<Layout />}>
               <Route index element={<Home />} />
@@ -53,6 +55,7 @@ export default function App() {
               <Route path="*" element={<NotFound />} />
             </Route>
           </Routes>
+          </ChatProvider>
         </CartProvider>
       </AuthProvider>
     </BrowserRouter>
