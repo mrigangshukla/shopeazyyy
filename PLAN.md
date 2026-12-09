@@ -1,4 +1,4 @@
-﻿# ShopEazyyy: e-commerce store with "Sylvie", an AI support + shopping agent (chat + in-browser voice)
+# ShopEazyyy: e-commerce store with "Sylvie", an AI support + shopping agent (chat + in-browser voice)
 
 ## Context
 A public portfolio/demo: a fake Indian e-commerce store with an AI agent, **Sylvie**, that customers can chat with or "call" in the browser. She handles support (track, cancel, return, refund, failed payments, human handoff) and shopping help (natural-language suggestions ranked by value). All data is fake. Hosted on Netlify; code on a public GitHub repo `shopeazyyy`.
@@ -9,13 +9,13 @@ A public portfolio/demo: a fake Indian e-commerce store with an AI agent, **Sylv
 - 240 products, 8 categories: Men's, Women's, Footwear, Electronics, Home & Kitchen, Beauty, Sports, Books. INR, Indian names/cities/couriers.
 - Variants (stock per variant): clothing/footwear colour+size; electronics colour (+storage for some); home colour (+capacity); beauty shade/size; books paperback/hardcover; sports colour (+size for gloves/shoes).
 - Reviews with text (~3k), sales counts, MRP vs sale price.
-- Real stock photos per product, fetched once by keyword from the Pixabay API (Pexels paused new keys) and saved in the repo.
+- Real stock photos per product, found by keyword on Pixabay (Pexels paused new keys) and stored in Cloudinary.
 
 **Shared store (Neon Postgres)**
 - One shared inventory; atomic decrement so only one buyer gets the last unit.
 - Stock hold: cart does not reserve. "Proceed to pay" atomically reserves each variant for 10 minutes; success converts the hold to an order; failure, timeout or abandonment releases it (expired holds are ignored when counting available stock, so no cron is needed). If an item sold out while in the cart, checkout shows "only N left / sold out" and Sylvie can suggest alternatives.
 - Cancel restocks immediately; return restocks when "received".
-- Nightly reset of stock + demo accounts' orders; admin restock button. Real sign-ups and their orders persist.
+- Nightly reset (03:00 IST) of stock + everything the shared demo accounts created (orders, chats, tickets, uploads, listings); admin restock button. Real sign-ups and their data persist.
 
 **Accounts (own auth)**
 - Username + password + email required; name/phone optional; passwords hashed; "don't reuse a real password" note on sign-up.
@@ -56,7 +56,7 @@ A public portfolio/demo: a fake Indian e-commerce store with an AI agent, **Sylv
 **Engineering**
 - Vite + React + TypeScript, React Router, Tailwind; Netlify Functions; Neon Postgres.
 - Tests for core logic (stock race, policies, identity check, fallback chain, ranking) in GitHub Actions on every PR.
-- Public repo `shopeazyyy`; feature branches pushed by Claude, PRs opened by the user; Netlify auto-deploys (whatever `*.netlify.app` name is free).
+- Public repo `shopeazyyy`; feature branches pushed and PRs opened by Claude, merged by the user; Netlify auto-deploys (whatever `*.netlify.app` name is free).
 
 ## Extras (chosen)
 **Sylvie**
@@ -107,6 +107,16 @@ A public portfolio/demo: a fake Indian e-commerce store with an AI agent, **Sylv
 - Scheduled jobs use UTC: nightly reset at 21:30 UTC (03:00 IST).
 - Persona extraction and review summaries run as background jobs at low priority, so they don't eat the chat's free quota during busy moments.
 
+## Marketplace and images (added 2026-12-09)
+- **Cloudinary** stores every image. Seed photos: a script searches Pixabay and has Cloudinary copy each photo; products store the Cloudinary URL. The browser uploads directly to Cloudinary with a signature from a Netlify function (checks sign-in and permission); the API secret stays server-side. Images only, max 5 MB, auto-resized and compressed.
+- **Sellers**: any signed-in, verified user can switch on a seller profile (shop name, description, logo) and list products with variants, stock and photos; listings go live immediately. Admin can hide or delete listings.
+- Seller dashboard: their listings, stock, orders and fake earnings (sales minus 10% commission). Shipping follows the automatic timeline; returns and refunds follow store policy.
+- The 240 seed products belong to 8–10 invented Indian seller shops, each with a shop page and rating.
+- **Customer uploads**: review photos (up to 3), profile picture, chat attachments to Sylvie, return/damage proof photos.
+- Uploads are shown immediately (user's choice); every image has a "Report" button and admin can delete images from /admin.
+- Uploads and listings by the shared demo accounts are removed in the nightly reset.
+- Sylvie knows who sells each product, can answer seller questions and can look at attached images (vision model) when one is available.
+
 ## Platform constraints (checked in Netlify docs)
 - Synchronous and streaming functions: 60 s hard limit → the agent request carries a 50 s overall budget; per-provider timeout ~12 s so the whole chain fits; stream Sylvie's text to the browser.
 - Scheduled functions: 30 s limit → the nightly reset is a few set-based SQL statements. Order status is derived from timestamps on read (no per-minute cron needed for the fast timeline).
@@ -114,7 +124,7 @@ A public portfolio/demo: a fake Indian e-commerce store with an AI agent, **Sylv
 - Free plan is usage-metered (credits); fine at demo traffic.
 
 ## Accounts the user creates (keys go in Netlify env vars, never in code)
-Netlify, Neon, Google AI Studio (Gemini), Groq, OpenRouter, Brevo + new Gmail sender, Pixabay.
+Netlify, Neon, Google AI Studio (Gemini), Groq, OpenRouter, Brevo + new Gmail sender, Pixabay, Cloudinary.
 
 ## Later extras (after v1)
 - Help Center: FAQ/policy articles; Sylvie answers from them and links the article she used.
@@ -122,16 +132,17 @@ Netlify, Neon, Google AI Studio (Gemini), Groq, OpenRouter, Brevo + new Gmail se
 - Shopping: frequently bought together, recently viewed, loyalty coins (earn/spend, Sylvie explains balance), fake live tracking map.
 - Platform: installable PWA, Hindi UI option, dark mode, Sentry error tracking, SEO + share previews, live prompt A/B tests compared by 👍/👎.
 
-## Build order (one branch each; user opens the PRs)
+## Build order (one branch each; Claude opens the PRs, the user merges)
 **Version 1: launch first**
 0. Repo setup: rename folder, git init, GitHub repo, Tailwind/Router/Vitest, CI, Netlify link.
-1. Data: Neon schema + migrations; generator for 240 products/variants/reviews/customers/orders/personas/past chats; Pixabay photo script; seed.
+1. Data: Neon schema + migrations; generator for 240 products/variants/reviews/customers/orders/personas/past chats/sellers; Pixabay → Cloudinary photo script; seed.
 2. Auth: sign-up, verify, sign-in, sessions, throttling, reset via Brevo, demo logins, delete account, privacy page.
 3. Shop: home, listing + filters, product page, cart, checkout, fake payment, order timeline.
+3b. Marketplace + uploads: seller profiles and shop pages, listing form with photo upload, seller dashboard, Cloudinary signed uploads, profile pictures, review photos, report/delete images.
 4. Agent core: provider chain + per-provider prompt overlays, tools, policies, personas + memory, logging; `/api/chat`.
 5. Chat widget + "Ask AI" search bar.
 6. Voice call tab.
-7. Tickets loop, My orders/tickets, reviews, exchanges, invoice PDF, PIN-code estimate, "What Sylvie knows about me".
+7. Tickets loop, My orders/tickets, reviews (with photos), return/damage proof photos, chat image attachments, exchanges, invoice PDF, PIN-code estimate, "What Sylvie knows about me".
 8. Admin: log, replay, analytics, switches, provider report, tickets, restock/advance/reset; nightly reset (scheduled function).
 9. Eval suite + manipulation tests (first grading round when the user asks).
 10. Polish, mobile pass, deploy v1, README with diagram + GIF.
