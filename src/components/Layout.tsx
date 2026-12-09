@@ -1,11 +1,60 @@
-import { useState } from 'react'
-import { Link, NavLink, Outlet } from 'react-router'
+import { useState, type FormEvent } from 'react'
+import { Link, NavLink, Outlet, useNavigate } from 'react-router'
 import { useAuth } from '../auth/context.ts'
+import { useCart } from '../cart/context.ts'
+import { CartDrawer } from './CartDrawer.tsx'
 
 const NAV = [
-  { to: '/', label: 'Home' },
-  { to: '/shop', label: 'Shop' },
+  { to: '/shop', label: 'Shop all' },
+  { to: '/shop/womens', label: "Women's" },
+  { to: '/shop/mens', label: "Men's" },
+  { to: '/shop/electronics', label: 'Electronics' },
+  { to: '/shop/home', label: 'Home' },
 ]
+
+function SearchBox({ onDone, className = '' }: { onDone?: () => void; className?: string }) {
+  const navigate = useNavigate()
+  const [q, setQ] = useState('')
+  const submit = (e: FormEvent) => {
+    e.preventDefault()
+    if (!q.trim()) return
+    navigate(`/shop?q=${encodeURIComponent(q.trim())}`)
+    setQ('')
+    onDone?.()
+  }
+  return (
+    <form onSubmit={submit} role="search" className={`relative ${className}`}>
+      <label htmlFor="site-search" className="sr-only">
+        Search products
+      </label>
+      <svg className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+        <circle cx="11" cy="11" r="7" />
+        <path d="M20 20l-3.5-3.5" />
+      </svg>
+      <input
+        id="site-search"
+        value={q}
+        onChange={(e) => setQ(e.target.value)}
+        placeholder="Search kurtas, earbuds, books…"
+        className="w-full rounded-full border border-neutral-300 bg-mist py-2 pl-9 pr-4 text-sm outline-none focus:border-ink focus:bg-paper"
+      />
+    </form>
+  )
+}
+
+function CartButton() {
+  const { lines, setOpen } = useCart()
+  const count = lines.reduce((n, l) => n + l.qty, 0)
+  return (
+    <button onClick={() => setOpen(true)} className="relative rounded-full p-2 hover:bg-mist" aria-label={`Cart, ${count} items`}>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden>
+        <path d="M5 8h14l-1.2 11.1a2 2 0 0 1-2 1.9H8.2a2 2 0 0 1-2-1.9L5 8z" />
+        <path d="M9 8V6a3 3 0 0 1 6 0v2" />
+      </svg>
+      {count > 0 && <span className="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-saffron px-1 text-[11px] font-semibold text-ink">{count}</span>}
+    </button>
+  )
+}
 
 export function Layout() {
   const { user, loading } = useAuth()
@@ -21,32 +70,34 @@ export function Layout() {
           <Link to="/" className="font-display text-2xl tracking-tight">
             ShopEazyyy
           </Link>
-          <nav className="hidden items-center gap-8 text-sm sm:flex" aria-label="Main">
+          <nav className="hidden items-center gap-6 text-sm lg:flex" aria-label="Main">
             {NAV.map((n) => (
               <NavLink key={n.to} to={n.to} end className={({ isActive }) => (isActive ? 'font-medium text-ink' : 'text-neutral-600 hover:text-ink')}>
                 {n.label}
               </NavLink>
             ))}
           </nav>
-          <div className="flex items-center gap-3 text-sm">
+          <SearchBox className="mx-4 hidden max-w-xs flex-1 md:block" />
+          <div className="flex items-center gap-2 text-sm">
+            <CartButton />
             {loading ? (
               <span className="h-9 w-20" aria-hidden />
             ) : user ? (
               <Link to="/account" className="flex items-center gap-2 rounded-full border border-neutral-300 py-1 pl-1 pr-3 hover:border-ink">
                 <span className="grid h-7 w-7 place-items-center rounded-full bg-ink text-xs font-medium uppercase text-paper">{(user.name ?? user.username).charAt(0)}</span>
-                <span className="max-w-28 truncate">{user.name?.split(' ')[0] ?? user.username}</span>
+                <span className="hidden max-w-28 truncate sm:inline">{user.name?.split(' ')[0] ?? user.username}</span>
               </Link>
             ) : (
               <>
                 <Link to="/signin" className="hidden text-neutral-700 hover:text-ink sm:inline">
                   Sign in
                 </Link>
-                <Link to="/signup" className="rounded-full bg-ink px-4 py-2 font-medium text-paper hover:bg-charcoal">
+                <Link to="/signup" className="hidden rounded-full bg-ink px-4 py-2 font-medium text-paper hover:bg-charcoal sm:inline-block">
                   Sign up
                 </Link>
               </>
             )}
-            <button className="p-2 sm:hidden" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label="Menu">
+            <button className="p-2 lg:hidden" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label="Menu">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
                 {open ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
               </svg>
@@ -54,8 +105,9 @@ export function Layout() {
           </div>
         </div>
         {open && (
-          <nav className="border-t border-neutral-200 px-4 py-3 sm:hidden" aria-label="Mobile">
-            {[...NAV, ...(user ? [] : [{ to: '/signin', label: 'Sign in' }])].map((n) => (
+          <nav className="border-t border-neutral-200 px-4 py-3 lg:hidden" aria-label="Mobile">
+            <SearchBox onDone={() => setOpen(false)} className="mb-2 md:hidden" />
+            {[...NAV, ...(user ? [] : [{ to: '/signin', label: 'Sign in' }, { to: '/signup', label: 'Create account' }])].map((n) => (
               <Link key={n.to} to={n.to} onClick={() => setOpen(false)} className="block py-2 text-neutral-700">
                 {n.label}
               </Link>
@@ -67,6 +119,7 @@ export function Layout() {
       <main id="main" className="flex-1">
         <Outlet />
       </main>
+      <CartDrawer />
 
       <footer className="bg-ink text-neutral-400">
         <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-10 text-sm sm:flex-row sm:items-center sm:justify-between sm:px-6">

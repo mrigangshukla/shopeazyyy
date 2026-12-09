@@ -1,0 +1,96 @@
+import { Link } from 'react-router'
+import { sized } from '../../shared/images.ts'
+import { discountPercent, type ProductCard as Card } from '../../shared/shop.ts'
+import { formatINR } from '../lib/format.ts'
+
+export function Stars({ rating, size = 14, className = '' }: { rating: number; size?: number; className?: string }) {
+  const pct = Math.max(0, Math.min(100, (rating / 5) * 100))
+  const row = (fill: string) => (
+    <span className="flex" style={{ color: fill }}>
+      {[0, 1, 2, 3, 4].map((i) => (
+        <svg key={i} width={size} height={size} viewBox="0 0 20 20" fill="currentColor" aria-hidden>
+          <path d="M10 1.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L10 14.9l-5.2 2.7 1-5.8L1.5 7.7l5.9-.9z" />
+        </svg>
+      ))}
+    </span>
+  )
+  return (
+    <span className={`relative inline-flex ${className}`} role="img" aria-label={`${rating.toFixed(1)} out of 5 stars`}>
+      {row('#e5e5e5')}
+      <span className="absolute inset-0 overflow-hidden" style={{ width: `${pct}%` }}>
+        {row('#f28c28')}
+      </span>
+    </span>
+  )
+}
+
+export function Price({ price, mrp, size = 'md' }: { price: number; mrp: number; size?: 'md' | 'lg' }) {
+  const off = discountPercent(price, mrp)
+  return (
+    <span className="flex flex-wrap items-baseline gap-x-2">
+      <span className={size === 'lg' ? 'text-3xl font-semibold' : 'font-semibold'}>{formatINR(price)}</span>
+      {off > 0 && (
+        <>
+          <span className={`text-neutral-400 line-through ${size === 'lg' ? 'text-lg' : 'text-sm'}`}>
+            <span className="sr-only">MRP </span>
+            {formatINR(mrp)}
+          </span>
+          <span className={`font-medium text-green-700 ${size === 'lg' ? 'text-lg' : 'text-sm'}`}>{off}% off</span>
+        </>
+      )}
+    </span>
+  )
+}
+
+export function ProductCard({ p, eager = false }: { p: Card; eager?: boolean }) {
+  return (
+    <Link to={`/p/${p.slug}`} className="group block">
+      <div className="relative aspect-[4/5] overflow-hidden rounded-xl bg-mist">
+        <img
+          src={sized(p.image, 480)}
+          srcSet={`${sized(p.image, 320)} 320w, ${sized(p.image, 480)} 480w, ${sized(p.image, 720)} 720w`}
+          sizes="(min-width: 1024px) 22vw, (min-width: 640px) 30vw, 46vw"
+          alt=""
+          loading={eager ? 'eager' : 'lazy'}
+          className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]"
+        />
+        {!p.inStock && <span className="absolute left-3 top-3 rounded-full bg-ink/85 px-2.5 py-1 text-xs font-medium text-paper">Sold out</span>}
+        {p.inStock && discountPercent(p.price, p.mrp) >= 30 && (
+          <span className="absolute left-3 top-3 rounded-full bg-saffron px-2.5 py-1 text-xs font-semibold text-ink">{discountPercent(p.price, p.mrp)}% off</span>
+        )}
+      </div>
+      <div className="mt-3 space-y-1">
+        <p className="text-xs uppercase tracking-wider text-neutral-500">{p.sellerName}</p>
+        <h3 className="line-clamp-2 text-[15px] leading-snug group-hover:underline group-hover:underline-offset-4">{p.name}</h3>
+        {p.reviewCount > 0 && (
+          <p className="flex items-center gap-1.5 text-xs text-neutral-500">
+            <Stars rating={p.rating} size={12} />
+            <span>
+              {p.rating.toFixed(1)} ({p.reviewCount})
+            </span>
+          </p>
+        )}
+        <Price price={p.price} mrp={p.mrp} />
+      </div>
+    </Link>
+  )
+}
+
+export function CardSkeleton() {
+  return (
+    <div aria-hidden>
+      <div className="aspect-[4/5] animate-pulse rounded-xl bg-mist" />
+      <div className="mt-3 h-3 w-1/3 animate-pulse rounded bg-mist" />
+      <div className="mt-2 h-4 w-4/5 animate-pulse rounded bg-mist" />
+      <div className="mt-2 h-4 w-1/4 animate-pulse rounded bg-mist" />
+    </div>
+  )
+}
+
+export function ProductGrid({ products, loading, columns = 'lg:grid-cols-4' }: { products?: Card[]; loading?: boolean; columns?: string }) {
+  return (
+    <div className={`grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 ${columns}`}>
+      {loading && !products?.length ? Array.from({ length: 8 }, (_, i) => <CardSkeleton key={i} />) : products?.map((p, i) => <ProductCard key={p.id} p={p} eager={i < 4} />)}
+    </div>
+  )
+}
