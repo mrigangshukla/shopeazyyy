@@ -4,14 +4,16 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "vite --mode dev",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
     "test": "vitest run",
-    "db:migrate": "tsx --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/migrate.ts",
-    "db:seed": "tsx --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/seed.ts",
-    "photos": "tsx --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/fetch-photos.ts"
+    "db:migrate": "tsx --env-file-if-exists=.env --env-file-if-exists=.env.local --env-file-if-exists=.env.dev.local scripts/migrate.ts",
+    "db:seed": "tsx --env-file-if-exists=.env --env-file-if-exists=.env.local --env-file-if-exists=.env.dev.local scripts/seed.ts",
+    "photos": "tsx --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/fetch-photos.ts",
+    "db:migrate:prod": "tsx --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/migrate.ts",
+    "db:seed:prod": "tsx --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/seed.ts"
   },
   "dependencies": {
     "@neon/config": "^1.14.18",
