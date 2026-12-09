@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { sized } from '../../shared/images.ts'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router'
 import { useAuth } from '../auth/context.ts'
 import { useCart } from '../cart/context.ts'
@@ -84,7 +85,11 @@ export function Layout() {
               <span className="h-9 w-20" aria-hidden />
             ) : user ? (
               <Link to="/account" className="flex items-center gap-2 rounded-full border border-neutral-300 py-1 pl-1 pr-3 hover:border-ink">
-                <span className="grid h-7 w-7 place-items-center rounded-full bg-ink text-xs font-medium uppercase text-paper">{(user.name ?? user.username).charAt(0)}</span>
+                {user.avatar ? (
+                  <img src={sized(user.avatar, 64)} alt="" className="h-7 w-7 rounded-full bg-mist object-cover" />
+                ) : (
+                  <span className="grid h-7 w-7 place-items-center rounded-full bg-ink text-xs font-medium uppercase text-paper">{(user.name ?? user.username).charAt(0)}</span>
+                )}
                 <span className="hidden max-w-28 truncate sm:inline">{user.name?.split(' ')[0] ?? user.username}</span>
               </Link>
             ) : (
@@ -127,6 +132,9 @@ export function Layout() {
             <span className="font-display text-lg text-paper">ShopEazyyy</span> · A portfolio demo. All products, people and orders are fake.
           </p>
           <nav className="flex gap-6" aria-label="Footer">
+            <Link to="/sell" className="hover:text-paper">
+              Sell on ShopEazyyy
+            </Link>
             <Link to="/privacy" className="hover:text-paper">
               Privacy
             </Link>

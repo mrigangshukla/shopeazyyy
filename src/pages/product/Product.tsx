@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { sized } from '../../../shared/images.ts'
 import { FREE_DELIVERY_THRESHOLD } from '../../../shared/orders.ts'
 import { discountPercent, MAX_QTY, type ProductDetail, type Review } from '../../../shared/shop.ts'
 import { useCart } from '../../cart/context.ts'
+import { ReportButton } from '../../components/ReportButton.tsx'
 import { Price, Stars } from '../../components/shop.tsx'
+import { WriteReview } from './WriteReview.tsx'
 import { api } from '../../lib/api.ts'
 import { formatINR } from '../../lib/format.ts'
 import { useApi } from '../../lib/useApi.ts'
@@ -38,6 +40,8 @@ function ProductView({ p }: { p: ProductDetail }) {
   const gallery = [p.image, ...p.images]
   // never more than what's in stock for the chosen variant
   const qty = Math.max(1, Math.min(wantQty, variant?.stock || 1))
+  const [params] = useSearchParams()
+  const justListed = params.get('listed') === '1'
 
   useEffect(() => {
     document.title = `${p.name} · ShopEazyyy`
@@ -73,11 +77,19 @@ function ProductView({ p }: { p: ProductDetail }) {
         / <span className="text-neutral-700">{p.type}</span>
       </nav>
 
+      {justListed && (
+        <p role="status" className="mt-4 rounded-xl bg-green-50 px-4 py-3 text-sm text-green-800">
+          Your listing is live. <Link to="/sell" className="underline">Back to your dashboard</Link>
+        </p>
+      )}
+
       <div className="mt-6 grid gap-10 lg:grid-cols-2">
         <div>
           <div className="aspect-[4/5] overflow-hidden rounded-2xl bg-mist">
             <img src={sized(image, 1000)} alt={p.name} className="h-full w-full object-cover" />
           </div>
+          {/* photos in visitors' shops were uploaded by people, so anyone can report them */}
+          {!p.seller.isSeed && <ReportButton key={image} url={image} className="mt-2" />}
           {gallery.length > 1 && (
             <div className="mt-3 flex gap-3">
               {gallery.map((g) => (
@@ -91,7 +103,11 @@ function ProductView({ p }: { p: ProductDetail }) {
 
         <div>
           <p className="text-sm uppercase tracking-wider text-neutral-500">
-            {p.brand} · sold by <span className="text-ink">{p.seller.name}</span>, {p.seller.city}
+            {p.brand} · sold by{' '}
+            <Link to={`/shops/${p.seller.slug}`} className="text-ink underline-offset-4 hover:underline">
+              {p.seller.name}
+            </Link>
+            , {p.seller.city}
           </p>
           <h1 className="mt-2 font-display text-4xl font-light leading-tight">{p.name}</h1>
           {p.reviewCount > 0 && (
@@ -221,7 +237,8 @@ function Reviews({ p }: { p: ProductDetail }) {
   const [sort, setSort] = useState<'new' | 'high' | 'low'>('new')
   const [more, setMore] = useState(p.reviewCount > p.reviews.length)
   const [busy, setBusy] = useState(false)
-  const total = Object.values(p.ratingBreakdown).reduce((a, b) => a + b, 0)
+  const [added, setAdded] = useState(0)
+  const total = Object.values(p.ratingBreakdown).reduce((a, b) => a + b, 0) + added
 
   const load = async (s: typeof sort, offset: number) => {
     setBusy(true)
@@ -239,11 +256,19 @@ function Reviews({ p }: { p: ProductDetail }) {
       <h2 id="rev-h" className="font-display text-4xl font-light">
         Reviews
       </h2>
-      {total === 0 ? (
+      <WriteReview
+        p={p}
+        onPosted={(r) => {
+          setReviews((prev) => [r, ...prev])
+          setAdded((n) => n + 1)
+        }}
+      />
+      {reviews.length === 0 ? (
         <p className="mt-4 text-neutral-600">No reviews yet. Buy it and be the first to review it.</p>
       ) : (
         <div className="mt-8 grid gap-12 lg:grid-cols-[280px_1fr]">
-          <div>
+          {/* the summary comes from the server; a review just posted shows up in it on the next visit */}
+          <div hidden={p.reviewCount === 0}>
             <p className="font-display text-6xl">{p.rating.toFixed(1)}</p>
             <Stars rating={p.rating} size={18} className="mt-2" />
             <p className="mt-1 text-sm text-neutral-500">{total} reviews</p>
@@ -284,6 +309,18 @@ function Reviews({ p }: { p: ProductDetail }) {
                     <p className="font-medium">{r.title}</p>
                   </div>
                   <p className="mt-2 text-neutral-700">{r.body}</p>
+                  {r.images.length > 0 && (
+                    <ul className="mt-3 flex flex-wrap gap-3" aria-label="Photos from this review">
+                      {r.images.map((img) => (
+                        <li key={img}>
+                          <a href={sized(img, 1600)} target="_blank" rel="noreferrer">
+                            <img src={sized(img, 200)} alt={`Photo from ${r.author}`} className="h-24 w-24 rounded-lg bg-mist object-cover" loading="lazy" />
+                          </a>
+                          <ReportButton url={img} className="mt-1" />
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                   <p className="mt-2 text-xs text-neutral-500">
                     {r.author} · {new Date(r.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                     {r.verified && <span className="ml-2 text-green-700">✓ Verified purchase</span>}

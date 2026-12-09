@@ -4,17 +4,8 @@ import { filtersToParams, parseFilters, SORTS, type Filters, type ProductList, t
 import { ProductGrid } from '../components/shop.tsx'
 import { formatINR } from '../lib/format.ts'
 import { useApi } from '../lib/useApi.ts'
+import { STORE_CATEGORIES as CATEGORIES } from '../../shared/market.ts'
 
-const CATEGORIES = [
-  { id: 'womens', name: "Women's" },
-  { id: 'mens', name: "Men's" },
-  { id: 'footwear', name: 'Footwear' },
-  { id: 'electronics', name: 'Electronics' },
-  { id: 'home', name: 'Home & Kitchen' },
-  { id: 'beauty', name: 'Beauty' },
-  { id: 'sports', name: 'Sports' },
-  { id: 'books', name: 'Books' },
-]
 
 const PRICE_BANDS: { label: string; min?: number; max?: number }[] = [
   { label: 'Under ₹500', max: 499 },
@@ -54,7 +45,7 @@ export function Shop() {
     ...filters.sizes.map((s) => ({ label: `Size ${s}`, clear: () => update({ sizes: filters.sizes.filter((x) => x !== s) }) })),
     ...(filters.min !== undefined || filters.max !== undefined ? [{ label: priceLabel(filters), clear: () => update({ min: undefined, max: undefined }) }] : []),
     ...(filters.rating ? [{ label: `${filters.rating}★ & up`, clear: () => update({ rating: undefined }) }] : []),
-    ...(filters.seller ? [{ label: data?.facets.sellers.find((s) => slugOf(s.name) === filters.seller)?.name ?? 'Seller', clear: () => update({ seller: undefined }) }] : []),
+    ...(filters.seller ? [{ label: data?.facets.sellers.find((s) => s.id === filters.seller)?.name ?? 'Seller', clear: () => update({ seller: undefined }) }] : []),
     ...(filters.inStock ? [{ label: 'In stock', clear: () => update({ inStock: false }) }] : []),
   ]
 
@@ -175,7 +166,6 @@ export function Shop() {
   )
 }
 
-const slugOf = (name: string) => name.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 
 function priceLabel(f: Filters) {
   if (f.min !== undefined && f.max !== undefined) return `${formatINR(f.min)} – ${formatINR(f.max)}`
@@ -297,7 +287,7 @@ function FilterPanel({ filters, facets, update }: { filters: Filters; facets?: P
           <select value={filters.seller ?? ''} onChange={(e) => update({ seller: e.target.value || undefined })} className="w-full rounded-lg border border-neutral-300 bg-paper px-2 py-1.5">
             <option value="">All shops</option>
             {facets.sellers.map((s) => (
-              <option key={s.id} value={slugOf(s.name)}>
+              <option key={s.id} value={s.id}>
                 {s.name}
               </option>
             ))}

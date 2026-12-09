@@ -56,7 +56,7 @@ export default async (req: Request): Promise<Response> =>
         if (!addr.length) throw new HttpError(400, 'Choose a delivery address', { addressId: 'Choose a delivery address' })
         const cart = (await sql.query(
           `SELECT ${LINE_COLUMNS}, c.qty FROM cart_items c JOIN variants v ON v.id = c.variant_id JOIN products p ON p.id = v.product_id
-           JOIN sellers s ON s.id = p.seller_id WHERE c.user_id = $1 AND NOT p.hidden ORDER BY v.id`,
+           JOIN sellers s ON s.id = p.seller_id WHERE c.user_id = $1 AND p.listed ORDER BY v.id`,
           [user.id],
         )) as LineRow[]
         if (!cart.length) throw new HttpError(400, 'Your cart is empty.')

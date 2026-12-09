@@ -6,7 +6,7 @@ export const CARD_CTES = `
   r AS (SELECT product_id, avg(rating)::float AS avg, count(*)::int AS n FROM reviews GROUP BY product_id),
   v AS (SELECT product_id, sum(stock)::int AS stock,
           coalesce(array_agg(DISTINCT color) FILTER (WHERE color IS NOT NULL), '{}') AS colors
-        FROM variants GROUP BY product_id)`
+        FROM variants WHERE NOT retired GROUP BY product_id)`
 
 export const CARD_COLUMNS = `
   p.id, p.slug, p.name, p.brand, p.type, p.category_id, p.price, p.mrp, p.image, p.created_at,
@@ -46,7 +46,7 @@ export function toCard(r: CardRow): ProductCard {
 
 /** WHERE clause + params for a listing. Parameters are numbered from `start`. */
 export function listingWhere(f: Filters, start = 1): { where: string; params: unknown[] } {
-  const conds = ['NOT p.hidden']
+  const conds = ['p.listed']
   const params: unknown[] = []
   const add = (sql: (n: string) => string, value: unknown) => {
     params.push(value)
@@ -56,8 +56,8 @@ export function listingWhere(f: Filters, start = 1): { where: string; params: un
   if (f.q) add((n) => `(p.name ILIKE ${n} OR p.brand ILIKE ${n} OR p.type ILIKE ${n} OR array_to_string(p.tags, ' ') ILIKE ${n} OR s.name ILIKE ${n})`, `%${f.q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`)
   if (f.min !== undefined) add((n) => `p.price >= ${n}`, f.min)
   if (f.max !== undefined) add((n) => `p.price <= ${n}`, f.max)
-  if (f.colors.length) add((n) => `EXISTS (SELECT 1 FROM variants x WHERE x.product_id = p.id AND x.color = ANY(${n}))`, f.colors)
-  if (f.sizes.length) add((n) => `EXISTS (SELECT 1 FROM variants x WHERE x.product_id = p.id AND coalesce(x.size, x.option) = ANY(${n}))`, f.sizes)
+  if (f.colors.length) add((n) => `EXISTS (SELECT 1 FROM variants x WHERE x.product_id = p.id AND NOT x.retired AND x.color = ANY(${n}))`, f.colors)
+  if (f.sizes.length) add((n) => `EXISTS (SELECT 1 FROM variants x WHERE x.product_id = p.id AND NOT x.retired AND coalesce(x.size, x.option) = ANY(${n}))`, f.sizes)
   if (f.rating) add((n) => `coalesce(r.avg, 0) >= ${n}`, f.rating)
   if (f.seller) add((n) => `s.slug = ${n}`, f.seller)
   if (f.inStock) conds.push('coalesce(v.stock, 0) > 0')

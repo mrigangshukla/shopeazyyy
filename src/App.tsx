@@ -13,7 +13,10 @@ import { NotFound } from './pages/NotFound.tsx'
 import { Order } from './pages/Order.tsx'
 import { Privacy } from './pages/Privacy.tsx'
 import { Product } from './pages/product/Product.tsx'
+import { ListingForm } from './pages/sell/ListingForm.tsx'
+import { SellerDashboard } from './pages/sell/SellerDashboard.tsx'
 import { Shop } from './pages/Shop.tsx'
+import { ShopPage } from './pages/ShopPage.tsx'
 
 /** Start each new page at the top (but keep scroll for filter changes on the same page). */
 function ScrollToTop() {
@@ -38,6 +41,10 @@ export default function App() {
               <Route path="p/:slug" element={<Product />} />
               <Route path="checkout" element={<Checkout />} />
               <Route path="orders/:id" element={<Order />} />
+              <Route path="shops/:slug" element={<ShopPage />} />
+              <Route path="sell" element={<SellerDashboard />} />
+              <Route path="sell/listings/new" element={<ListingForm />} />
+              <Route path="sell/listings/:id" element={<ListingForm />} />
               <Route path="signin" element={<SignIn />} />
               <Route path="signup" element={<SignUp />} />
               <Route path="forgot-password" element={<ForgotPassword />} />

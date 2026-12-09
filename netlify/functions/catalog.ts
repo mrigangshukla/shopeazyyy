@@ -1,4 +1,4 @@
-// /api/catalog/*: home page sections, product listing with filters, product detail, more reviews.
+// /api/catalog/*: home page sections, product listing with filters, product detail, more reviews, shop pages.
 import type { Config } from '@netlify/functions'
 import { PAGE_SIZE, parseFilters, type Facets, type ProductDetail, type ProductList, type Review } from '../../shared/shop.ts'
 import { CARD_COLUMNS, CARD_CTES, CARD_JOINS, listingWhere, ORDER_BY, sortSizes, toCard, type CardRow } from '../lib/catalog-sql.ts'
@@ -20,6 +20,7 @@ export default async (req: Request): Promise<Response> =>
     if (section === 'products' && !slug) return json(await listing(url.searchParams), 200, CACHE)
     if (section === 'products' && slug && sub === 'reviews') return json(await moreReviews(slug, url.searchParams), 200, CACHE)
     if (section === 'products' && slug) return json(await detail(slug), 200, { 'cache-control': 'no-store' })
+    if (section === 'sellers' && slug) return json(await shop(slug), 200, CACHE)
     throw new HttpError(404, 'Not found')
   })
 
@@ -37,11 +38,11 @@ async function listing(search: URLSearchParams): Promise<ProductList> {
       params,
     ),
     sql.query(
-      `WITH ${CARD_CTES}, m AS (SELECT p.id, p.price, s.id AS seller_id, s.name AS seller_name ${CARD_JOINS} WHERE ${base.where})
+      `WITH ${CARD_CTES}, m AS (SELECT p.id, p.price, s.slug AS seller_slug, s.name AS seller_name ${CARD_JOINS} WHERE ${base.where})
        SELECT
-         (SELECT coalesce(array_agg(DISTINCT x.color), '{}') FROM variants x JOIN m ON m.id = x.product_id WHERE x.color IS NOT NULL) AS colors,
-         (SELECT coalesce(array_agg(DISTINCT coalesce(x.size, x.option)), '{}') FROM variants x JOIN m ON m.id = x.product_id WHERE coalesce(x.size, x.option) IS NOT NULL) AS sizes,
-         (SELECT coalesce(json_agg(DISTINCT jsonb_build_object('id', seller_id, 'name', seller_name)), '[]') FROM m) AS sellers,
+         (SELECT coalesce(array_agg(DISTINCT x.color), '{}') FROM variants x JOIN m ON m.id = x.product_id WHERE NOT x.retired AND x.color IS NOT NULL) AS colors,
+         (SELECT coalesce(array_agg(DISTINCT coalesce(x.size, x.option)), '{}') FROM variants x JOIN m ON m.id = x.product_id WHERE NOT x.retired AND coalesce(x.size, x.option) IS NOT NULL) AS sizes,
+         (SELECT coalesce(json_agg(DISTINCT jsonb_build_object('id', seller_slug, 'name', seller_name)), '[]') FROM m) AS sellers,
          (SELECT coalesce(min(price), 0) FROM m) AS min_price, (SELECT coalesce(max(price), 0) FROM m) AS max_price`,
       base.params,
     ),
@@ -61,19 +62,19 @@ async function home() {
   const sql = db()
   const [cats, deals, arrivals, best, testimonials] = (await sql.transaction([
     sql.query(`SELECT c.id, c.name, c.returnable, count(p.id)::int AS count,
-        (SELECT p2.image FROM products p2 WHERE p2.category_id = c.id AND NOT p2.hidden ORDER BY p2.sales_count DESC LIMIT 1) AS image
-      FROM categories c LEFT JOIN products p ON p.category_id = c.id AND NOT p.hidden
+        (SELECT p2.image FROM products p2 WHERE p2.category_id = c.id AND p2.listed ORDER BY p2.sales_count DESC LIMIT 1) AS image
+      FROM categories c LEFT JOIN products p ON p.category_id = c.id AND p.listed
       GROUP BY c.id ORDER BY c.sort_order`),
     // Deals of the day: 8 well-discounted in-stock products, reshuffled every day (IST).
     sql.query(`WITH ${CARD_CTES} SELECT ${CARD_COLUMNS} ${CARD_JOINS}
-      WHERE NOT p.hidden AND coalesce(v.stock, 0) > 0 AND p.mrp > 0 AND (p.mrp - p.price)::float / p.mrp >= 0.2
+      WHERE p.listed AND coalesce(v.stock, 0) > 0 AND p.mrp > 0 AND (p.mrp - p.price)::float / p.mrp >= 0.2
       ORDER BY md5(to_char(now() AT TIME ZONE 'Asia/Kolkata', 'YYYY-MM-DD') || p.id) LIMIT 8`),
-    sql.query(`WITH ${CARD_CTES}, ranked AS (SELECT ${CARD_COLUMNS}, row_number() OVER (PARTITION BY p.category_id ORDER BY p.created_at DESC) AS rn ${CARD_JOINS} WHERE NOT p.hidden)
+    sql.query(`WITH ${CARD_CTES}, ranked AS (SELECT ${CARD_COLUMNS}, row_number() OVER (PARTITION BY p.category_id ORDER BY p.created_at DESC) AS rn ${CARD_JOINS} WHERE p.listed)
       SELECT * FROM ranked WHERE rn <= 8`),
-    sql.query(`WITH ${CARD_CTES} SELECT ${CARD_COLUMNS} ${CARD_JOINS} WHERE NOT p.hidden ORDER BY p.sales_count DESC LIMIT 8`),
+    sql.query(`WITH ${CARD_CTES} SELECT ${CARD_COLUMNS} ${CARD_JOINS} WHERE p.listed ORDER BY p.sales_count DESC LIMIT 8`),
     sql.query(`SELECT rv.author_name, rv.title, rv.body, rv.rating, p.name AS product, p.slug, p.image
       FROM reviews rv JOIN products p ON p.id = rv.product_id
-      WHERE rv.rating = 5 AND rv.verified AND length(rv.body) > 55 AND NOT p.hidden
+      WHERE rv.rating = 5 AND rv.verified AND length(rv.body) > 55 AND p.listed
       ORDER BY md5(to_char(now() AT TIME ZONE 'Asia/Kolkata', 'YYYY-MM-DD') || rv.id) LIMIT 6`),
   ])) as [Record<string, unknown>[], CardRow[], (CardRow & { rn: number })[], CardRow[], Record<string, unknown>[]]
 
@@ -103,9 +104,9 @@ async function detail(slug: string): Promise<ProductDetail> {
   const [, rows, variants, breakdown, reviews] = (await sql.transaction([
     sql`SELECT release_expired_holds()`,
     sql.query(`WITH ${CARD_CTES} SELECT ${CARD_COLUMNS}, p.description, p.option_label, p.tags, p.images, c.name AS category_name, c.returnable,
-        s.id AS seller_id, s.slug AS seller_slug, s.city AS seller_city, s.rating AS seller_rating
-      ${CARD_JOINS} JOIN categories c ON c.id = p.category_id WHERE p.slug = $1 AND NOT p.hidden`, [slug]),
-    sql`SELECT v.id, v.color, v.size, v.option, p.price + v.price_delta AS price, v.stock FROM variants v JOIN products p ON p.id = v.product_id WHERE p.slug = ${slug} ORDER BY v.id`,
+        s.id AS seller_id, s.slug AS seller_slug, s.city AS seller_city, s.rating AS seller_rating, s.is_seed AS seller_is_seed
+      ${CARD_JOINS} JOIN categories c ON c.id = p.category_id WHERE p.slug = $1 AND p.listed`, [slug]),
+    sql`SELECT v.id, v.color, v.size, v.option, p.price + v.price_delta AS price, v.stock FROM variants v JOIN products p ON p.id = v.product_id WHERE p.slug = ${slug} AND NOT v.retired ORDER BY v.id`,
     sql`SELECT rv.rating, rv.fit, count(*)::int AS n FROM reviews rv JOIN products p ON p.id = rv.product_id WHERE p.slug = ${slug} GROUP BY rv.rating, rv.fit`,
     sql.query(`SELECT * FROM (SELECT rv.* FROM reviews rv JOIN products p ON p.id = rv.product_id WHERE p.slug = $1) t ORDER BY ${REVIEW_SORT.new} LIMIT 8`, [slug]),
   ])) as [unknown, Record<string, unknown>[], ProductDetail['variants'], { rating: number; fit: string | null; n: number }[], ReviewRow[]]
@@ -122,7 +123,7 @@ async function detail(slug: string): Promise<ProductDetail> {
     ...toCard(p as unknown as CardRow),
     description: p.description as string, optionLabel: p.option_label as string | null, tags: p.tags as string[], images: (p.images as string[]) ?? [],
     returnable: p.returnable as boolean, categoryName: p.category_name as string,
-    seller: { id: p.seller_id as string, slug: p.seller_slug as string, name: p.seller_name as string, city: p.seller_city as string, rating: Number(p.seller_rating) },
+    seller: { id: p.seller_id as string, slug: p.seller_slug as string, name: p.seller_name as string, city: p.seller_city as string, rating: Number(p.seller_rating), isSeed: p.seller_is_seed as boolean },
     variants: variants.map((v) => ({ ...v, price: Number(v.price) })),
     ratingBreakdown, fit, reviews: reviews.map(toReview),
   }
@@ -137,4 +138,18 @@ async function moreReviews(slug: string, search: URLSearchParams): Promise<{ rev
     [slug],
   )) as ReviewRow[]
   return { reviews: rows.map(toReview) }
+}
+
+/** A shop's public page header. Its products come from the listing with ?seller=<slug>. */
+async function shop(slug: string) {
+  const rows = (await db()`SELECT s.slug, s.name, s.city, s.description, s.logo, s.is_seed, s.created_at,
+      coalesce(s.rating, (SELECT round(avg(rv.rating), 1) FROM reviews rv JOIN products p ON p.id = rv.product_id WHERE p.seller_id = s.id)) AS rating,
+      (SELECT count(*)::int FROM products p WHERE p.seller_id = s.id AND p.listed) AS products
+    FROM sellers s WHERE s.slug = ${slug}`) as Record<string, unknown>[]
+  const r = rows[0]
+  if (!r) throw new HttpError(404, 'This shop does not exist.')
+  return {
+    shop: { slug: r.slug, name: r.name, city: r.city, description: r.description, logo: r.logo, isSeed: r.is_seed,
+      rating: r.rating === null ? null : Number(r.rating), products: r.products, since: new Date(r.created_at as string).toISOString() },
+  }
 }
