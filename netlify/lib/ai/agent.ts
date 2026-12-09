@@ -1,0 +1,110 @@
+// One customer message → Sylvie's reply. Calls the model, runs the tools it asks for, and repeats
+// until it answers in words. If a provider fails (quota, error, timeout, silence), the same
+// conversation moves on to the next provider/model in the chain and the switch is recorded.
+import type { ChatEvent } from '../../../shared/chat.ts'
+import { callModel as realCall, ProviderError, type CallModel, type FailReason, type Message, type ModelReply, type ToolCall, type ToolSpec } from './client.ts'
+import type { ChainEntry, ProviderId } from './providers.ts'
+
+export interface Attempt { provider: ProviderId; model: string; ok: boolean; error?: FailReason; detail?: string; ms: number }
+
+export interface TurnInput {
+  chain: ChainEntry[]
+  simulateDown?: ProviderId[]
+  /** The system prompt for a provider: shared base + that provider's overlay + this customer. */
+  systemFor: (provider: ProviderId) => string
+  /** Earlier messages of the conversation plus the new customer message (no system message). */
+  history: Message[]
+  tools: ToolSpec[]
+  runTool: (call: ToolCall) => Promise<string>
+  onEvent: (e: ChatEvent) => void
+  call?: CallModel
+  /** Whole reply must finish within this (Netlify's limit is 60 s). */
+  budgetMs?: number
+  /** Move on if a provider is silent this long. */
+  idleMs?: number
+  maxSteps?: number
+  now?: () => number
+}
+
+export interface TurnResult {
+  outcome: 'ok' | 'all_failed'
+  provider: ProviderId | null
+  model: string | null
+  attempts: Attempt[]
+  fallbackReason: string | null
+  tools: string[]
+  /** Messages to save: assistant tool calls, tool results and the final reply. */
+  added: Message[]
+  reply: string
+}
+
+export const STUCK_REPLY = "Sorry, I couldn't finish that one. Could you ask me again, maybe in a different way?"
+
+export async function runTurn(input: TurnInput): Promise<TurnResult> {
+  const call = input.call ?? realCall
+  const now = input.now ?? Date.now
+  const started = now()
+  const budget = input.budgetMs ?? 50_000
+  const maxSteps = input.maxSteps ?? 6
+  const attempts: Attempt[] = []
+  const added: Message[] = []
+  const tools: string[] = []
+  const dead = new Set<ProviderId>()
+  let fallbackReason: string | null = null
+  let idx = 0
+
+  const result = (outcome: TurnResult['outcome'], entry: ChainEntry | null, reply: string): TurnResult => ({
+    outcome, provider: entry?.provider ?? null, model: entry?.model ?? null, attempts, fallbackReason, tools, added, reply,
+  })
+
+  for (let step = 0; step < maxSteps; step++) {
+    const last = step === maxSteps - 1
+    let reply: ModelReply | null = null
+    let entry: ChainEntry | null = null
+
+    while (!reply && idx < input.chain.length) {
+      entry = input.chain[idx]
+      if (dead.has(entry.provider)) { idx++; continue }
+      const remaining = budget - (now() - started)
+      if (remaining < 2_000) return result('all_failed', null, '')
+      const t0 = now()
+      let streamed = false
+      try {
+        if (input.simulateDown?.includes(entry.provider)) throw new ProviderError('simulated_quota', 'Simulated: quota exhausted (admin switch)')
+        reply = await call(
+          entry,
+          { messages: [{ role: 'system', content: input.systemFor(entry.provider) }, ...input.history, ...added], tools: input.tools, toolChoice: last ? 'none' : 'auto' },
+          {
+            idleMs: Math.min(input.idleMs ?? 12_000, remaining),
+            signal: AbortSignal.timeout(remaining),
+            onText: (delta) => { streamed = true; input.onEvent({ type: 'text', delta }) },
+          },
+        )
+        attempts.push({ provider: entry.provider, model: entry.model, ok: true, ms: now() - t0 })
+      } catch (err) {
+        const e = err instanceof ProviderError ? err : new ProviderError('server_error', String((err as Error)?.message ?? err))
+        attempts.push({ provider: entry.provider, model: entry.model, ok: false, error: e.reason, detail: e.message.slice(0, 300), ms: now() - t0 })
+        fallbackReason ??= `${entry.provider}/${entry.model}: ${e.reason}`
+        if (streamed) input.onEvent({ type: 'reset' })
+        // A missing key or a (simulated) empty quota affects every model of that provider.
+        if (e.reason === 'auth' || e.reason === 'simulated_quota') dead.add(entry.provider)
+        idx++
+      }
+    }
+    if (!reply || !entry) return result('all_failed', null, '')
+
+    if (!reply.toolCalls.length || last) {
+      const text = reply.content.trim() || STUCK_REPLY
+      added.push({ role: 'assistant', content: text })
+      return result('ok', entry, text)
+    }
+
+    added.push({ role: 'assistant', content: reply.content || null, tool_calls: reply.toolCalls })
+    for (const tc of reply.toolCalls) {
+      input.onEvent({ type: 'tool', name: tc.function.name })
+      tools.push(tc.function.name)
+      added.push({ role: 'tool', tool_call_id: tc.id, content: await input.runTool(tc) })
+    }
+  }
+  return result('all_failed', null, '') // unreachable: the last step always returns
+}
