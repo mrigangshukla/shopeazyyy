@@ -19,9 +19,9 @@ A public portfolio/demo: a fake Indian e-commerce store with an AI agent, **Sylv
 
 **Accounts (own auth)**
 - Username + password + email required; name/phone optional; passwords hashed; "don't reuse a real password" note on sign-up.
-- 6-digit email verification; browsing open; cart checkout needs a verified login.
+- No emails are ever sent (decided 2026-12-09): no email verification; browsing open; checkout needs a signed-in account.
 - Multiple saved delivery addresses (entered at checkout).
-- Password reset by emailed code (matches the Figma flow); admin can also reset.
+- Forgotten password: no self-service reset. The customer asks Sylvie, who raises a ticket with a ticket number + private PIN; admin resets the password and the temporary password is shown on that ticket page (opened with number + PIN). Signed-in users can change their password.
 - 3 public demo logins on the sign-in page.
 
 **Shopping**
@@ -37,7 +37,7 @@ A public portfolio/demo: a fake Indian e-commerce store with an AI agent, **Sylv
 - Identity: signed in, or order ID + email.
 - Confirms before every state-changing action; may add to cart (signed-in); never places orders.
 - Recommendations: review-count-weighted rating, price vs category peers, discount, popularity, plus the signed-in user's purchase history; "why" shown on each suggestion.
-- Handoff loop: ticket → admin replies in /admin → "My tickets" + email → Sylvie can read replies.
+- Handoff loop: ticket → admin replies in /admin → "My tickets" + in-app notification → Sylvie can read replies.
 - No usage limits.
 
 **Admin (/admin, password from Netlify env var)**
@@ -45,13 +45,13 @@ A public portfolio/demo: a fake Indian e-commerce store with an AI agent, **Sylv
 - Switches: force provider; simulate Gemini quota exhausted.
 - Tickets + replies, restock, advance orders, reset user passwords.
 
-**Email:** Brevo, sending from a new dedicated Gmail account. Emails: verification code, password reset, order confirmation, ticket replies. "Check your spam folder" hints.
+**Messages:** no email at all. In-app notifications (bell with unread count in the header) for order updates, ticket replies, back-in-stock and price-drop alerts; Sylvie can mention new ones.
 
 **Design**
 - A blend: Prospero's editorial typography, spacing and homepage, plus FASCO's (Figma) commerce pieces (filter sidebar, slide-out cart, deals countdown, product cards with ratings, split-image auth pages). No copied branding or assets.
 - Black/white + saffron/orange accent; fully mobile-friendly.
 - Homepage: editorial hero, uneven category tile grid, Deals of the Day with countdown, New Arrivals tabs, dark "Ask Sylvie" band, selling-points strip, testimonials from reviews. No Instagram or newsletter.
-- Pages: Home, Shop (filters), Product, Cart, Checkout, Thank-you, Sign up / Verify / Sign in / Forgot / Reset, Account & addresses, My orders, My tickets, Admin.
+- Pages: Home, Shop (filters), Product, Cart, Checkout, Thank-you, Sign up / Sign in / Forgot password (explains admin reset), Account & addresses, My orders, My tickets, Admin.
 
 **Engineering**
 - Vite + React + TypeScript, React Router, Tailwind; Netlify Functions; Neon Postgres.
@@ -66,7 +66,7 @@ A public portfolio/demo: a fake Indian e-commerce store with an AI agent, **Sylv
 - Voice: interrupt Sylvie while she speaks, live captions; proactive opener (e.g. after a failed payment or a delayed order).
 
 **Store**
-- Wishlist + "back in stock" / "price dropped" emails (Brevo).
+- Wishlist + "back in stock" / "price dropped" in-app notifications.
 - Exchanges (size/colour swap within the 7-day window, subject to stock) alongside returns.
 - PIN-code delivery estimate on the product page; downloadable invoice PDF per order.
 - (Coupons not included.)
@@ -97,19 +97,18 @@ A public portfolio/demo: a fake Indian e-commerce store with an AI agent, **Sylv
   - Customers see it in their account ("What Sylvie knows about me"): view, edit wrong facts, or clear it. Account deletion removes it.
   - Shown in /admin on each customer page.
 - Privacy: self-serve "Delete my account" (account, orders, chats); privacy note page; emails masked in admin (pr***@gmail.com).
-- Security: lock login 15 min after 5 wrong passwords; verification/reset emails limited to a few per hour per address. Chat stays unlimited.
+- Security: lock login 15 min after 5 wrong passwords. Chat stays unlimited.
 - Git workflow: Claude works on a feature branch per build step, commits and pushes, then reports the branch and its commits; **the user opens and merges the PRs**. Claude does not open or merge PRs.
 
 ## Gap fixes (from final review)
 - Privacy page must disclose: chats are processed by free AI tiers (Gemini/Groq/OpenRouter) that may log or use them; browser voice recognition sends audio to the browser vendor (Google for Chrome). Shown once in the chat widget too.
 - Only tool-calling-capable models are eligible in the chain (OpenRouter free models filtered by tool support; evals confirm).
-- Email deliverability: demo accounts are pre-verified so testers are never blocked; "resend code" + spam hint; codes expire in 10 min.
 - Scheduled jobs use UTC: nightly reset at 21:30 UTC (03:00 IST).
 - Persona extraction and review summaries run as background jobs at low priority, so they don't eat the chat's free quota during busy moments.
 
 ## Marketplace and images (added 2026-12-09)
 - **Cloudinary** stores every image. Seed photos: a script searches Pixabay and has Cloudinary copy each photo; products store the Cloudinary URL. The browser uploads directly to Cloudinary with a signature from a Netlify function (checks sign-in and permission); the API secret stays server-side. Images only, max 5 MB, auto-resized and compressed.
-- **Sellers**: any signed-in, verified user can switch on a seller profile (shop name, description, logo) and list products with variants, stock and photos; listings go live immediately. Admin can hide or delete listings.
+- **Sellers**: any signed-in user can switch on a seller profile (shop name, description, logo) and list products with variants, stock and photos; listings go live immediately. Admin can hide or delete listings.
 - Seller dashboard: their listings, stock, orders and fake earnings (sales minus 10% commission). Shipping follows the automatic timeline; returns and refunds follow store policy.
 - The 240 seed products belong to 8–10 invented Indian seller shops, each with a shop page and rating.
 - **Customer uploads**: review photos (up to 3), profile picture, chat attachments to Sylvie, return/damage proof photos.
@@ -120,11 +119,11 @@ A public portfolio/demo: a fake Indian e-commerce store with an AI agent, **Sylv
 ## Platform constraints (checked in Netlify docs)
 - Synchronous and streaming functions: 60 s hard limit → the agent request carries a 50 s overall budget; per-provider timeout ~12 s so the whole chain fits; stream Sylvie's text to the browser.
 - Scheduled functions: 30 s limit → the nightly reset is a few set-based SQL statements. Order status is derived from timestamps on read (no per-minute cron needed for the fast timeline).
-- Background functions (15 min) for slow jobs: review-summary generation, stock/price-alert emails.
+- Background functions (15 min) for slow jobs: review-summary generation, stock/price-alert notifications.
 - Free plan is usage-metered (credits); fine at demo traffic.
 
 ## Accounts the user creates (keys go in Netlify env vars, never in code)
-Netlify, Neon, Google AI Studio (Gemini), Groq, OpenRouter, Brevo + new Gmail sender, Pixabay, Cloudinary.
+Netlify, Neon, Google AI Studio (Gemini), Groq, OpenRouter, Pixabay, Cloudinary.
 
 ## Later extras (after v1)
 - Help Center: FAQ/policy articles; Sylvie answers from them and links the article she used.
@@ -136,7 +135,7 @@ Netlify, Neon, Google AI Studio (Gemini), Groq, OpenRouter, Brevo + new Gmail se
 **Version 1: launch first**
 0. Repo setup: rename folder, git init, GitHub repo, Tailwind/Router/Vitest, CI, Netlify link.
 1. Data: Neon schema + migrations; generator for 240 products/variants/reviews/customers/orders/personas/past chats/sellers; Pixabay → Cloudinary photo script; seed.
-2. Auth: sign-up, verify, sign-in, sessions, throttling, reset via Brevo, demo logins, delete account, privacy page.
+2. Auth: sign-up, sign-in, sessions, lock-out, change password, demo logins, delete account, privacy page, forgot-password page.
 3. Shop: home, listing + filters, product page, cart, checkout, fake payment, order timeline.
 3b. Marketplace + uploads: seller profiles and shop pages, listing form with photo upload, seller dashboard, Cloudinary signed uploads, profile pictures, review photos, report/delete images.
 4. Agent core: provider chain + per-provider prompt overlays, tools, policies, personas + memory, logging; `/api/chat`.
@@ -149,7 +148,7 @@ Netlify, Neon, Google AI Studio (Gemini), Groq, OpenRouter, Brevo + new Gmail se
 
 **Version 2: added one by one on the live site**
 11. Sylvie extras: review summaries, size advice, upset detection, comparison, photo search, voice interrupt/captions, proactive opener.
-12. Wishlist + stock/price alert emails.
+12. Wishlist + stock/price alert notifications.
 13. Playwright journeys + accessibility checks.
 14. Help Center + citations.
 15. Live human takeover.
@@ -159,7 +158,7 @@ Netlify, Neon, Google AI Studio (Gemini), Groq, OpenRouter, Brevo + new Gmail se
 ## Verification
 - `npm run build` and `npm test` pass locally and in CI.
 - Concurrency test: two simultaneous checkouts of the last unit → exactly one succeeds.
-- Local `netlify dev` walkthrough: sign up → verify email → buy → wait for timeline → track/cancel/return with Sylvie → simulate failed payment → refund → ticket → admin reply → Sylvie reports it.
+- Local `netlify dev` walkthrough: sign up → buy → wait for timeline → track/cancel/return with Sylvie → simulate failed payment → refund → ticket → admin reply → Sylvie reports it.
 - Voice call in Chrome end to end.
 - Admin "simulate Gemini exhausted" → next call served by Groq, visible in the log.
 - Deploy; smoke-test the live URL.

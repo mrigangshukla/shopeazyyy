@@ -10,17 +10,21 @@ React + TypeScript (Vite), React Router, Tailwind CSS, Netlify Functions, Neon P
 ## Run locally
 ```bash
 npm install
-cp .env.example .env   # fill in the keys
-npm run dev
+cp .env.example .env.local   # fill in the keys
+npm run dev                  # site + API functions on http://localhost:5173
 ```
 
+`npm run dev` also runs the Netlify functions in `netlify/functions/` (no Netlify CLI needed).
+
+**Databases.** `.env.local` holds the live Neon connection strings. Local development and tests use a separate Neon branch called `dev`, whose strings live in `.env.dev.local` and override `.env.local`. Never test against the live database. To recreate the dev branch: `neon branches create --name dev`, then put `neon connection-string dev --pooled` and `neon connection-string dev` into `.env.dev.local` as `DATABASE_URL` and `DATABASE_URL_UNPOOLED`.
+
 ## Scripts
-- `npm run dev` – start the dev server
+- `npm run dev` – start the dev server against the `dev` database branch
 - `npm run build` – type-check and build
 - `npm test` – run unit tests
 - `npm run lint` – lint
-- `npm run db:migrate` – create or update the database tables (needs `DATABASE_URL_UNPOOLED` in `.env.local`)
-- `npm run db:seed` – wipe the store tables and load fresh fake data
+- `npm run db:migrate` / `npm run db:seed` – create or update tables / wipe and reload fake data on the **dev** branch
+- `npm run db:migrate:prod` / `npm run db:seed:prod` – the same on the **live** database (run migrations here before merging a PR that adds one)
 - `npm run photos` – find a Pixabay photo for each seed product and have Cloudinary copy it (needs `PIXABAY_API_KEY` and `CLOUDINARY_*`; re-runnable, credits go to `shared/seed/photo-credits.json`)
 
 ## Fake data
