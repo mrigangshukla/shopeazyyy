@@ -1,4 +1,4 @@
-# ShopEazyyy: e-commerce store with "Sylvie", an AI support + shopping agent (chat + in-browser voice)
+﻿# ShopEazyyy: e-commerce store with "Sylvie", an AI support + shopping agent (chat + in-browser voice)
 
 ## Context
 A public portfolio/demo: a fake Indian e-commerce store with an AI agent, **Sylvie**, that customers can chat with or "call" in the browser. She handles support (track, cancel, return, refund, failed payments, human handoff) and shopping help (natural-language suggestions ranked by value). All data is fake. Hosted on Netlify; code on a public GitHub repo `shopeazyyy`.
@@ -9,7 +9,7 @@ A public portfolio/demo: a fake Indian e-commerce store with an AI agent, **Sylv
 - 240 products, 8 categories: Men's, Women's, Footwear, Electronics, Home & Kitchen, Beauty, Sports, Books. INR, Indian names/cities/couriers.
 - Variants (stock per variant): clothing/footwear colour+size; electronics colour (+storage for some); home colour (+capacity); beauty shade/size; books paperback/hardcover; sports colour (+size for gloves/shoes).
 - Reviews with text (~3k), sales counts, MRP vs sale price.
-- Real stock photos per product, fetched once by keyword from the Pexels API and saved in the repo.
+- Real stock photos per product, fetched once by keyword from the Pixabay API (Pexels paused new keys) and saved in the repo.
 
 **Shared store (Neon Postgres)**
 - One shared inventory; atomic decrement so only one buyer gets the last unit.
@@ -114,7 +114,7 @@ A public portfolio/demo: a fake Indian e-commerce store with an AI agent, **Sylv
 - Free plan is usage-metered (credits); fine at demo traffic.
 
 ## Accounts the user creates (keys go in Netlify env vars, never in code)
-Netlify, Neon, Google AI Studio (Gemini), Groq, OpenRouter, Brevo + new Gmail sender, Pexels.
+Netlify, Neon, Google AI Studio (Gemini), Groq, OpenRouter, Brevo + new Gmail sender, Pixabay.
 
 ## Later extras (after v1)
 - Help Center: FAQ/policy articles; Sylvie answers from them and links the article she used.
@@ -125,7 +125,7 @@ Netlify, Neon, Google AI Studio (Gemini), Groq, OpenRouter, Brevo + new Gmail se
 ## Build order (one branch each; user opens the PRs)
 **Version 1: launch first**
 0. Repo setup: rename folder, git init, GitHub repo, Tailwind/Router/Vitest, CI, Netlify link.
-1. Data: Neon schema + migrations; generator for 240 products/variants/reviews/customers/orders/personas/past chats; Pexels photo script; seed.
+1. Data: Neon schema + migrations; generator for 240 products/variants/reviews/customers/orders/personas/past chats; Pixabay photo script; seed.
 2. Auth: sign-up, verify, sign-in, sessions, throttling, reset via Brevo, demo logins, delete account, privacy page.
 3. Shop: home, listing + filters, product page, cart, checkout, fake payment, order timeline.
 4. Agent core: provider chain + per-provider prompt overlays, tools, policies, personas + memory, logging; `/api/chat`.
