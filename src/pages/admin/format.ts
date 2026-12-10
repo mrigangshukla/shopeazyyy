@@ -1,0 +1,9 @@
+// Formatting and class names shared by the /admin pages.
+
+export const when = (iso: string | null | undefined) =>
+  iso ? new Date(iso).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '—'
+
+export const outcomeTone = (o: string) => (o === 'ok' ? 'green' : o === 'pending' ? 'grey' : 'red') as 'green' | 'grey' | 'red'
+
+export const btn = 'rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm hover:border-ink disabled:opacity-40'
+export const btnDark = 'rounded-lg bg-ink px-3 py-1.5 text-sm font-medium text-white disabled:opacity-40'

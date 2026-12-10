@@ -10,7 +10,7 @@ import type { PersonaData } from '../../shared/seed/generate.ts'
 import { runTurn, type TurnResult } from '../lib/ai/agent.ts'
 import type { Message } from '../lib/ai/client.ts'
 import { systemPrompt, toModelHistory, withLanguageHint, type CustomerContext, type StoredMessage } from '../lib/ai/context.ts'
-import { buildChain, chainOptionsFromEnv } from '../lib/ai/providers.ts'
+import { buildChain, chainOptionsFrom } from '../lib/ai/providers.ts'
 import { hashIp, ist, runTool, toolSpecs, type ToolContext } from '../lib/ai/tools.ts'
 import { db } from '../lib/db.ts'
 import { body, handle, HttpError, json } from '../lib/http.ts'
@@ -115,14 +115,16 @@ async function chat(req: Request): Promise<Response> {
   }
   const conv = c
 
-  const [, [turn], rows] = (await sql.transaction([
+  const [, [turn], rows, settings] = (await sql.transaction([
     sql`INSERT INTO messages (conversation_id, role, content) VALUES (${conv.id}, 'customer', ${input.message})`,
     sql`INSERT INTO chat_turns (conversation_id, channel) VALUES (${conv.id}, ${input.channel}) RETURNING id`,
     sql`SELECT role, content, tool_calls, tool_call_id FROM messages WHERE conversation_id = ${conv.id} ORDER BY id`,
-  ])) as [unknown, { id: string }[], StoredMessage[]]
+    sql`SELECT value FROM settings WHERE key = 'ai'`,
+  ])) as [unknown, { id: string }[], StoredMessage[], { value: unknown }[]]
   const turnId = Number(turn.id)
   const { customer, persona } = await loadCustomer(user, conv)
-  const opts = chainOptionsFromEnv()
+  // The admin page's switches (force a provider, pretend one is out of quota).
+  const opts = chainOptionsFrom(settings[0]?.value)
   const chain = buildChain(opts)
   const started = Date.now()
 

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { ChatEvent } from '../../../shared/chat.ts'
 import { runTurn, STUCK_REPLY } from './agent.ts'
 import { adaptMessages, callModel, ProviderError, type CallModel, type Message } from './client.ts'
-import { buildChain } from './providers.ts'
+import { buildChain, chainOptionsFrom } from './providers.ts'
 import { sseData } from './sse.ts'
 
 const chain = buildChain({}, { GEMINI_API_KEY: 'x', GROQ_API_KEY: 'x', OPENROUTER_API_KEY: 'x' })
@@ -26,6 +26,14 @@ describe('buildChain', () => {
     expect(chain.map((c) => c.provider)).toEqual(['gemini', 'gemini', 'gemini', 'groq', 'groq', 'openrouter'])
     expect(buildChain({}, { GROQ_API_KEY: 'x' }).map((c) => c.provider)).toEqual(['groq', 'groq'])
     expect(buildChain({ force: 'openrouter' }, { GEMINI_API_KEY: 'x', OPENROUTER_API_KEY: 'x' }).map((c) => c.provider)).toEqual(['openrouter'])
+  })
+})
+
+describe('chainOptionsFrom', () => {
+  it('uses the admin switches, adds env ones, and ignores unknown providers', () => {
+    expect(chainOptionsFrom({ force: 'groq', simulateDown: ['gemini', 'nope'] }, {})).toEqual({ force: 'groq', simulateDown: ['gemini'] })
+    expect(chainOptionsFrom({ force: null, simulateDown: [] }, { AI_FORCE_PROVIDER: 'openrouter', AI_SIMULATE_DOWN: 'gemini' })).toEqual({ force: 'openrouter', simulateDown: ['gemini'] })
+    expect(chainOptionsFrom(undefined, {})).toEqual({ force: undefined, simulateDown: [] })
   })
 })
 

@@ -46,10 +46,20 @@ export interface ChainOptions {
   simulateDown?: ProviderId[]
 }
 
-/** Reads the switches. Until the admin page (step 8) stores them, they come from env vars. */
+const isProvider = (v: unknown): v is ProviderId => typeof v === 'string' && PROVIDERS.some((p) => p.id === v)
+
+/** The switches from env vars (AI_FORCE_PROVIDER, AI_SIMULATE_DOWN), for local testing. */
 export function chainOptionsFromEnv(env = process.env): ChainOptions {
-  const ids = (v?: string) => (v ?? '').split(',').map((s) => s.trim()).filter((s): s is ProviderId => PROVIDERS.some((p) => p.id === s))
+  const ids = (v?: string) => (v ?? '').split(',').map((s) => s.trim()).filter(isProvider)
   return { force: ids(env.AI_FORCE_PROVIDER)[0], simulateDown: ids(env.AI_SIMULATE_DOWN) }
+}
+
+/** The admin page's switches (settings row 'ai'), plus any set in env vars. Unknown values are ignored. */
+export function chainOptionsFrom(setting: unknown, env = process.env): ChainOptions {
+  const fromEnv = chainOptionsFromEnv(env)
+  const s = (setting && typeof setting === 'object' ? setting : {}) as { force?: unknown; simulateDown?: unknown }
+  const down = Array.isArray(s.simulateDown) ? s.simulateDown.filter(isProvider) : []
+  return { force: isProvider(s.force) ? s.force : fromEnv.force, simulateDown: [...new Set([...down, ...(fromEnv.simulateDown ?? [])])] }
 }
 
 /** Every provider/model to try, in order, skipping providers without a key. */
