@@ -28,6 +28,8 @@ export type ChatEvent =
   /** Sylvie proposed an action and is waiting for the customer's yes. */
   | { type: 'action'; id: string; summary: string }
   | { type: 'ticket'; id: string }
+  /** A password-reset ticket: its PIN is shown to the customer only, never sent to the AI. */
+  | { type: 'reset_ticket'; id: string; pin: string }
   | { type: 'done'; provider: string | null; model: string | null; ticketId?: string }
   | { type: 'error'; message: string }
 

@@ -52,7 +52,9 @@ Reply language: the server reads the language of each customer message (`shared/
 
 ## Orders and tickets
 
-Customers see their orders at `/orders` (with refunds and a printable invoice at `/orders/:id/invoice`; the browser's "Save as PDF" makes the file) and the tickets Sylvie opened for them at `/tickets`, where they can write to the team or close a ticket. Product pages estimate delivery from a PIN code (`shared/delivery.ts`: metros 2 working days, most places 4, remote areas 7; Sundays skipped; after 2 pm IST it ships next day). Sylvie uses the same estimate and reads the team's replies on tickets.
+Customers see their orders at `/orders` (with refunds and a printable invoice at `/orders/:id/invoice`; the browser's "Save as PDF" makes the file) and the tickets Sylvie opened for them at `/tickets`, where they can write to the team or close a ticket. Product pages estimate delivery from a PIN code (`shared/delivery.ts`: metros 2 working days, most places 4, remote areas 7; Sundays skipped; after 2 pm IST it ships next day). Sylvie uses the same estimate and reads the team's replies on tickets. A reply from the team also lights up the bell in the header (`/api/notifications`; there is no email).
+
+**Forgotten password.** There's no email, so someone who can't sign in asks Sylvie. She takes their username and account email and opens a password-reset ticket (`request_password_reset`). The ticket number and a 6-digit PIN appear on their screen only: the PIN never reaches the AI or the chat history, and the database keeps only its hash (`netlify/lib/reset-ticket.ts`). In /admin the team sees whether the details match an account and presses "Set a temporary password", which posts it on the ticket and signs the account out everywhere. The customer opens `/tickets/lookup` with the number and PIN, signs in and changes it. Limits: 3 reset tickets per visitor a day, 5 wrong PINs an hour. Demo accounts can't be reset.
 
 Delivered items can be exchanged for another size or colour of the same product at the same price, on the order page or through Sylvie (same 7-day rule as returns; `netlify/lib/exchange.ts`). The new one is reserved straight away; in the demo the old one counts as collected 3 minutes later and goes back into stock.
 
@@ -64,7 +66,11 @@ Delivered items can be exchanged for another size or colour of the same product 
 - **Replay** of any conversation: messages, each tool call with its arguments and result, the AIs tried for each reply, and the actions Sylvie proposed.
 - **Tickets**: reply as the team (the customer sees it under My tickets and Sylvie can read it), or reply and close.
 - **Customers**: what Sylvie knows about them, their orders (with "Next step now" to move an order along), tickets and chats. Emails are always masked.
-- **Switches & stock**: force one AI provider, pretend providers are out of quota, restock everything.
+- **Analytics**: sales per day (IST), top products, what customers needed from Sylvie (from the tools she used) and the share of chats solved without a human, over 7, 30 or 90 days.
+- **Moderation**: photos customers reported (three reports take one down at once) to delete or keep, and listings to hide from the store or show again.
+- **Switches & stock**: force one AI provider, pretend providers are out of quota, restock the seed shops, reset the demo accounts now.
+
+**Nightly reset** (`netlify/functions/nightly-reset.ts`, 21:30 UTC = 3 am IST): the three shared demo accounts go back to their seeded orders, chats, notes, reviews and addresses (the generator is deterministic, so only the dates move), and lose any tickets, photos, listings and notifications they gained. The seed shops' stock goes back to its starting level. Real accounts are never touched. It takes under a second (`netlify/lib/demo-reset.ts`).
 
 ## What Sylvie knows about a customer
 

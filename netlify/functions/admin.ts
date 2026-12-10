@@ -5,23 +5,50 @@
 //   GET  conversations/:id             replay: messages with tool calls, each turn's attempts, actions
 //   GET|PUT settings                   AI switches: force a provider, simulate providers out of quota
 //   GET  tickets?status · GET tickets/:id · POST tickets/:id/reply {body, close}
+//   POST tickets/:id/reset-password     forgotten password: set a temporary one, post it on the ticket
+//   GET  analytics?days                sales, top products, what customers needed, solved without a human
+//   GET  moderation                    reported or taken-down photos · POST uploads/:id/delete · uploads/:id/keep
+//   GET  listings?q · POST listings/:id {hidden}   hide or show a product
 //   GET  customers?q · GET customers/:id
 //   POST orders/:id/advance            move an order to its next step now
-//   POST restock {productId?}          stock back to base stock (one product, or everything)
+//   POST restock {productId?}          seed shops' stock back to base stock (one product, or all)
+//   POST reset-demo                    the nightly reset, now
 // Customer emails are always masked.
 import type { Config } from '@netlify/functions'
+import { randomBytes } from 'node:crypto'
 import { z } from 'zod'
 import { advanceTimes, maskEmail } from '../../shared/admin.ts'
+import { hashPassword } from '../../shared/auth/password.ts'
 import { orderStatus } from '../../shared/orders.ts'
 import { adminCookie, adminSignIn, adminSignOut, clearAdminCookie, requireAdmin } from '../lib/admin-session.ts'
 import { PROVIDERS, type ProviderId } from '../lib/ai/providers.ts'
+import { destroy } from '../lib/cloudinary.ts'
 import { db } from '../lib/db.ts'
+import { resetDemoAccounts } from '../lib/demo-reset.ts'
 import { body, handle, HttpError, isSecure, json } from '../lib/http.ts'
+import { hideUpload, type UploadRow } from '../lib/uploads.ts'
 
 export const config: Config = { path: ['/api/admin', '/api/admin/*'] }
 
 const providerId = z.enum(PROVIDERS.map((p) => p.id) as [ProviderId, ...ProviderId[]])
 const settingsBody = z.object({ force: providerId.nullable(), simulateDown: z.array(providerId).max(PROVIDERS.length) })
+/** A readable temporary password: no 0/O or 1/l/I to misread. */
+function tempPassword(): string {
+  const letters = 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'
+  return [...randomBytes(12)].map((b) => letters[b % letters.length]).join('')
+}
+
+/** The account a password-reset ticket's username and email point to, if both match. */
+async function resetMatch(sql: ReturnType<typeof db>, t: { reset_username: string | null; reset_email: string | null }) {
+  if (!t.reset_username || !t.reset_email) return null
+  const rows = (await sql`SELECT id, username, is_demo FROM users WHERE lower(username) = lower(${t.reset_username}) AND lower(email) = lower(${t.reset_email})`) as { id: string; username: string; is_demo: boolean }[]
+  return rows[0] ?? null
+}
+
+/** A bell notification for the ticket's customer (guests' tickets have none). Use inside a transaction. */
+const notifyReply = (ticketId: string) => db()`INSERT INTO notifications (user_id, kind, title, link)
+  SELECT user_id, 'ticket_reply', 'Our team replied: ' || subject, '/tickets/' || id FROM tickets WHERE id = ${ticketId} AND user_id IS NOT NULL`
+
 const replyBody = z.object({ body: z.string().trim().min(1).max(2000), close: z.boolean().optional() })
 
 interface OrderTimesRow { placed_at: string; shipped_at: string; out_for_delivery_at: string; delivered_at: string; cancelled_at: string | null }
@@ -109,7 +136,7 @@ export default async (req: Request): Promise<Response> =>
 
     if (route('GET', /^tickets$/)) {
       const status = q('status') || 'open'
-      const rows = (await sql`SELECT t.id, t.subject, t.status, t.priority, t.source, t.order_id, t.created_at, t.updated_at, u.username,
+      const rows = (await sql`SELECT t.id, t.subject, t.status, t.priority, t.source, t.kind, t.order_id, t.created_at, t.updated_at, u.username,
           (SELECT author FROM ticket_messages WHERE ticket_id = t.id ORDER BY id DESC LIMIT 1) AS last_from
         FROM tickets t LEFT JOIN users u ON u.id = t.user_id
         WHERE ${status} = 'all' OR t.status = ${status}
@@ -123,8 +150,12 @@ export default async (req: Request): Promise<Response> =>
         sql`SELECT id, author, body, created_at FROM ticket_messages WHERE ticket_id = ${m[1]} ORDER BY id`,
       ])) as [Record<string, unknown>[], Record<string, unknown>[]]
       if (!tickets.length) throw new HttpError(404, 'No such ticket')
-      const { email, ...t } = tickets[0]
-      return json({ ticket: { ...t, email: email ? maskEmail(String(email)) : null }, messages: messages.map((x) => ({ ...x, id: Number(x.id) })) })
+      const { email, pin_hash: _pin, ip_hash: _ip, reset_email, ...t } = tickets[0]
+      const match = t.kind === 'password_reset' ? await resetMatch(sql, { reset_username: t.reset_username as string | null, reset_email: reset_email as string | null }) : null
+      return json({
+        ticket: { ...t, email: email ? maskEmail(String(email)) : null, reset_email: reset_email ? maskEmail(String(reset_email)) : null },
+        resetMatch: match, messages: messages.map((x) => ({ ...x, id: Number(x.id) })),
+      })
     }
 
     if ((m = route('POST', /^tickets\/([\w-]+)\/reply$/))) {
@@ -132,8 +163,84 @@ export default async (req: Request): Promise<Response> =>
       const done = await sql.transaction([
         sql`INSERT INTO ticket_messages (ticket_id, author, body) SELECT id, 'team', ${b.body} FROM tickets WHERE id = ${m[1]} RETURNING id`,
         sql`UPDATE tickets SET status = ${b.close ? 'closed' : 'answered'}, updated_at = now() WHERE id = ${m[1]} RETURNING id`,
+        notifyReply(m[1]),
       ])
       if (!(done[1] as unknown[]).length) throw new HttpError(404, 'No such ticket')
+      return json({ ok: true })
+    }
+
+    if ((m = route('POST', /^tickets\/([\w-]+)\/reset-password$/))) {
+      const rows = (await sql`SELECT kind, reset_username, reset_email FROM tickets WHERE id = ${m[1]}`) as { kind: string; reset_username: string | null; reset_email: string | null }[]
+      if (!rows.length) throw new HttpError(404, 'No such ticket')
+      if (rows[0].kind !== 'password_reset') throw new HttpError(409, 'This is not a password-reset ticket.')
+      const u = await resetMatch(sql, rows[0])
+      if (!u) throw new HttpError(409, 'No account has that username and email. Reply to say so instead.')
+      if (u.is_demo) throw new HttpError(409, "Demo accounts' passwords can't be changed.")
+      const temp = tempPassword()
+      await sql.transaction([
+        sql`UPDATE users SET password_hash = ${await hashPassword(temp)}, failed_logins = 0, locked_until = NULL WHERE id = ${u.id}`,
+        sql`DELETE FROM sessions WHERE user_id = ${u.id}`,
+        sql`INSERT INTO ticket_messages (ticket_id, author, body) VALUES (${m[1]}, 'team', ${`We've checked your details and set a temporary password: ${temp}\n\nSign in with your username (${u.username}) and this password, then change it straight away under Account → Change password.`})`,
+        sql`UPDATE tickets SET status = 'answered', updated_at = now() WHERE id = ${m[1]}`,
+      ])
+      return json({ ok: true, username: u.username })
+    }
+
+    if (route('GET', /^analytics$/)) {
+      const days = Math.min(90, Math.max(1, Number(q('days')) || 30))
+      const [daily, top, tools, support] = (await sql.transaction([
+        sql`SELECT to_char(d, 'YYYY-MM-DD') AS day, count(o.id)::int AS orders, coalesce(sum(o.total), 0)::int AS revenue
+            FROM generate_series((now() AT TIME ZONE 'Asia/Kolkata')::date - (${days} - 1), (now() AT TIME ZONE 'Asia/Kolkata')::date, interval '1 day') d
+            LEFT JOIN orders o ON (o.placed_at AT TIME ZONE 'Asia/Kolkata')::date = d AND o.cancelled_at IS NULL
+            GROUP BY d ORDER BY d`,
+        sql`SELECT p.id, p.name, sum(i.qty)::int AS units, sum(i.qty * i.unit_price)::int AS revenue
+            FROM order_items i JOIN orders o ON o.id = i.order_id JOIN products p ON p.id = i.product_id
+            WHERE o.placed_at > now() - make_interval(days => ${days}) AND i.status <> 'cancelled'
+            GROUP BY p.id, p.name ORDER BY units DESC, revenue DESC LIMIT 10`,
+        sql`SELECT tool, count(*)::int AS n FROM chat_turns, unnest(tools) AS tool WHERE created_at > now() - make_interval(days => ${days}) GROUP BY tool ORDER BY n DESC`,
+        sql`SELECT count(*)::int AS conversations,
+            count(*) FILTER (WHERE EXISTS (SELECT 1 FROM tickets t WHERE t.conversation_id = c.id))::int AS handed_over
+            FROM conversations c WHERE coalesce(c.updated_at, c.started_at) > now() - make_interval(days => ${days})
+              AND EXISTS (SELECT 1 FROM chat_turns t WHERE t.conversation_id = c.id)`,
+      ])) as [{ day: string; orders: number; revenue: number }[], Record<string, unknown>[], { tool: string; n: number }[], { conversations: number; handed_over: number }[]]
+      return json({ days, daily, top, tools, ...support[0] })
+    }
+
+    if (route('GET', /^moderation$/)) {
+      const rows = (await sql`SELECT u.id, u.kind, u.url, u.reports, u.hidden, u.created_at, us.username,
+          (SELECT array_agg(r.reason ORDER BY r.created_at) FROM upload_reports r WHERE r.upload_id = u.id) AS reasons
+        FROM uploads u LEFT JOIN users us ON us.id = u.user_id
+        WHERE u.reports > 0 OR u.hidden ORDER BY u.hidden, u.reports DESC, u.created_at DESC LIMIT 100`) as Record<string, unknown>[]
+      return json({ uploads: rows })
+    }
+
+    if ((m = route('POST', /^uploads\/([\w-]+)\/(delete|keep)$/))) {
+      const [u] = (await sql`SELECT * FROM uploads WHERE id = ${m[1]}`) as UploadRow[]
+      if (!u) throw new HttpError(404, 'No such photo')
+      if (m[2] === 'keep') {
+        if (u.hidden) throw new HttpError(409, 'It was already taken down; the owner can upload it again.')
+        await sql.transaction([sql`DELETE FROM upload_reports WHERE upload_id = ${u.id}`, sql`UPDATE uploads SET reports = 0 WHERE id = ${u.id}`])
+        return json({ ok: true })
+      }
+      if (!u.hidden) await hideUpload(u)
+      await destroy(u.public_id)
+      await sql`DELETE FROM uploads WHERE id = ${u.id}`
+      return json({ ok: true })
+    }
+
+    if (route('GET', /^listings$/)) {
+      const like = `%${q('q').replace(/[\\%_]/g, (c) => `\\${c}`)}%`
+      const rows = (await sql`SELECT p.id, p.name, p.slug, p.image, p.price, p.hidden, p.paused, p.updated_at, s.name AS seller, s.is_seed
+        FROM products p JOIN sellers s ON s.id = p.seller_id
+        WHERE (${q('q')} = '' AND (NOT s.is_seed OR p.hidden)) OR (${q('q')} <> '' AND (p.name ILIKE ${like} OR s.name ILIKE ${like} OR p.id = ${q('q')}))
+        ORDER BY p.hidden DESC, p.updated_at DESC LIMIT 60`) as Record<string, unknown>[]
+      return json({ listings: rows })
+    }
+
+    if ((m = route('POST', /^listings\/([\w-]+)$/))) {
+      const { hidden } = await body(req, z.object({ hidden: z.boolean() }))
+      const rows = await sql`UPDATE products SET hidden = ${hidden}, updated_at = now() WHERE id = ${m[1]} RETURNING id`
+      if (!rows.length) throw new HttpError(404, 'No such listing')
       return json({ ok: true })
     }
 
@@ -179,11 +286,14 @@ export default async (req: Request): Promise<Response> =>
 
     if (route('POST', /^restock$/)) {
       const { productId } = await body(req, z.object({ productId: z.string().max(40).optional() }))
-      const rows = productId
-        ? await sql`UPDATE variants SET stock = base_stock WHERE product_id = ${productId} AND stock < base_stock RETURNING id`
-        : await sql`UPDATE variants SET stock = base_stock WHERE stock < base_stock RETURNING id`
+      // Only the seed shops: real sellers set their own stock.
+      const rows = await sql`UPDATE variants v SET stock = v.base_stock FROM products p JOIN sellers s ON s.id = p.seller_id
+        WHERE v.product_id = p.id AND s.is_seed AND v.stock < v.base_stock AND (${productId ?? null}::text IS NULL OR p.id = ${productId ?? null})
+        RETURNING v.id`
       return json({ restocked: rows.length })
     }
+
+    if (route('POST', /^reset-demo$/)) return json(await resetDemoAccounts(sql))
 
     throw new HttpError(404, 'Not found')
   })

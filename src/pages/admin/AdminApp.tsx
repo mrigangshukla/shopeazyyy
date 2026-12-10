@@ -3,8 +3,10 @@ import { useState, type FormEvent } from 'react'
 import { NavLink, Route, Routes } from 'react-router'
 import { api, ApiError } from '../../lib/api.ts'
 import { useApi } from '../../lib/useApi.ts'
+import { Analytics } from './Analytics.tsx'
 import { Calls } from './Calls.tsx'
 import { Customer, Customers } from './Customers.tsx'
+import { Moderation } from './Moderation.tsx'
 import { Replay } from './Replay.tsx'
 import { Settings } from './Settings.tsx'
 import { AdminTicket, AdminTickets } from './AdminTickets.tsx'
@@ -25,6 +27,8 @@ export default function AdminApp() {
             <NavLink to="/admin" end className={tab}>Calls</NavLink>
             <NavLink to="/admin/tickets" className={tab}>Tickets</NavLink>
             <NavLink to="/admin/customers" className={tab}>Customers</NavLink>
+            <NavLink to="/admin/analytics" className={tab}>Analytics</NavLink>
+            <NavLink to="/admin/moderation" className={tab}>Moderation</NavLink>
             <NavLink to="/admin/settings" className={tab}>Switches & stock</NavLink>
           </nav>
           <span className="flex-1" />
@@ -40,6 +44,8 @@ export default function AdminApp() {
           <Route path="tickets/:id" element={<AdminTicket />} />
           <Route path="customers" element={<Customers />} />
           <Route path="customers/:id" element={<Customer />} />
+          <Route path="analytics" element={<Analytics />} />
+          <Route path="moderation" element={<Moderation />} />
           <Route path="settings" element={<Settings />} />
           <Route path="*" element={<p>Not found.</p>} />
         </Routes>

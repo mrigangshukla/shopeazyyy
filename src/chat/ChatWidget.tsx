@@ -86,6 +86,12 @@ function Message({ b, last, busy, signedIn, onAnswer, onOpenProduct }: { b: Bubb
           {r.products.map((p) => <ProductCard key={p.id} p={p} onOpen={onOpenProduct} />)}
         </div>
       )}
+      {r?.resetTicket && (
+        <div className="rounded-xl border border-saffron-dark/40 bg-white p-3 text-sm" role="status">
+          <p>Ticket <strong>{r.resetTicket.id}</strong>, PIN <strong className="tracking-widest">{r.resetTicket.pin}</strong></p>
+          <p className="mt-1 text-xs text-neutral-600">Write these down: the PIN is shown only once. When our team has checked your details, open <Link to="/tickets/lookup" onClick={onOpenProduct} className="underline">your ticket</Link> with them to see your temporary password.</p>
+        </div>
+      )}
       {r?.ticketId && (
         <p className="text-xs text-neutral-600">
           Ticket <strong>{r.ticketId}</strong>:{' '}

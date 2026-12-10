@@ -140,3 +140,65 @@ export function Ticket() {
     </div>
   )
 }
+
+/** /tickets/lookup: someone who can't sign in opens their password-reset ticket with its number and PIN. */
+export function TicketLookup() {
+  const [id, setId] = useState('')
+  const [pin, setPin] = useState('')
+  const [ticket, setTicket] = useState<Omit<TicketData, 'conversationId'> | null>(null)
+  const [problem, setProblem] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  async function open(e: FormEvent) {
+    e.preventDefault()
+    setBusy(true)
+    setProblem('')
+    try {
+      setTicket((await api<{ ticket: Omit<TicketData, 'conversationId'> }>('tickets/lookup', { method: 'POST', body: { id, pin } })).ticket)
+    } catch (err) {
+      setProblem(err instanceof ApiError ? err.message : 'Something went wrong. Please try again.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const field = 'mt-1 w-full rounded-xl border border-neutral-300 bg-mist p-3 text-sm outline-none focus:border-ink focus:bg-paper'
+  return (
+    <div className="mx-auto max-w-2xl px-4 py-10">
+      <h1 className="font-display text-3xl font-light">Open your ticket</h1>
+      {!ticket ? (
+        <form onSubmit={open} className="mt-6 max-w-sm space-y-4">
+          <p className="text-sm text-neutral-600">For a forgotten password: use the ticket number and PIN Sylvie showed you.</p>
+          <div>
+            <label htmlFor="lk-id" className="text-sm font-medium">Ticket number</label>
+            <input id="lk-id" required placeholder="T-1234" value={id} onChange={(e) => setId(e.target.value)} className={field} />
+          </div>
+          <div>
+            <label htmlFor="lk-pin" className="text-sm font-medium">PIN</label>
+            <input id="lk-pin" required inputMode="numeric" autoComplete="off" maxLength={6} placeholder="6 digits" value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))} className={field} />
+          </div>
+          {problem && <p className="text-sm text-red-700" role="alert">{problem}</p>}
+          <button disabled={busy} className="rounded-full bg-ink px-5 py-2 text-sm font-medium text-paper disabled:opacity-50">{busy ? 'Opening…' : 'Open ticket'}</button>
+          <p className="text-sm text-neutral-500">No ticket yet? Ask Sylvie (bottom-right) that you&apos;ve forgotten your password.</p>
+        </form>
+      ) : (
+        <>
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            <p className="text-sm text-neutral-500">Ticket {ticket.id}</p>
+            <span className={`rounded-full px-3 py-1 text-xs font-medium ${STATUS[ticket.status].chip}`}>{STATUS[ticket.status].text}</span>
+          </div>
+          <ol className="mt-6 space-y-4">
+            {ticket.messages.map((m) => (
+              <li key={m.id} className={`rounded-2xl p-4 text-sm ${m.author === 'team' ? 'mr-8 border border-neutral-200' : 'mr-8 bg-mist'}`}>
+                <p className="text-xs font-medium text-neutral-500">{AUTHOR[m.author]} · {time(m.createdAt)}</p>
+                <p className="mt-1 whitespace-pre-wrap leading-relaxed">{m.body}</p>
+              </li>
+            ))}
+          </ol>
+          {ticket.messages.every((m) => m.author !== 'team') && <p className="mt-4 text-sm text-neutral-500">Our team hasn&apos;t answered yet, usually within a day. Come back with the same number and PIN.</p>}
+          <Link to="/signin" className="mt-6 inline-block text-sm font-medium underline underline-offset-4">Go to sign in</Link>
+        </>
+      )}
+    </div>
+  )
+}

@@ -8,7 +8,7 @@ import { Account } from './pages/Account.tsx'
 import { Ask } from './pages/Ask.tsx'
 import { Invoice } from './pages/Invoice.tsx'
 import { Orders } from './pages/Orders.tsx'
-import { Ticket, Tickets } from './pages/Tickets.tsx'
+import { Ticket, TicketLookup, Tickets } from './pages/Tickets.tsx'
 import { SylvieKnows } from './pages/SylvieKnows.tsx'
 
 // Admin pages load only when /admin is opened, so shoppers never download them.
@@ -57,6 +57,7 @@ export default function App() {
               <Route path="orders/:id/invoice" element={<Invoice />} />
               <Route path="account/sylvie" element={<SylvieKnows />} />
               <Route path="tickets" element={<Tickets />} />
+              <Route path="tickets/lookup" element={<TicketLookup />} />
               <Route path="tickets/:id" element={<Ticket />} />
               <Route path="shops/:slug" element={<ShopPage />} />
               <Route path="sell" element={<SellerDashboard />} />
