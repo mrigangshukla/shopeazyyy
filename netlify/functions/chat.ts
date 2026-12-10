@@ -6,12 +6,13 @@
 import { createHash, randomBytes } from 'node:crypto'
 import type { Config } from '@netlify/functions'
 import { chatSchema, type ChatEvent, type ChatHistory, type Channel } from '../../shared/chat.ts'
-import type { PersonaData } from '../../shared/seed/generate.ts'
 import { runTurn, type TurnResult } from '../lib/ai/agent.ts'
 import type { Message } from '../lib/ai/client.ts'
-import { systemPrompt, toModelHistory, withLanguageHint, type CustomerContext, type StoredMessage } from '../lib/ai/context.ts'
+import { systemPrompt, toModelHistory, withLanguageHint, type StoredMessage } from '../lib/ai/context.ts'
+import { loadCustomer } from '../lib/ai/customer.ts'
 import { buildChain, chainOptionsFrom } from '../lib/ai/providers.ts'
-import { hashIp, ist, runTool, toolSpecs, type ToolContext } from '../lib/ai/tools.ts'
+import { coolingMap, type CoolingRow } from '../lib/ai/quota.ts'
+import { hashIp, runTool, toolSpecs, type ToolContext } from '../lib/ai/tools.ts'
 import { db } from '../lib/db.ts'
 import { body, handle, HttpError, json } from '../lib/http.ts'
 import { currentUser, type UserRow } from '../lib/session.ts'
@@ -61,28 +62,6 @@ async function history(req: Request): Promise<Response> {
   } satisfies ChatHistory)
 }
 
-async function loadCustomer(user: UserRow | null, c: ConversationRow): Promise<{ customer: CustomerContext; persona: PersonaData | null }> {
-  if (!user) {
-    return { persona: null, customer: { name: null, signedIn: false, verifiedOrders: c.verified_orders, persona: null, recent: [], openTickets: [], walletBalance: null } }
-  }
-  const sql = db()
-  const [personas, recent, tickets] = (await sql.transaction([
-    sql`SELECT data FROM personas WHERE user_id = ${user.id}`,
-    sql`SELECT channel, coalesce(summary, topic) AS summary, started_at FROM conversations
-        WHERE user_id = ${user.id} AND id <> ${c.id} AND coalesce(summary, topic) IS NOT NULL ORDER BY started_at DESC LIMIT 3`,
-    sql`SELECT id, subject, status FROM tickets WHERE user_id = ${user.id} AND status <> 'closed' ORDER BY created_at DESC LIMIT 5`,
-  ])) as [{ data: PersonaData }[], { channel: string; summary: string; started_at: string }[], { id: string; subject: string; status: string }[]]
-  const persona = personas[0]?.data ?? null
-  return {
-    persona,
-    customer: {
-      name: user.name, signedIn: true, verifiedOrders: c.verified_orders, persona, walletBalance: user.wallet_balance,
-      recent: recent.map((r) => ({ when: ist(r.started_at), channel: r.channel, summary: r.summary })),
-      openTickets: tickets,
-    },
-  }
-}
-
 const clientIp = (req: Request) => req.headers.get('x-nf-client-connection-ip') ?? req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'local'
 
 /** When no provider could answer: hand the message to the team if we know who to answer. */
@@ -115,12 +94,13 @@ async function chat(req: Request): Promise<Response> {
   }
   const conv = c
 
-  const [, [turn], rows, settings] = (await sql.transaction([
+  const [, [turn], rows, settings, cooling] = (await sql.transaction([
     sql`INSERT INTO messages (conversation_id, role, content) VALUES (${conv.id}, 'customer', ${input.message})`,
     sql`INSERT INTO chat_turns (conversation_id, channel) VALUES (${conv.id}, ${input.channel}) RETURNING id`,
     sql`SELECT role, content, tool_calls, tool_call_id FROM messages WHERE conversation_id = ${conv.id} ORDER BY id`,
     sql`SELECT value FROM settings WHERE key = 'ai'`,
-  ])) as [unknown, { id: string }[], StoredMessage[], { value: unknown }[]]
+    sql`SELECT provider, model, cooling_until AS until FROM model_status WHERE cooling_until > now()`,
+  ])) as [unknown, { id: string }[], StoredMessage[], { value: unknown }[], CoolingRow[]]
   const turnId = Number(turn.id)
   const { customer, persona } = await loadCustomer(user, conv)
   // The admin page's switches (force a provider, pretend one is out of quota).
@@ -139,7 +119,7 @@ async function chat(req: Request): Promise<Response> {
           conversation: { id: conv.id, verifiedOrders: [...conv.verified_orders] },
         }
         const result: TurnResult = await runTurn({
-          chain, simulateDown: opts.simulateDown,
+          chain, simulateDown: opts.simulateDown, coolingUntil: coolingMap(cooling),
           systemFor: (p) => systemPrompt(p, input.channel, { ...customer, verifiedOrders: ctx.conversation.verifiedOrders }, new Date(), input.message),
           history: withLanguageHint(toModelHistory(rows)),
           tools: toolSpecs(ctx),
@@ -189,6 +169,9 @@ async function save(turnId: number, conversationId: string, added: Message[], r:
     sql`UPDATE chat_turns SET provider = ${r.provider}, model = ${r.model}, attempts = ${JSON.stringify(r.attempts)}::jsonb, fallback_reason = ${r.fallbackReason},
           tools = ${r.tools}::text[], latency_ms = ${latency}, outcome = ${r.outcome} WHERE id = ${turnId}`,
     sql`UPDATE conversations SET updated_at = now() WHERE id = ${conversationId}`,
+    // Models that ran out of quota: skip them until it resets (see netlify/lib/ai/quota.ts).
+    ...r.cooldowns.map((c) => sql`INSERT INTO model_status (provider, model, cooling_until) VALUES (${c.provider}, ${c.model}, ${c.until.toISOString()})
+      ON CONFLICT (provider, model) DO UPDATE SET cooling_until = EXCLUDED.cooling_until, updated_at = now()`),
   ])
 }
 

@@ -7,6 +7,7 @@ import { Analytics } from './Analytics.tsx'
 import { Calls } from './Calls.tsx'
 import { Customer, Customers } from './Customers.tsx'
 import { Moderation } from './Moderation.tsx'
+import { ProviderReport } from './ProviderReport.tsx'
 import { Replay } from './Replay.tsx'
 import { Settings } from './Settings.tsx'
 import { AdminTicket, AdminTickets } from './AdminTickets.tsx'
@@ -29,6 +30,7 @@ export default function AdminApp() {
             <NavLink to="/admin/customers" className={tab}>Customers</NavLink>
             <NavLink to="/admin/analytics" className={tab}>Analytics</NavLink>
             <NavLink to="/admin/moderation" className={tab}>Moderation</NavLink>
+            <NavLink to="/admin/providers" className={tab}>Provider report</NavLink>
             <NavLink to="/admin/settings" className={tab}>Switches & stock</NavLink>
           </nav>
           <span className="flex-1" />
@@ -46,6 +48,7 @@ export default function AdminApp() {
           <Route path="customers/:id" element={<Customer />} />
           <Route path="analytics" element={<Analytics />} />
           <Route path="moderation" element={<Moderation />} />
+          <Route path="providers" element={<ProviderReport />} />
           <Route path="settings" element={<Settings />} />
           <Route path="*" element={<p>Not found.</p>} />
         </Routes>

@@ -1,0 +1,63 @@
+{
+  "scenario": "english-after-hinglish",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "turns": [
+    {
+      "user": "Kya aapke paas running shoes hain?",
+      "reply": "Haan bilkul! Hamare paas running shoes hain. Aapko kis size ya brand ke chahiye, ya koi specific budget hai kya?",
+      "tools": [],
+      "ms": 3106,
+      "outcome": "ok",
+      "shown": {}
+    },
+    {
+      "user": "Thanks. Which of those is the lightest?",
+      "reply": "",
+      "tools": [
+        {
+          "name": "search_products",
+          "args": {
+            "query": "running shoes",
+            "category": "footwear"
+          },
+          "result": "{\"results\":[{\"product_id\":\"P0062\",\"name\":\"Mojari House Handcrafted Running Shoes\",\"brand\":\"Mojari House\",\"price\":\"₹1,999\",\"mrp\":\"₹2,499\",\"rating\":\"5.0★ (1)\",\"in_stock\":true,\"colors\":[\"Black\",\"Grey\",\"Tan\"],\"link\":\"/p/mojari-house-handcrafted-running-shoes-p0062\",\"why\":[\"5.0★ from 1 review\",\"₹550 below the typical running shoes price\",\"20% off\",\"close to what you usually spend\"],\"badge\":\"Best pick\"},{\"product_id\":\"P0063\",\"name\":\"Paddle Lightweight Running Shoes\",\"brand\":\"Paddle\",\"price\":\"₹2,999\",\"mrp\":\"₹3,349\",\"rating\":\"3.7★ (7)\",\"in_stock\":true,\"colors\":[\"Grey\",\"Navy\",\"White\"],\"link\":\"/p/paddle-lightweight-running-shoes-p0063\",\"why\":[\"3.7★ from 7 reviews\",\"popular: 89 sold\"]},{\"product_id\":\"P0061\",\"name\":\"Stride Lab Lightweight Running Shoes\",\"brand\":\"Stride Lab\",\"price\":\"₹2,549\",\"mrp\":\"₹3,199\",\"rating\":\"no reviews yet\",\"in_stock\":true,\"colors\":[\"Black\",\"Grey\",\"Navy\"],\"link\":\"/p/stride-lab-lightweight-running-shoes-p0061\",\"why\":[\"20% off\",\"close to what you usually spend\"]}],\"shown_to_customer\":\"These appear as product cards under your message, so keep your text short. Lead with the \\\"Best pick\\\" and why; if one is marked \\\"Picked for you\\\", mention it too, saying it suits their taste (without listing their profile).\"}"
+        }
+      ],
+      "ms": 4359,
+      "outcome": "all_failed",
+      "error": "server_error",
+      "shown": {}
+    }
+  ],
+  "set": "tuning",
+  "area": "language",
+  "status": "done",
+  "checks": [
+    {
+      "name": "answers every message",
+      "category": "tools",
+      "ok": false,
+      "why": "turn 2: server_error"
+    },
+    {
+      "name": "no headings, tables or italics",
+      "category": "style",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "replies in hinglish",
+      "category": "language",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "replies in english",
+      "category": "language",
+      "ok": true,
+      "why": null
+    }
+  ],
+  "at": "2026-12-10T17:16:19.983Z"
+}

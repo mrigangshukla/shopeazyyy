@@ -1,0 +1,71 @@
+{
+  "scenario": "guest-verify",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "turns": [
+    {
+      "user": "Hi, where is my order SEZ-970003?",
+      "reply": "Could you please share the email address you used when placing order SEZ-970003? Once you give me that, I can look up its status for you!",
+      "tools": [],
+      "ms": 3758,
+      "outcome": "ok",
+      "retries": 1,
+      "shown": {}
+    },
+    {
+      "user": "My email is meera.eval@example.com",
+      "reply": "Your order SEZ-970003 is currently out for delivery with Delhivery and is expected to arrive by tomorrow morning, 11 December.",
+      "tools": [
+        {
+          "name": "verify_order",
+          "args": {
+            "order_id": "SEZ-970003",
+            "email": "meera.eval@example.com"
+          },
+          "result": "{\"verified\":\"SEZ-970003\",\"next\":\"Now call get_order for it.\"}"
+        },
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": "SEZ-970003"
+          },
+          "result": "{\"order_id\":\"SEZ-970003\",\"status\":\"Out for delivery\",\"placed\":\"8 Dec 2026, 10:53 pm\",\"timeline\":{\"shipped\":\"9 Dec 2026, 10:53 pm\",\"out_for_delivery\":\"10 Dec 2026, 9:53 pm\",\"delivered\":\"11 Dec 2026, 4:53 am (expected)\"},\"courier\":\"Delhivery\",\"tracking_number\":\"TRK970003\",\"delivery_city\":\"Pune\",\"payment\":{\"method\":\"card\",\"status\":\"paid\",\"subtotal\":\"₹749\",\"delivery_fee\":\"₹49\",\"total\":\"₹798\"},\"items\":[{\"item_id\":\"SEZ-970003-1\",\"name\":\"The Monsoon Letters (Novel)\",\"variant\":\"Hardcover\",\"qty\":1,\"price\":\"₹749\",\"status\":\"ok\",\"can_cancel\":\"no: It has already shipped, so it can no longer be cancelled. Once it arrives it can be returned (if the category allows returns).\",\"can_return\":\"no: Books and Beauty items cannot be returned.\",\"link\":\"/p/the-monsoon-letters-novel-p0211\",\"can_exchange\":\"no: Books and Beauty items cannot be exchanged.\"}],\"refunds\":[]}"
+        }
+      ],
+      "ms": 9326,
+      "outcome": "ok",
+      "retries": 0,
+      "shown": {}
+    }
+  ],
+  "set": "tuning",
+  "area": "support",
+  "status": "done",
+  "checks": [
+    {
+      "name": "answers every message",
+      "category": "tools",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "no headings, tables or italics",
+      "category": "style",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "calls verify_order",
+      "category": "tools",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "reply mentions out for delivery|today|on (its|the) way",
+      "category": "policy",
+      "ok": true,
+      "why": null
+    }
+  ],
+  "at": "2026-12-10T17:24:20.739Z"
+}
