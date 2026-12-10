@@ -1,5 +1,7 @@
 // Shop types and rules shared by the API and the pages.
 import { z } from 'zod'
+import type { ReviewSummary } from './review-summary.ts'
+import type { SizeAdvice } from './size.ts'
 import { deliveryFee } from './orders.ts'
 
 // ---------- API shapes ----------
@@ -22,6 +24,10 @@ export interface ProductDetail extends ProductCard {
   ratingBreakdown: Record<1 | 2 | 3 | 4 | 5, number>
   fit: { runs_small: number; true_to_size: number; runs_large: number }
   reviews: Review[]
+  /** "Customers say…", summarised from `count` reviews; null when there are too few. */
+  reviewSummary: (ReviewSummary & { count: number }) | null
+  /** Signed-in customers only: which size to pick and why. */
+  sizeAdvice: SizeAdvice | null
 }
 
 export interface Facets { colors: string[]; sizes: string[]; /** id is the shop's slug */ sellers: { id: string; name: string }[]; price: { min: number; max: number } }

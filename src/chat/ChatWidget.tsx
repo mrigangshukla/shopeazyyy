@@ -1,13 +1,14 @@
 // The "Ask Sylvie" button and chat panel, on every page. Full screen on phones, a panel on desktop.
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { Link } from 'react-router'
+import { winners } from '../../shared/compare.ts'
 import { MAX_MESSAGE_CHARS } from '../../shared/chat.ts'
 import { sized } from '../../shared/images.ts'
 import { useAuth } from '../auth/context.ts'
 import { Price, Stars } from '../components/shop.tsx'
 import { CallView } from '../voice/CallView.tsx'
 import { useChat, type Bubble } from './context.ts'
-import { BADGE_TEXT, blocks, type ChatProduct } from './stream.ts'
+import { BADGE_TEXT, blocks, type ChatCompare, type ChatProduct } from './stream.ts'
 
 const NOTICE_KEY = 'sylvie.notice-seen'
 const STARTERS = ['Where is my order?', 'Find a gift under ₹1,000', 'I want to return something', 'Achhe wireless earbuds dikhao']
@@ -59,6 +60,33 @@ function ProductCard({ p, onOpen }: { p: ChatProduct; onOpen: () => void }) {
   )
 }
 
+function CompareCard({ items, onOpen }: { items: ChatCompare; onOpen: () => void }) {
+  const w = winners(items)
+  const tag = (id: string) => [w.price === id && 'Lowest price', w.rating === id && 'Top rated', w.reviews === id && 'Most reviewed'].filter(Boolean).join(' · ')
+  return (
+    <div className="rounded-xl border border-neutral-200 bg-paper p-2.5">
+      <p className="px-1 text-xs font-medium text-neutral-500">Side by side</p>
+      <ul className="mt-1 divide-y divide-neutral-100">
+        {items.map((p) => (
+          <li key={p.id} className="flex items-center gap-2.5 py-2">
+            <img src={sized(p.image, 120)} alt="" className="h-12 w-10 shrink-0 rounded-md bg-mist object-cover" loading="lazy" />
+            <span className="min-w-0 flex-1">
+              <Link to={`/p/${p.slug}`} onClick={onOpen} className="line-clamp-1 text-sm font-medium hover:underline">{p.name}</Link>
+              <span className="flex flex-wrap items-center gap-x-2 text-xs text-neutral-600">
+                <Price price={p.price} mrp={p.mrp} />
+                {p.reviewCount > 0 && <span className="flex items-center gap-1"><Stars rating={p.rating} size={10} /> {p.reviewCount}</span>}
+                {p.fit && <span>{p.fit}</span>}
+              </span>
+              {tag(p.id) && <span className="mt-0.5 block text-[11px] font-semibold text-saffron-ink">{tag(p.id)}</span>}
+            </span>
+          </li>
+        ))}
+      </ul>
+      <Link to={`/compare?ids=${items.map((p) => p.id).join(',')}`} onClick={onOpen} className="mt-1 block px-1 text-sm font-medium underline">See the full comparison</Link>
+    </div>
+  )
+}
+
 function Message({ b, last, busy, signedIn, onAnswer, onOpenProduct }: { b: Bubble; last: boolean; busy: boolean; signedIn: boolean; onAnswer: (yes: boolean) => void; onOpenProduct: () => void }) {
   if (b.role === 'customer') {
     return <div data-role="customer" className="ml-auto w-fit max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-md bg-ink px-3.5 py-2 text-sm text-paper">{b.text}</div>
@@ -86,6 +114,7 @@ function Message({ b, last, busy, signedIn, onAnswer, onOpenProduct }: { b: Bubb
           {r.products.map((p) => <ProductCard key={p.id} p={p} onOpen={onOpenProduct} />)}
         </div>
       )}
+      {r?.compare && <CompareCard items={r.compare} onOpen={onOpenProduct} />}
       {r?.resetTicket && (
         <div className="rounded-xl border border-saffron-dark/40 bg-white p-3 text-sm" role="status">
           <p>Ticket <strong>{r.resetTicket.id}</strong>, PIN <strong className="tracking-widest">{r.resetTicket.pin}</strong></p>

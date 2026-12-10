@@ -11,6 +11,7 @@ import { Price, Stars } from '../../components/shop.tsx'
 import { WriteReview } from './WriteReview.tsx'
 import { api } from '../../lib/api.ts'
 import { formatINR } from '../../lib/format.ts'
+import { compareList, useCompareList } from '../../lib/compareList.ts'
 import { useApi } from '../../lib/useApi.ts'
 import { useTitle } from '../../lib/title.ts'
 import { NotFound } from '../NotFound.tsx'
@@ -149,7 +150,7 @@ function ProductView({ p }: { p: ProductDetail }) {
                     )
                   })}
                 </div>
-                {dim === 'size' && <SizeAdvice fit={p.fit} />}
+                {dim === 'size' && <SizeAdvice fit={p.fit} advice={p.sizeAdvice} />}
               </fieldset>
             ))}
           </div>
@@ -206,7 +207,10 @@ function ProductView({ p }: { p: ProductDetail }) {
             </li>
           </ul>
 
-          <AskSylvie text={`About the ${p.name}: `} label="Ask Sylvie about this" />
+          <div className="flex flex-wrap items-center gap-x-4">
+            <AskSylvie text={`About the ${p.name}: `} label="Ask Sylvie about this" />
+            <CompareButton id={p.id} />
+          </div>
 
           <div className="mt-8">
             <h2 className="text-sm font-medium">About this item</h2>
@@ -220,7 +224,13 @@ function ProductView({ p }: { p: ProductDetail }) {
   )
 }
 
-function SizeAdvice({ fit }: { fit: ProductDetail['fit'] }) {
+function SizeAdvice({ fit, advice }: { fit: ProductDetail['fit']; advice: ProductDetail['sizeAdvice'] }) {
+  if (advice)
+    return (
+      <p className="mt-2 text-sm text-neutral-600">
+        <span className="font-medium text-ink">Your size: {advice.size}.</span> {advice.reason}
+      </p>
+    )
   const total = fit.runs_small + fit.true_to_size + fit.runs_large
   if (total < 3) return null
   const top = (Object.entries(fit) as [keyof typeof fit, number][]).sort((a, b) => b[1] - a[1])[0]
@@ -230,6 +240,42 @@ function SizeAdvice({ fit }: { fit: ProductDetail['fit'] }) {
     <p className="mt-2 text-sm text-neutral-600">
       <span className="font-medium text-ink">Fit tip:</span> {share}% of {total} reviewers {text}.
     </p>
+  )
+}
+
+function CompareButton({ id }: { id: string }) {
+  const ids = useCompareList()
+  const on = ids.includes(id)
+  return (
+    <button onClick={() => compareList.toggle(id)} aria-pressed={on} className={`mt-4 rounded-full border px-4 py-2 text-sm ${on ? 'border-ink bg-ink text-paper' : 'border-neutral-300 hover:border-ink'}`}>
+      {on ? '✓ Added to compare' : 'Compare'}
+    </button>
+  )
+}
+
+function CustomersSay({ s }: { s: NonNullable<ProductDetail['reviewSummary']> }) {
+  return (
+    <div className="mt-6 max-w-3xl rounded-2xl bg-mist p-5">
+      <h3 className="text-sm font-medium">Customers say</h3>
+      <p className="mt-1 leading-relaxed text-neutral-700">{s.line}</p>
+      <ul className="mt-3 flex flex-wrap gap-2 text-sm" aria-label="What customers like and dislike">
+        {s.pros.map((x) => (
+          <li key={x} className="rounded-full bg-paper px-3 py-1 text-green-800">
+            <span aria-hidden>+ </span>
+            <span className="sr-only">Liked: </span>
+            {x}
+          </li>
+        ))}
+        {s.cons.map((x) => (
+          <li key={x} className="rounded-full bg-paper px-3 py-1 text-red-700">
+            <span aria-hidden>− </span>
+            <span className="sr-only">Disliked: </span>
+            {x}
+          </li>
+        ))}
+      </ul>
+      <p className="mt-3 text-xs text-neutral-500">Summarised by Sylvie from {s.count} reviews. It can get things wrong: the reviews below are the real thing.</p>
+    </div>
   )
 }
 
@@ -257,6 +303,7 @@ function Reviews({ p }: { p: ProductDetail }) {
       <h2 id="rev-h" className="font-display text-4xl font-light">
         Reviews
       </h2>
+      {p.reviewSummary && <CustomersSay s={p.reviewSummary} />}
       <WriteReview
         p={p}
         onPosted={(r) => {

@@ -47,7 +47,7 @@ export interface ChainOptions {
   simulateDown?: ProviderId[]
 }
 
-const isProvider = (v: unknown): v is ProviderId => typeof v === 'string' && PROVIDERS.some((p) => p.id === v)
+export const isProvider = (v: unknown): v is ProviderId => typeof v === 'string' && PROVIDERS.some((p) => p.id === v)
 
 /** The switches from env vars (AI_FORCE_PROVIDER, AI_SIMULATE_DOWN), for local testing. */
 export function chainOptionsFromEnv(env = process.env): ChainOptions {

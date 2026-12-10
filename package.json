@@ -21,6 +21,7 @@
     "evals": "tsx --env-file-if-exists=.env --env-file-if-exists=.env.local --env-file-if-exists=.env.dev.local evals/run.ts",
     "evals:report": "tsx evals/report.ts",
     "evals:rescore": "tsx evals/rescore.ts",
+    "reviews:summarise": "tsx --env-file-if-exists=.env --env-file-if-exists=.env.local --env-file-if-exists=.env.dev.local scripts/summarise-reviews.ts",
     "dev:persona": "tsx --env-file-if-exists=.env --env-file-if-exists=.env.local --env-file-if-exists=.env.dev.local scripts/persona-update.ts",
     "dev:sql": "tsx --env-file-if-exists=.env --env-file-if-exists=.env.local --env-file-if-exists=.env.dev.local scripts/dev-sql.ts"
   },

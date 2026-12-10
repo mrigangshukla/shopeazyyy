@@ -1,0 +1,611 @@
+[
+ {
+  "product_id": "P0001",
+  "summary": {
+   "cons": [
+    "Colour differs from photos",
+    "Occasional delivery delays"
+   ],
+   "line": "Buyers generally find this t-shirt to be a decent, everyday option, offering acceptable quality for the price paid.",
+   "pros": [
+    "Good cotton quality",
+    "Value for money"
+   ]
+  },
+  "review_count": 27,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "product_id": "P0003",
+  "summary": {
+   "cons": [
+    "Quality feels somewhat cheap",
+    "Occasional delivery delays"
+   ],
+   "line": "Most buyers consider this cotton t-shirt an average, functional item that meets basic expectations but offers nothing exceptional.",
+   "pros": [
+    "Good value for money",
+    "Looks like product photos"
+   ]
+  },
+  "review_count": 22,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "product_id": "P0015",
+  "summary": {
+   "cons": [
+    "Rough fabric finish",
+    "Poor packaging quality"
+   ],
+   "line": "Most buyers consider this an average, everyday hoodie that offers decent value but lacks premium quality and finish.",
+   "pros": [
+    "Good value for money",
+    "Solid everyday utility"
+   ]
+  },
+  "review_count": 23,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "product_id": "P0017",
+  "summary": {
+   "cons": [
+    "Poor packaging",
+    "Delayed delivery"
+   ],
+   "line": "Most buyers consider these jeans to be a durable and solid everyday option for the price.",
+   "pros": [
+    "Durable daily wear",
+    "Good value for money"
+   ]
+  },
+  "review_count": 37,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "product_id": "P0018",
+  "summary": {
+   "cons": [
+    "Material feels average",
+    "Occasional delivery delays"
+   ],
+   "line": "Most buyers consider these denim jeans to be decent, everyday quality for the price, though some feel the material quality is average.",
+   "pros": [
+    "Premium look and feel",
+    "Good everyday quality"
+   ]
+  },
+  "review_count": 25,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "product_id": "P0030",
+  "summary": {
+   "cons": [
+    "Mediocre fabric quality",
+    "Colour differs from photos"
+   ],
+   "line": "Most buyers find these track pants to be a decent, affordable option for everyday wear, though some feel the material quality is average.",
+   "pros": [
+    "Good overall value",
+    "Stylish design",
+    "Versatile for casual wear"
+   ]
+  },
+  "review_count": 24,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "product_id": "P0032",
+  "summary": {
+   "cons": [
+    "Colour differs from photos",
+    "Slow delivery"
+   ],
+   "line": "Most buyers find this cotton kurti to be a good, durable everyday purchase that offers decent quality for the price.",
+   "pros": [
+    "Good material quality",
+    "Durable for daily use",
+    "Comfortable cotton fabric"
+   ]
+  },
+  "review_count": 28,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "product_id": "P0038",
+  "summary": {
+   "cons": [
+    "Subpar packaging",
+    "Occasional delivery delays"
+   ],
+   "line": "Buyers are generally impressed with the premium fabric quality and appearance of this saree, considering it a reliable and attractive purchase.",
+   "pros": [
+    "Premium silk quality",
+    "Looks exactly like photos",
+    "Quick delivery"
+   ]
+  },
+  "review_count": 36,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "product_id": "P0044",
+  "summary": {
+   "cons": [
+    "Delayed delivery times",
+    "Colour differs from photos"
+   ],
+   "line": "Most buyers are satisfied with the good quality of this crop top, though some noted issues with delivery times and minor colour variations.",
+   "pros": [
+    "Excellent fabric quality",
+    "Durable for daily use"
+   ]
+  },
+  "review_count": 31,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "product_id": "P0050",
+  "summary": {
+   "cons": [
+    "Delayed delivery",
+    "Color differs from photos"
+   ],
+   "line": "Buyers are very happy with the excellent quality and durability of these palazzo pants, though some noticed minor delivery delays and color variations.",
+   "pros": [
+    "Excellent fabric quality",
+    "Durable for daily use"
+   ]
+  },
+  "review_count": 33,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "product_id": "P0080",
+  "summary": {
+   "cons": [
+    "Delayed delivery times"
+   ],
+   "line": "Buyers generally find these sports sandals to be of premium quality and visually appealing, though some noted occasional delivery delays.",
+   "pros": [
+    "Premium quality materials",
+    "Looks exactly like photos",
+    "Durable for daily use"
+   ]
+  },
+  "review_count": 41,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "product_id": "P0086",
+  "summary": {
+   "cons": [
+    "Poor packaging",
+    "Inconsistent product colour"
+   ],
+   "line": "Customers are highly satisfied with the premium quality and durable build of these block heels.",
+   "pros": [
+    "Excellent build quality",
+    "Feels premium",
+    "Durable for daily use"
+   ]
+  },
+  "review_count": 45,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "product_id": "P0091",
+  "summary": {
+   "cons": [
+    "Inconsistent color accuracy",
+    "Slightly delayed shipping"
+   ],
+   "line": "Most buyers feel these wireless earbuds offer decent quality and value, though some find the overall build and appearance underwhelming.",
+   "pros": [
+    "Premium feel",
+    "Good value for price",
+    "Durable for daily use"
+   ]
+  },
+  "review_count": 30,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "product_id": "P0094",
+  "summary": {
+   "cons": [
+    "Delayed delivery times",
+    "Colour variations"
+   ],
+   "line": "Most buyers are satisfied with the excellent build quality and overall performance of these neckband earphones.",
+   "pros": [
+    "Excellent build quality",
+    "Good daily performance",
+    "Great for gifting"
+   ]
+  },
+  "review_count": 36,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "product_id": "P0101",
+  "summary": {
+   "cons": [
+    "Cheap build quality",
+    "Poor packaging"
+   ],
+   "line": "Most buyers consider this an average, functional Bluetooth speaker that offers decent value but lacks premium quality and finishing.",
+   "pros": [
+    "Decent audio performance",
+    "Good value for money"
+   ]
+  },
+  "review_count": 24,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "product_id": "P0102",
+  "summary": {
+   "cons": [
+    "Rough material finish",
+    "Discrepancy with product description"
+   ],
+   "line": "Buyers consider this an average, functional Bluetooth speaker, though some felt the quality did not fully meet their expectations.",
+   "pros": [
+    "Reliable basic performance",
+    "Decent sound quality"
+   ]
+  },
+  "review_count": 24,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "product_id": "P0108",
+  "summary": {
+   "cons": [
+    "Delayed delivery issues",
+    "Build feels slightly cheap"
+   ],
+   "line": "Most buyers consider this a decent, functional power bank that performs reliably for everyday use.",
+   "pros": [
+    "Good build quality",
+    "Reliable performance"
+   ]
+  },
+  "review_count": 32,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "product_id": "P0117",
+  "summary": {
+   "cons": [
+    "Packaging could be better",
+    "Colour slightly differs"
+   ],
+   "line": "Buyers appreciate the reliable performance and premium feel of this wireless mouse, finding it to be a solid daily-use accessory.",
+   "pros": [
+    "Reliable daily performance",
+    "Premium build quality"
+   ]
+  },
+  "review_count": 27,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "product_id": "P0128",
+  "summary": {
+   "cons": [
+    "Feels slightly cheap",
+    "Average build quality"
+   ],
+   "line": "Buyers generally find this cookware set to be a decent, functional purchase for the price, though quality expectations vary among users.",
+   "pros": [
+    "Good value for money",
+    "Looks like photos"
+   ]
+  },
+  "review_count": 23,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "product_id": "P0130",
+  "summary": {
+   "cons": [
+    "Delayed delivery",
+    "Slight colour variations"
+   ],
+   "line": "Buyers appreciate the high-quality, durable cotton material and generally feel the bedsheet offers good value for the price.",
+   "pros": [
+    "Excellent fabric quality",
+    "Durable and long-lasting",
+    "Great value for money"
+   ]
+  },
+  "review_count": 26,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "product_id": "P0132",
+  "summary": {
+   "cons": [
+    "Material feels low quality",
+    "Shows wear quickly"
+   ],
+   "line": "Most buyers consider this cotton bedsheet an average, affordable option that meets basic needs but lacks premium quality and durability.",
+   "pros": [
+    "Affordable price point",
+    "Suitable for daily use"
+   ]
+  },
+  "review_count": 24,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "product_id": "P0134",
+  "summary": {
+   "cons": [
+    "Delayed delivery",
+    "Packaging needs improvement"
+   ],
+   "line": "Customers generally appreciate these cushion covers for their durable, premium-feel quality and attractive appearance.",
+   "pros": [
+    "Durable quality",
+    "Premium look and feel",
+    "Great for gifting"
+   ]
+  },
+  "review_count": 42,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "product_id": "P0145",
+  "summary": {
+   "cons": [
+    "Colour differs from photos",
+    "Material feels slightly cheap"
+   ],
+   "line": "Most buyers consider this a reliable, durable daily use bottle, though some feel the quality is just average.",
+   "pros": [
+    "Durable long-term quality",
+    "Excellent for gifting",
+    "Quick delivery"
+   ]
+  },
+  "review_count": 31,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "product_id": "P0148",
+  "summary": {
+   "cons": [
+    "Colour differs from photos",
+    "Packaging could be better"
+   ],
+   "line": "Most buyers are very pleased with the quality and durability of this towel set, finding it a great value for everyday use.",
+   "pros": [
+    "Excellent, durable quality",
+    "Great value for money",
+    "Perfect for gifting"
+   ]
+  },
+  "review_count": 25,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "product_id": "P0149",
+  "summary": {
+   "cons": [
+    "suboptimal packaging",
+    "delayed delivery times"
+   ],
+   "line": "Buyers generally consider these towels a durable and high-quality choice that matches the online description.",
+   "pros": [
+    "durable construction",
+    "premium feel",
+    "looks exactly as pictured"
+   ]
+  },
+  "review_count": 29,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "product_id": "P0155",
+  "summary": {
+   "cons": [
+    "Underwhelming product quality",
+    "Slow delivery times"
+   ],
+   "line": "Most buyers find this sunscreen to be a decent, affordable everyday option, though some feel the overall quality is somewhat underwhelming.",
+   "pros": [
+    "Affordable price point",
+    "Reliable daily use"
+   ]
+  },
+  "review_count": 32,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "product_id": "P0158",
+  "summary": {
+   "cons": [
+    "Average material feel",
+    "Subpar packaging"
+   ],
+   "line": "Customers generally consider this serum a decent, functional product that offers reasonable performance for everyday use, though some feel it lacks a premium feel.",
+   "pros": [
+    "Good overall quality",
+    "Reliable daily performance"
+   ]
+  },
+  "review_count": 31,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "product_id": "P0160",
+  "summary": {
+   "cons": [
+    "Subpar packaging",
+    "Color variations"
+   ],
+   "line": "Buyers are very satisfied with this high-quality, premium-feeling moisturizer that makes for an excellent gift.",
+   "pros": [
+    "High quality",
+    "Premium feel",
+    "Looks like photos"
+   ]
+  },
+  "review_count": 22,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "product_id": "P0185",
+  "summary": {
+   "cons": [
+    "Delays in delivery",
+    "Mediocre finish quality"
+   ],
+   "line": "Most buyers find this dumbbell pair to be a functional, decent quality product that meets their basic workout needs.",
+   "pros": [
+    "Good, durable build quality",
+    "Reliable for daily use"
+   ]
+  },
+  "review_count": 22,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "product_id": "P0197",
+  "summary": {
+   "cons": [
+    "Delayed delivery",
+    "Packaging could be better"
+   ],
+   "line": "Buyers are generally impressed with the excellent quality and durability of this football, noting that it holds up well even with daily use.",
+   "pros": [
+    "Excellent build quality",
+    "Durable for daily use",
+    "Feels premium"
+   ]
+  },
+  "review_count": 37,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "product_id": "P0201",
+  "summary": {
+   "cons": [
+    "Delayed delivery",
+    "Subpar packaging"
+   ],
+   "line": "Buyers generally find this a reliable and good quality racquet that offers great value for daily use.",
+   "pros": [
+    "Excellent build quality",
+    "Durable for daily play",
+    "Value for money"
+   ]
+  },
+  "review_count": 33,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "product_id": "P0209",
+  "summary": {
+   "cons": [
+    "Wears out quickly",
+    "Poor finish quality"
+   ],
+   "line": "Most buyers consider this an average, budget-friendly cycling helmet, though several users expressed disappointment with its durability and finish quality.",
+   "pros": [
+    "Good value for money",
+    "Decent quality for price"
+   ]
+  },
+  "review_count": 22,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "product_id": "P0218",
+  "summary": {
+   "cons": [
+    "Poor packaging",
+    "Inaccurate product colour"
+   ],
+   "line": "Most buyers find this self-help guide to be a decent, functional purchase, though some feel the overall quality or expectations are just average.",
+   "pros": [
+    "Helpful content",
+    "Good daily utility",
+    "Feels premium"
+   ]
+  },
+  "review_count": 31,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "product_id": "P0219",
+  "summary": {
+   "cons": [
+    "Varies from advertised colours",
+    "Average overall impression"
+   ],
+   "line": "Most buyers are satisfied with the product's solid build quality and consider it a good, durable choice for regular daily use.",
+   "pros": [
+    "Durable build quality",
+    "Feels premium",
+    "Good for daily use"
+   ]
+  },
+  "review_count": 39,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "product_id": "P0224",
+  "summary": {
+   "cons": [
+    "Shows wear quickly",
+    "Rough finishing"
+   ],
+   "line": "Most buyers feel this is an average product that serves its purpose but lacks high-quality finishing and durability.",
+   "pros": [
+    "Reasonable value",
+    "Does the job"
+   ]
+  },
+  "review_count": 25,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "product_id": "P0225",
+  "summary": {
+   "cons": [
+    "Packaging could be better",
+    "Delivery delays reported"
+   ],
+   "line": "Most buyers are satisfied with the quality of this product, often finding it to be a great gift or a durable daily item.",
+   "pros": [
+    "Excellent build quality",
+    "Great for gifting",
+    "Durable for daily use"
+   ]
+  },
+  "review_count": 27,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "product_id": "P0237",
+  "summary": {
+   "cons": [
+    "Subpar packaging quality"
+   ],
+   "line": "This travel memoir is highly appreciated for its premium feel and durability, making it an excellent gift choice for readers.",
+   "pros": [
+    "Premium build quality",
+    "Durable for daily use",
+    "Excellent gift option"
+   ]
+  },
+  "review_count": 27,
+  "model": "gemini-3.1-flash-lite"
+ }
+]

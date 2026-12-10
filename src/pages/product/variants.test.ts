@@ -18,6 +18,10 @@ describe('variant picker', () => {
     expect(findVariant(shirt, { color: 'Black', size: 'M' })?.id).toBe('B-M')
   })
 
+  it('lists sizes in wearing order whatever order the variants are in', () => {
+    const vs = ['UK 10', 'UK 6', 'UK 8'].map((size, i) => ({ id: `v${i}`, color: null, size, option: null, price: 999, stock: 3 }))
+    expect(dimensions(vs)).toEqual([{ dim: 'size', values: ['UK 6', 'UK 8', 'UK 10'] }])
+  })
   it('disables sizes that are sold out in the chosen colour', () => {
     expect(isAvailable(shirt, { color: 'Black' }, 'size', 'S')).toBe(false)
     expect(isAvailable(shirt, { color: 'White' }, 'size', 'S')).toBe(true)

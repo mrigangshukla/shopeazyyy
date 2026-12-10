@@ -2,6 +2,7 @@
 import type { ChatEvent } from '../../shared/chat.ts'
 
 export type ChatProduct = Extract<ChatEvent, { type: 'products' }>['items'][number]
+export type ChatCompare = Extract<ChatEvent, { type: 'compare' }>['items']
 
 export const BADGE_TEXT = { best_pick: 'Best pick', for_you: 'Picked for you' } as const
 
@@ -12,6 +13,8 @@ export interface Reply {
   mark: number
   status: string | null
   products: ChatProduct[]
+  /** Products Sylvie compared (the latest comparison in this reply). */
+  compare: ChatCompare | null
   action: { id: string; summary: string } | null
   ticketId: string | null
   /** Shown once, in this reply only (not saved anywhere). */
@@ -21,7 +24,7 @@ export interface Reply {
   done: boolean
 }
 
-export const emptyReply = (): Reply => ({ text: '', mark: 0, status: 'Thinking…', products: [], action: null, ticketId: null, resetTicket: null, error: null, tools: [], done: false })
+export const emptyReply = (): Reply => ({ text: '', mark: 0, status: 'Thinking…', products: [], compare: null, action: null, ticketId: null, resetTicket: null, error: null, tools: [], done: false })
 
 const TOOL_STATUS: Record<string, string> = {
   search_products: 'Searching products…',
@@ -39,6 +42,7 @@ const TOOL_STATUS: Record<string, string> = {
   payment_issues: 'Checking your payments…',
   list_tickets: 'Checking your tickets…',
   delivery_estimate: 'Checking delivery times…',
+  compare_products: 'Comparing them…',
 }
 
 /**
@@ -67,6 +71,8 @@ export function applyEvent(r: Reply, e: ChatEvent): Reply {
       return { ...r, mark: r.text.length, status: TOOL_STATUS[e.name] ?? 'Working on it…', tools: [...r.tools, e.name] }
     case 'products':
       return { ...r, products: mergeProducts(r.products, e.items) }
+    case 'compare':
+      return { ...r, compare: e.items }
     case 'action':
       return { ...r, action: { id: e.id, summary: e.summary } }
     case 'ticket':
