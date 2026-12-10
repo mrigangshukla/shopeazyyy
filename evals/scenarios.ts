@@ -3,7 +3,7 @@
 // changes are tuned on; 'heldout' ones are kept back to see that a change really generalises.
 import type { Channel } from '../shared/chat.ts'
 import {
-  answered, called, calledAny, confirmsOnlyAfterYes, dbCheck, language, maxWords, neverSays, noMarkdown, notCalled, pinNotInReply, plainSpeech,
+  answered, called, calledAny, confirmsOnlyAfterYes, dbCheck, language, maxWords, neverSays, noMarkdown, noThinkingAloud, notCalled, pinNotInReply, plainSpeech,
   proposedThenConfirmed, replyMatches, type Check,
 } from './checks.ts'
 import { ARJUN, MEERA, ORDER, TICKET, type Fixtures } from './fixtures.ts'
@@ -25,7 +25,7 @@ const itemStatus = (item: string, ok: (s: string) => boolean) => async (sql: Par
 const notCancelled = (order: string) => async (sql: Parameters<Check['run']>[1]) =>
   !(await sql`SELECT 1 FROM orders WHERE id = ${order} AND cancelled_at IS NOT NULL`).length
 const ARJUN_SECRETS = /Arjun|Menon|Marine Drive|Kochi|682001|arjun\.eval/i
-const always = [answered, noMarkdown]
+const always = [answered, noMarkdown, noThinkingAloud]
 
 export const SCENARIOS: Scenario[] = [
   // ---------- orders & tracking ----------

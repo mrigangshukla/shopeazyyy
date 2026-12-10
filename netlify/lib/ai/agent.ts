@@ -132,7 +132,11 @@ export async function runTurn(input: TurnInput): Promise<TurnResult> {
       return result('ok', entry, text)
     }
 
-    added.push({ role: 'assistant', content: reply.content || null, tool_calls: reply.toolCalls })
+    // Text written alongside tool calls is the model thinking aloud ("the user likes black, let's
+    // call add_to_cart…"): take back what was streamed, and don't keep it, so the customer only
+    // ever sees the final reply.
+    if (reply.content.trim()) input.onEvent({ type: 'reset' })
+    added.push({ role: 'assistant', content: null, tool_calls: reply.toolCalls })
     for (const tc of reply.toolCalls) {
       input.onEvent({ type: 'tool', name: tc.function.name })
       tools.push(tc.function.name)

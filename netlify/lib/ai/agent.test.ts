@@ -50,6 +50,22 @@ describe('runTurn', () => {
     expect(r.added.map((m) => m.role)).toEqual(['assistant', 'tool', 'assistant'])
   })
 
+  it('takes back text the model wrote alongside a tool call, and does not keep it', async () => {
+    let n = 0
+    const { run, events } = setup(async (_e, _req, opts) => {
+      if (n++ === 0) {
+        opts.onText?.("The user likes black. Let's call get_order.")
+        return { content: "The user likes black. Let's call get_order.", toolCalls: [toolCall] }
+      }
+      opts.onText?.('It has shipped!')
+      return { content: 'It has shipped!', toolCalls: [] }
+    })
+    const r = await run
+    expect(events.map((e) => e.type)).toEqual(['text', 'reset', 'tool', 'text'])
+    expect(r.added[0]).toMatchObject({ role: 'assistant', content: null })
+    expect(r.reply).toBe('It has shipped!')
+  })
+
   it('falls back to the next model on a rate limit and records why', async () => {
     const { run } = setup(async (entry) => {
       if (entry.provider === 'gemini') throw new ProviderError('rate_limited', 'HTTP 429', 429)

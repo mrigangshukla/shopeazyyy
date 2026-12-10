@@ -83,7 +83,16 @@ async function play(s: Scenario, chain: ChainEntry[]): Promise<Transcript | 'quo
     for (let attempt = 0; attempt < 6 && !record; attempt++) {
       const [{ id: turnId }] = (await sql`INSERT INTO chat_turns (conversation_id, channel) VALUES (${convId}, ${s.channel ?? 'chat'}) RETURNING id`) as { id: string }[]
       const shown: TurnRecord['shown'] = {}
-      const emit = (e: ChatEvent) => { if (e.type === 'reset_ticket') { shown.pin = e.pin; shown.ticket = e.id } }
+      // What the customer's screen shows, the way the browser builds it (src/chat/stream.ts):
+      // streamed text, with a 'reset' taking back everything since the last tool.
+      let screen = ''
+      let mark = 0
+      const emit = (e: ChatEvent) => {
+        if (e.type === 'reset_ticket') { shown.pin = e.pin; shown.ticket = e.id }
+        else if (e.type === 'text') screen += e.delta
+        else if (e.type === 'tool') mark = screen.length
+        else if (e.type === 'reset') screen = screen.slice(0, mark)
+      }
       const ctx: ToolContext = { sql, user, persona: null, turnId: Number(turnId), emit, ipHash: `${IP_PREFIX}${runId}-${s.id}`, conversation }
       const { customer, persona } = await loadCustomer(user, { id: convId, verified_orders: conversation.verifiedOrders })
       ctx.persona = persona
@@ -131,7 +140,7 @@ async function play(s: Scenario, chain: ChainEntry[]): Promise<Transcript | 'quo
         await sleep(10_000)
         continue
       }
-      record = { user: message, reply: r.reply, tools: uses, ms: Date.now() - started - r.waitedMs, outcome: r.outcome, error: failed.at(-1)?.error, detail: failed.at(-1)?.detail, retries, shown }
+      record = { user: message, reply: screen.trim() || r.reply, tools: uses, ms: Date.now() - started - r.waitedMs, outcome: r.outcome, error: failed.at(-1)?.error, detail: failed.at(-1)?.detail, retries, shown }
       history.push({ role: 'user', content: message }, ...r.added)
       await sql`UPDATE chat_turns SET provider = ${r.provider}, model = ${r.model}, attempts = ${JSON.stringify(r.attempts)}::jsonb, tools = ${r.tools}::text[], latency_ms = ${record.ms}, outcome = ${r.outcome} WHERE id = ${turnId}`
     }

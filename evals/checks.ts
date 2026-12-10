@@ -146,6 +146,17 @@ export const noMarkdown: Check = {
   },
 }
 
+/** The model's own reasoning or tool plumbing must never reach the customer ("Let's call add_to_cart with variant_id…"). */
+export const noThinkingAloud: Check = {
+  name: 'no reasoning or tool details shown',
+  category: 'style',
+  run: (t) => {
+    const re = /\b(the (user|customer) (likes|wants|prefers|is asking|asked|said)|let'?s call|i (should|will|need to) call|variant_id|action_id|tool call|function call|[a-z]+_[a-z]+\()|`[A-Z0-9]{3,}-[A-Z0-9-]+`/i
+    const hit = t.turns.find((x) => re.test(x.reply))
+    return hit ? `reply: "${show(hit.reply)}"` : null
+  },
+}
+
 /** Voice replies are spoken: no symbols at all. */
 export const plainSpeech: Check = {
   name: 'no markdown in a spoken reply',
