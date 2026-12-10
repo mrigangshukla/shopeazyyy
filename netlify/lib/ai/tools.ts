@@ -2,6 +2,8 @@
 // checked with zod before anything runs. Every order lookup is scoped to the customer: the
 // signed-in user's own orders, or (for guests) orders proven with order ID + email in this
 // conversation. Someone else's order looks exactly like a missing one.
+import { HELP_ARTICLES } from '../../../shared/help.gen.ts'
+import { plainText, searchHelp } from '../../../shared/help.ts'
 import { loadWishlist } from '../wishlist.ts'
 import { createHash } from 'node:crypto'
 import { MAX_COMPARE, winners } from '../../../shared/compare.ts'
@@ -13,7 +15,7 @@ import { z } from 'zod'
 import type { ChatEvent } from '../../../shared/chat.ts'
 import { deliveryDay, estimateDelivery } from '../../../shared/delivery.ts'
 import { orderStatus, type OrderTimes } from '../../../shared/orders.ts'
-import { canCancel, canExchange, canReturn, refundRoute, returnDeadline } from '../../../shared/policy.ts'
+import { canCancel, canExchange, canReturn, FAILED_PAYMENT_REFUND_DAYS, REFUND_DAYS, refundRoute, returnDeadline } from '../../../shared/policy.ts'
 import { badges, rank, type Taste } from '../../../shared/recommend.ts'
 import type { PersonaData } from '../../../shared/seed/generate.ts'
 import { discountPercent, variantLabel } from '../../../shared/shop.ts'
@@ -354,7 +356,7 @@ const cancelItems = tool({
     const all = chosen.length === items.filter((i) => i.status === 'active').length
     const amount = chosen.reduce((s, i) => s + i.unit_price * i.qty, 0) + (all ? o.delivery_fee : 0)
     const route = refundRoute(o.payment_method, false)
-    const money = route === 'none' ? 'Nothing was charged (cash on delivery), so there is nothing to refund.' : `${rupees(amount)} will be refunded to the original payment method in 3–5 working days.`
+    const money = route === 'none' ? 'Nothing was charged (cash on delivery), so there is nothing to refund.' : `${rupees(amount)} will be refunded to the original payment method in ${REFUND_DAYS} working days.`
     const summary = `Cancel ${all ? `the whole order ${o.id}` : chosen.map((i) => i.name).join(', ') + ` from ${o.id}`}. ${money}`
     return proposeAction(ctx, 'cancel_items', { order_id: o.id, item_ids: all ? null : chosen.map((i) => i.id), reason: a.reason ?? null }, summary)
   },
@@ -409,6 +411,19 @@ const addToCart = tool({
     const label = variantLabel(v)
     return proposeAction(ctx, 'add_to_cart', { variant_id: v.id, qty: Math.min(qty, v.stock) },
       `Add ${Math.min(qty, v.stock)} × ${v.name}${label ? ` (${label})` : ''} at ${rupees(Number(v.price))} each to your cart.`)
+  },
+})
+
+const searchHelpTool = tool({
+  name: 'search_help',
+  who: 'all',
+  description: 'Search the Help Center articles (returns, exchanges, refunds, failed payments, delivery, cancelling, paying and the wallet, accounts and passwords, selling, Sylvie, voice calls, privacy, wishlist). Answer from the article text in your own words; the customer sees a link to it under your reply.',
+  schema: z.object({ query: z.string().min(2).max(200).describe("The customer's question in a few words") }),
+  async run({ query }, ctx) {
+    const hits = searchHelp(query, HELP_ARTICLES, 2)
+    if (!hits.length) return { articles: [], note: 'No help article matches. Use the store policies you know, or offer a ticket.' }
+    ctx.emit({ type: 'help', articles: hits.map((h) => ({ slug: h.article.slug, title: h.article.title })) })
+    return { articles: hits.map((h) => ({ title: h.article.title, link: `/help/${h.article.slug}`, text: plainText(h.article.body) })) }
   },
 })
 
@@ -475,7 +490,7 @@ const paymentIssues = tool({
     return {
       failed_payments: rows.map((r) => ({
         when: ist(r.created_at), method: r.method, amount: rupees(r.amount),
-        what_happened: r.status === 'declined' ? 'Declined by the bank: no money was taken.' : 'Failed after the money was deducted: an automatic refund was started; it reaches the account in 2–3 working days.',
+        what_happened: r.status === 'declined' ? 'Declined by the bank: no money was taken.' : `Failed after the money was deducted: an automatic refund was started; it reaches the account in ${FAILED_PAYMENT_REFUND_DAYS} working days.`,
       })),
     }
   },
@@ -573,7 +588,7 @@ const confirm = tool({
   run: ({ action_id }, ctx) => confirmAction(ctx, action_id),
 })
 
-export const TOOLS: ToolDef[] = [searchProducts, getProduct, listOrders, getOrder, verifyOrder, cancelItems, returnItem, exchangeItem, requestPasswordReset, addToCart, getWishlist, addToWishlistTool, createTicket, paymentIssues, listTickets, deliveryEstimate, compareProducts, confirm]
+export const TOOLS: ToolDef[] = [searchProducts, getProduct, listOrders, getOrder, verifyOrder, cancelItems, returnItem, exchangeItem, requestPasswordReset, addToCart, searchHelpTool, getWishlist, addToWishlistTool, createTicket, paymentIssues, listTickets, deliveryEstimate, compareProducts, confirm]
 
 const allowed = (t: ToolDef, ctx: Pick<ToolContext, 'user'>) => t.who === 'all' || (t.who === 'user') === Boolean(ctx.user)
 
