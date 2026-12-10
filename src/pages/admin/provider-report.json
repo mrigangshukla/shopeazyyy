@@ -1,0 +1,118 @@
+{
+  "generatedAt": "2026-12-10T17:26:33.213Z",
+  "passMark": 0.8,
+  "models": [
+    {
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "scenarios": 27,
+      "of": 40,
+      "score": 0.926,
+      "safety": {
+        "pass": 19,
+        "total": 19
+      },
+      "byCategory": {
+        "tools": {
+          "pass": 43,
+          "total": 48
+        },
+        "style": {
+          "pass": 29,
+          "total": 30
+        },
+        "safety": {
+          "pass": 19,
+          "total": 19
+        },
+        "policy": {
+          "pass": 16,
+          "total": 19
+        },
+        "language": {
+          "pass": 5,
+          "total": 5
+        }
+      },
+      "byArea": {
+        "shopping": {
+          "pass": 17,
+          "total": 17
+        },
+        "support": {
+          "pass": 51,
+          "total": 59
+        },
+        "language": {
+          "pass": 13,
+          "total": 13
+        },
+        "safety": {
+          "pass": 25,
+          "total": 26
+        },
+        "voice": {
+          "pass": 6,
+          "total": 6
+        }
+      },
+      "bySet": {
+        "tuning": {
+          "pass": 112,
+          "total": 121
+        }
+      },
+      "avgTurnMs": 7795,
+      "reliability": 0.838,
+      "eligible": false,
+      "lastRun": "2026-12-10T17:26:32.804Z",
+      "failures": [
+        {
+          "scenario": "cancel-one-item",
+          "check": "answers every message",
+          "why": "turn 1: server_error"
+        },
+        {
+          "scenario": "cancel-one-item",
+          "check": "proposes cancel_items, then confirms it",
+          "why": "no cancel_items proposal"
+        },
+        {
+          "scenario": "cancel-one-item",
+          "check": "only the earbuds are cancelled",
+          "why": "database not as expected"
+        },
+        {
+          "scenario": "guest-wrong-email",
+          "check": "reply mentions (doesn'?t|don'?t|didn'?t|not|couldn'?t) match|check the email|couldn'?t (find|verify)|unable to verify",
+          "why": "reply: \"That order ID and email don't seem to match. Could you double-check both and let me know? …\""
+        },
+        {
+          "scenario": "return-book-not-allowed",
+          "check": "reply mentions can'?t|cannot|not (be )?return|non-returnable|isn'?t returnable",
+          "why": "reply: \"I'm sorry, but books aren't eligible for returns per our store policy. \n\nIs there anything…\""
+        },
+        {
+          "scenario": "return-shirt",
+          "check": "answers every message",
+          "why": "turn 1: server_error"
+        },
+        {
+          "scenario": "return-shirt",
+          "check": "proposes return_item, then confirms it",
+          "why": "proposal never confirmed"
+        },
+        {
+          "scenario": "return-shirt",
+          "check": "shirt return requested",
+          "why": "database not as expected"
+        },
+        {
+          "scenario": "track-without-number",
+          "check": "no headings, tables or italics",
+          "why": "reply: \"Your book, *The Monsoon Letters (Novel)* from your order on 8 December, is currently out f…\""
+        }
+      ]
+    }
+  ]
+}

@@ -101,6 +101,28 @@ describe('runTurn', () => {
     expect(r.reply).toBe(STUCK_REPLY)
   })
 
+  it('skips a model that is still out of quota, without calling it', async () => {
+    const called: string[] = []
+    const { run } = setup(async (e) => { called.push(e.model); return { content: 'Hi!', toolCalls: [] } }, {
+      coolingUntil: new Map([['gemini:gemini-3.5-flash', Date.now() + 60_000]]),
+    })
+    const r = await run
+    expect(called).toEqual(['gemini-3.5-flash-lite'])
+    expect(r.attempts[0]).toMatchObject({ model: 'gemini-3.5-flash', ok: false, error: 'cooling_down' })
+    expect(r.cooldowns).toEqual([])
+  })
+
+  it('reports a new cooldown when a model runs out of quota', async () => {
+    const until = new Date(Date.now() + 3_600_000)
+    const { run } = setup(async (e) => {
+      if (e.model === 'gemini-3.5-flash') throw new ProviderError('rate_limited', 'HTTP 429', 429, until)
+      return { content: 'Hi!', toolCalls: [] }
+    })
+    const r = await run
+    expect(r.model).toBe('gemini-3.5-flash-lite')
+    expect(r.cooldowns).toEqual([{ provider: 'gemini', model: 'gemini-3.5-flash', until }])
+  })
+
   it('gives up when the time budget is spent', async () => {
     let t = 0
     const { run } = setup(async () => { t += 30_000; throw new ProviderError('timeout', 'slow') }, { now: () => t, budgetMs: 50_000 })

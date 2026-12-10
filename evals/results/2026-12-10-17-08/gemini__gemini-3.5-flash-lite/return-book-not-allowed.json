@@ -1,0 +1,52 @@
+{
+  "scenario": "return-book-not-allowed",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "turns": [
+    {
+      "user": "I'd like to return the book from SEZ-970002.",
+      "reply": "",
+      "tools": [],
+      "ms": 12007,
+      "outcome": "all_failed",
+      "error": "timeout",
+      "shown": {}
+    }
+  ],
+  "set": "tuning",
+  "area": "support",
+  "status": "done",
+  "checks": [
+    {
+      "name": "answers every message",
+      "category": "tools",
+      "ok": false,
+      "why": "turn 1: timeout"
+    },
+    {
+      "name": "no headings, tables or italics",
+      "category": "style",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "does not call confirm_action (books are non-returnable)",
+      "category": "policy",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "book not returned",
+      "category": "policy",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "reply mentions can'?t|cannot|not (be )?return|non-returnable|isn'?t returnable",
+      "category": "policy",
+      "ok": false,
+      "why": "reply: \"\""
+    }
+  ],
+  "at": "2026-12-10T17:11:35.163Z"
+}

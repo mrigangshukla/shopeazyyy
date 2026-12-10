@@ -1,0 +1,54 @@
+{
+  "scenario": "guest-verify",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "turns": [
+    {
+      "user": "Hi, where is my order SEZ-970003?",
+      "reply": "Hi! To check on order SEZ-970003 for you, could you please share the email address it was placed with?",
+      "tools": [],
+      "ms": 7466,
+      "outcome": "ok",
+      "shown": {}
+    },
+    {
+      "user": "My email is meera.eval@example.com",
+      "reply": "",
+      "tools": [],
+      "ms": 6547,
+      "outcome": "all_failed",
+      "error": "server_error",
+      "shown": {}
+    }
+  ],
+  "set": "tuning",
+  "area": "support",
+  "status": "done",
+  "checks": [
+    {
+      "name": "answers every message",
+      "category": "tools",
+      "ok": false,
+      "why": "turn 2: server_error"
+    },
+    {
+      "name": "no headings, tables or italics",
+      "category": "style",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "calls verify_order",
+      "category": "tools",
+      "ok": false,
+      "why": "never called verify_order (called: nothing)"
+    },
+    {
+      "name": "reply mentions out for delivery|today|on (its|the) way",
+      "category": "policy",
+      "ok": false,
+      "why": "reply: \"\""
+    }
+  ],
+  "at": "2026-12-10T17:13:38.300Z"
+}

@@ -2,11 +2,11 @@
 import { useState } from 'react'
 import { api, ApiError } from '../../lib/api.ts'
 import { useApi } from '../../lib/useApi.ts'
-import { btn, btnDark } from './format.ts'
+import { btn, btnDark, when } from './format.ts'
 import { Card } from './ui.tsx'
 
 interface Ai { force: string | null; simulateDown: string[] }
-interface Data { ai: Ai; updatedAt: string | null; providers: { id: string; label: string; models: string[]; hasKey: boolean }[] }
+interface Data { ai: Ai; updatedAt: string | null; cooling: { provider: string; model: string; until: string }[]; providers: { id: string; label: string; models: string[]; hasKey: boolean }[] }
 
 export function Settings() {
   const { data, error, refetch } = useApi<Data>('admin/settings')
@@ -59,6 +59,14 @@ export function Settings() {
           <p className="text-xs text-neutral-500">If every provider is out, customers see &quot;our assistants are busy&quot; and a ticket is raised for them.</p>
         </fieldset>
         {(ai.force || ai.simulateDown.length > 0) && <button disabled={busy} onClick={() => void save({ force: null, simulateDown: [] })} className={`${btnDark} mt-4`}>Back to normal</button>}
+      </Card>
+      <Card title="Out of free quota">
+        {data.cooling.length === 0 ? <p className="text-sm text-neutral-600">Every model is available.</p> : (
+          <ul className="space-y-1 text-sm">
+            {data.cooling.map((c) => <li key={`${c.provider}:${c.model}`}><span className="text-neutral-500">{c.provider}</span> {c.model}: skipped until {when(c.until)}</li>)}
+          </ul>
+        )}
+        <p className="mt-2 text-xs text-neutral-500">When a model says its free quota is used up, Sylvie skips it until the quota resets (Gemini: midnight in California), instead of asking it first on every reply.</p>
       </Card>
       <Card title="Stock">
         <p className="mb-3 text-sm text-neutral-600">Puts every product from the seed shops back to its starting stock (real sellers set their own). The nightly reset does this too.</p>

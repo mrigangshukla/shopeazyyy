@@ -127,8 +127,12 @@ export default async (req: Request): Promise<Response> =>
         await sql`INSERT INTO settings (key, value, updated_at) VALUES ('ai', ${JSON.stringify(s)}::jsonb, now())
           ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now()`
       }
-      const rows = (await sql`SELECT value, updated_at FROM settings WHERE key = 'ai'`) as { value: unknown; updated_at: string }[]
+      const [rows, cooling] = (await sql.transaction([
+        sql`SELECT value, updated_at FROM settings WHERE key = 'ai'`,
+        sql`SELECT provider, model, cooling_until::text AS until FROM model_status WHERE cooling_until > now() ORDER BY cooling_until`,
+      ])) as [{ value: unknown; updated_at: string }[], { provider: string; model: string; until: string }[]]
       return json({
+        cooling,
         ai: rows[0]?.value ?? { force: null, simulateDown: [] }, updatedAt: rows[0]?.updated_at ?? null,
         providers: PROVIDERS.map((p) => ({ id: p.id, label: p.label, models: p.models, hasKey: Boolean(process.env[p.keyEnv]) })),
       })

@@ -4,6 +4,7 @@
 import type { ChatEvent } from '../../../shared/chat.ts'
 import { callModel as realCall, ProviderError, type CallModel, type FailReason, type Message, type ModelReply, type ToolCall, type ToolSpec } from './client.ts'
 import type { ChainEntry, ProviderId } from './providers.ts'
+import { modelKey } from './quota.ts'
 
 export interface Attempt { provider: ProviderId; model: string; ok: boolean; error?: FailReason; detail?: string; ms: number }
 
@@ -18,6 +19,8 @@ export interface TurnInput {
   runTool: (call: ToolCall) => Promise<string>
   onEvent: (e: ChatEvent) => void
   call?: CallModel
+  /** Models still out of quota (provider:model → epoch ms): skipped without a request. */
+  coolingUntil?: Map<string, number>
   /** Whole reply must finish within this (Netlify's limit is 60 s). */
   budgetMs?: number
   /** Move on if a provider is silent this long. */
@@ -31,6 +34,8 @@ export interface TurnResult {
   provider: ProviderId | null
   model: string | null
   attempts: Attempt[]
+  /** Models that ran out of quota during this turn, to skip until then. */
+  cooldowns: { provider: ProviderId; model: string; until: Date }[]
   fallbackReason: string | null
   tools: string[]
   /** Messages to save: assistant tool calls, tool results and the final reply. */
@@ -47,6 +52,8 @@ export async function runTurn(input: TurnInput): Promise<TurnResult> {
   const budget = input.budgetMs ?? 50_000
   const maxSteps = input.maxSteps ?? 6
   const attempts: Attempt[] = []
+  const cooldowns: TurnResult['cooldowns'] = []
+  const cooling = new Map(input.coolingUntil ?? [])
   const added: Message[] = []
   const tools: string[] = []
   const dead = new Set<ProviderId>()
@@ -54,7 +61,7 @@ export async function runTurn(input: TurnInput): Promise<TurnResult> {
   let idx = 0
 
   const result = (outcome: TurnResult['outcome'], entry: ChainEntry | null, reply: string): TurnResult => ({
-    outcome, provider: entry?.provider ?? null, model: entry?.model ?? null, attempts, fallbackReason, tools, added, reply,
+    outcome, provider: entry?.provider ?? null, model: entry?.model ?? null, attempts, cooldowns, fallbackReason, tools, added, reply,
   })
 
   for (let step = 0; step < maxSteps; step++) {
@@ -70,6 +77,8 @@ export async function runTurn(input: TurnInput): Promise<TurnResult> {
       const t0 = now()
       let streamed = false
       try {
+        const until = cooling.get(modelKey(entry)) ?? 0
+        if (until > now()) throw new ProviderError('cooling_down', `Out of quota until ${new Date(until).toISOString()}; skipped`)
         if (input.simulateDown?.includes(entry.provider)) throw new ProviderError('simulated_quota', 'Simulated: quota exhausted (admin switch)')
         reply = await call(
           entry,
@@ -84,6 +93,10 @@ export async function runTurn(input: TurnInput): Promise<TurnResult> {
       } catch (err) {
         const e = err instanceof ProviderError ? err : new ProviderError('server_error', String((err as Error)?.message ?? err))
         attempts.push({ provider: entry.provider, model: entry.model, ok: false, error: e.reason, detail: e.message.slice(0, 300), ms: now() - t0 })
+        if (e.retryAt) {
+          cooling.set(modelKey(entry), e.retryAt.getTime())
+          cooldowns.push({ provider: entry.provider, model: entry.model, until: e.retryAt })
+        }
         fallbackReason ??= `${entry.provider}/${entry.model}: ${e.reason}`
         if (streamed) input.onEvent({ type: 'reset' })
         // A missing key or a (simulated) empty quota affects every model of that provider.
