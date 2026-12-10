@@ -31,13 +31,13 @@ export function AddressForm({ onSaved, onCancel, defaultName }: { onSaved: (list
   return (
     <form onSubmit={submit} noValidate className="space-y-4">
       <FormError message={formError} />
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field label="Full name" autoComplete="name" value={f.fullName} onChange={set('fullName')} error={errors.fullName} />
         <Field label="Mobile number" type="tel" inputMode="tel" autoComplete="tel" value={f.phone} onChange={set('phone')} error={errors.phone} placeholder="98765 43210" />
       </div>
       <Field label="House / flat number and street" autoComplete="address-line1" value={f.line1} onChange={set('line1')} error={errors.line1} />
       <Field label="Area or landmark (optional)" autoComplete="address-line2" value={f.line2} onChange={set('line2')} error={errors.line2} />
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Field label="City" autoComplete="address-level2" value={f.city} onChange={set('city')} error={errors.city} />
         <div>
           <label htmlFor="addr-state" className="block text-sm font-medium">

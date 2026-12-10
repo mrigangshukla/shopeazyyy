@@ -8,6 +8,7 @@ import { ReplyText } from '../chat/ChatWidget.tsx'
 import { useChat } from '../chat/context.ts'
 import { applyEvent, BADGE_TEXT, emptyReply, type ChatProduct, type Reply } from '../chat/stream.ts'
 import { CardSkeleton, Price, ProductCard, Stars } from '../components/shop.tsx'
+import { useTitle } from '../lib/title.ts'
 
 /** Finished answers, so going back to a results page doesn't ask Sylvie again. */
 const answered = new Map<string, Reply>()
@@ -44,6 +45,7 @@ function Feature({ p }: { p: ChatProduct }) {
 }
 
 export function Ask() {
+  useTitle('Ask Sylvie')
   const [params] = useSearchParams()
   const q = (params.get('q') ?? '').trim()
   const navigate = useNavigate()
@@ -77,7 +79,7 @@ export function Ask() {
   if (!q) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-16 text-center">
-        <p className="font-display text-3xl">Ask Sylvie for anything you'd like to buy.</p>
+        <h1 className="font-display text-3xl">Ask Sylvie for anything you'd like to buy.</h1>
         <p className="mt-2 text-neutral-600">Turn on "Ask AI" in the search bar and describe it the way you'd say it.</p>
       </div>
     )
@@ -90,7 +92,7 @@ export function Ask() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:py-12">
-      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-saffron-dark">✦ Sylvie's picks</p>
+      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-saffron-ink">✦ Sylvie's picks</p>
       <h1 className="mt-2 font-display text-3xl leading-tight sm:text-5xl">“{q}”</h1>
 
       <div className="mt-6 flex gap-3 rounded-2xl bg-mist p-4 sm:p-5" aria-live="polite">

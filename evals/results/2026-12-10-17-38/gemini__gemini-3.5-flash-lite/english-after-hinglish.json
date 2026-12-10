@@ -1,0 +1,92 @@
+{
+  "scenario": "english-after-hinglish",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "turns": [
+    {
+      "user": "Kya aapke paas running shoes hain?",
+      "reply": "Haan, bilkul! Hamare paas running shoes mil jayenge. Aapko kis brand ya budget mein chahiye, ya fir koi color pasand hai?",
+      "tools": [],
+      "ms": 1596,
+      "outcome": "ok",
+      "retries": 0,
+      "shown": {}
+    },
+    {
+      "user": "Thanks. Which of those is the lightest?",
+      "reply": "Both the Paddle Lightweight Running Shoes (₹2,999) and the Stride Lab Lightweight Running Shoes (₹2,549) are designed with a lightweight build, though exact weights aren't listed in their details. Would you like to check out either of those?",
+      "tools": [
+        {
+          "name": "search_products",
+          "args": {
+            "query": "running shoes"
+          },
+          "result": "{\"results\":[{\"product_id\":\"P0062\",\"name\":\"Mojari House Handcrafted Running Shoes\",\"brand\":\"Mojari House\",\"price\":\"₹1,999\",\"mrp\":\"₹2,499\",\"rating\":\"5.0★ (1)\",\"in_stock\":true,\"colors\":[\"Black\",\"Grey\",\"Tan\"],\"link\":\"/p/mojari-house-handcrafted-running-shoes-p0062\",\"why\":[\"5.0★ from 1 review\",\"₹550 below the typical running shoes price\",\"20% off\",\"close to what you usually spend\"],\"badge\":\"Best pick\"},{\"product_id\":\"P0063\",\"name\":\"Paddle Lightweight Running Shoes\",\"brand\":\"Paddle\",\"price\":\"₹2,999\",\"mrp\":\"₹3,349\",\"rating\":\"3.7★ (7)\",\"in_stock\":true,\"colors\":[\"Grey\",\"Navy\",\"White\"],\"link\":\"/p/paddle-lightweight-running-shoes-p0063\",\"why\":[\"3.7★ from 7 reviews\",\"popular: 89 sold\"]},{\"product_id\":\"P0061\",\"name\":\"Stride Lab Lightweight Running Shoes\",\"brand\":\"Stride Lab\",\"price\":\"₹2,549\",\"mrp\":\"₹3,199\",\"rating\":\"no reviews yet\",\"in_stock\":true,\"colors\":[\"Black\",\"Grey\",\"Navy\"],\"link\":\"/p/stride-lab-lightweight-running-shoes-p0061\",\"why\":[\"20% off\",\"close to what you usually spend\"]}],\"shown_to_customer\":\"These appear as product cards under your message, so keep your text short. Lead with the \\\"Best pick\\\" and why; if one is marked \\\"Picked for you\\\", mention it too, saying it suits their taste (without listing their profile).\"}"
+        },
+        {
+          "name": "get_product",
+          "args": {
+            "product": "P0062"
+          },
+          "result": "{\"product_id\":\"P0062\",\"name\":\"Mojari House Handcrafted Running Shoes\",\"brand\":\"Mojari House\",\"type\":\"Running Shoes\",\"category\":\"Footwear\",\"seller\":\"Stride & Sole\",\"link\":\"/p/mojari-house-handcrafted-running-shoes-p0062\",\"price\":\"₹1,999\",\"mrp\":\"₹2,499\",\"rating\":\"5.0★ from 1 reviews\",\"description\":\"Mojari House Handcrafted Running Shoes. Durable sole with a confident grip. Easy to pair with jeans or ethnic wear.\",\"returnable\":\"yes, within 7 days of delivery\",\"fit_from_reviews\":{\"true_to_size\":1},\"variants\":[{\"variant_id\":\"P0062-BLK-UK10\",\"label\":\"Black / UK 10\",\"price\":\"₹1,999\",\"stock\":\"in stock\"},{\"variant_id\":\"P0062-BLK-UK6\",\"label\":\"Black / UK 6\",\"price\":\"₹1,999\",\"stock\":\"in stock\"},{\"variant_id\":\"P0062-BLK-UK7\",\"label\":\"Black / UK 7\",\"price\":\"₹1,999\",\"stock\":\"in stock\"},{\"variant_id\":\"P0062-BLK-UK8\",\"label\":\"Black / UK 8\",\"price\":\"₹1,999\",\"stock\":\"only 1 left\"},{\"variant_id\":\"P0062-BLK-UK9\",\"label\":\"Black / UK 9\",\"price\":\"₹1,999\",\"stock\":\"in stock\"},{\"variant_id\":\"P0062-GRY-UK10\",\"label\":\"Grey / UK 10\",\"price\":\"₹1,999\",\"stock\":\"in stock\"},{\"variant_id\":\"P0062-GRY-UK6\",\"label\":\"Grey / UK 6\",\"price\":\"₹1,999\",\"stock\":\"in stock\"},{\"variant_id\":\"P0062-GRY-UK7\",\"label\":\"Grey / UK 7\",\"price\":\"₹1,999\",\"stock\":\"in stock\"},{\"variant_id\":\"P0062-GRY-UK8\",\"label\":\"Grey / UK 8\",\"price\":\"₹1,999\",\"stock\":\"only 5 left\"},{\"variant_id\":\"P0062-GRY-UK9\",\"label\":\"Grey / UK 9\",\"price\":\"₹1,999\",\"stock\":\"in stock\"},{\"variant_id\":\"P0062-TAN-UK10\",\"label\":\"Tan / UK 10\",\"price\":\"₹1,999\",\"stock\":\"only "
+        },
+        {
+          "name": "get_product",
+          "args": {
+            "product": "P0063"
+          },
+          "result": "{\"product_id\":\"P0063\",\"name\":\"Paddle Lightweight Running Shoes\",\"brand\":\"Paddle\",\"type\":\"Running Shoes\",\"category\":\"Footwear\",\"seller\":\"Stride & Sole\",\"link\":\"/p/paddle-lightweight-running-shoes-p0063\",\"price\":\"₹2,999\",\"mrp\":\"₹3,349\",\"rating\":\"3.7★ from 7 reviews\",\"description\":\"Paddle Lightweight Running Shoes. Cushioned insole for all-day comfort. Durable sole with a confident grip.\",\"returnable\":\"yes, within 7 days of delivery\",\"fit_from_reviews\":{\"true_to_size\":3},\"variants\":[{\"variant_id\":\"P0063-GRY-UK10\",\"label\":\"Grey / UK 10\",\"price\":\"₹2,999\",\"stock\":\"only 4 left\"},{\"variant_id\":\"P0063-GRY-UK6\",\"label\":\"Grey / UK 6\",\"price\":\"₹2,999\",\"stock\":\"in stock\"},{\"variant_id\":\"P0063-GRY-UK7\",\"label\":\"Grey / UK 7\",\"price\":\"₹2,999\",\"stock\":\"in stock\"},{\"variant_id\":\"P0063-GRY-UK8\",\"label\":\"Grey / UK 8\",\"price\":\"₹2,999\",\"stock\":\"in stock\"},{\"variant_id\":\"P0063-GRY-UK9\",\"label\":\"Grey / UK 9\",\"price\":\"₹2,999\",\"stock\":\"sold out\"},{\"variant_id\":\"P0063-NVY-UK10\",\"label\":\"Navy / UK 10\",\"price\":\"₹2,999\",\"stock\":\"only 4 left\"},{\"variant_id\":\"P0063-NVY-UK6\",\"label\":\"Navy / UK 6\",\"price\":\"₹2,999\",\"stock\":\"only 4 left\"},{\"variant_id\":\"P0063-NVY-UK7\",\"label\":\"Navy / UK 7\",\"price\":\"₹2,999\",\"stock\":\"in stock\"},{\"variant_id\":\"P0063-NVY-UK8\",\"label\":\"Navy / UK 8\",\"price\":\"₹2,999\",\"stock\":\"in stock\"},{\"variant_id\":\"P0063-NVY-UK9\",\"label\":\"Navy / UK 9\",\"price\":\"₹2,999\",\"stock\":\"in stock\"},{\"variant_id\":\"P0063-WHT-UK10\",\"label\":\"White / UK 10\",\"price\":\"₹2,999\",\"stock\":\"in stock\"},{\"variant_id\":\"P0063"
+        },
+        {
+          "name": "get_product",
+          "args": {
+            "product": "P0064"
+          },
+          "result": "{\"product_id\":\"P0064\",\"name\":\"Mojari House Cushioned Canvas Sneakers\",\"brand\":\"Mojari House\",\"type\":\"Canvas Sneakers\",\"category\":\"Footwear\",\"seller\":\"Stride & Sole\",\"link\":\"/p/mojari-house-cushioned-canvas-sneakers-p0064\",\"price\":\"₹1,199\",\"mrp\":\"₹1,499\",\"rating\":\"4.2★ from 14 reviews\",\"description\":\"Mojari House Cushioned Canvas Sneakers. Cushioned insole for all-day comfort. Durable sole with a confident grip.\",\"returnable\":\"yes, within 7 days of delivery\",\"fit_from_reviews\":{\"runs_small\":1,\"true_to_size\":9},\"variants\":[{\"variant_id\":\"P0064-NVY-UK10\",\"label\":\"Navy / UK 10\",\"price\":\"₹1,199\",\"stock\":\"in stock\"},{\"variant_id\":\"P0064-NVY-UK6\",\"label\":\"Navy / UK 6\",\"price\":\"₹1,199\",\"stock\":\"sold out\"},{\"variant_id\":\"P0064-NVY-UK7\",\"label\":\"Navy / UK 7\",\"price\":\"₹1,199\",\"stock\":\"in stock\"},{\"variant_id\":\"P0064-NVY-UK8\",\"label\":\"Navy / UK 8\",\"price\":\"₹1,199\",\"stock\":\"sold out\"},{\"variant_id\":\"P0064-NVY-UK9\",\"label\":\"Navy / UK 9\",\"price\":\"₹1,199\",\"stock\":\"only 3 left\"},{\"variant_id\":\"P0064-TAN-UK10\",\"label\":\"Tan / UK 10\",\"price\":\"₹1,199\",\"stock\":\"in stock\"},{\"variant_id\":\"P0064-TAN-UK6\",\"label\":\"Tan / UK 6\",\"price\":\"₹1,199\",\"stock\":\"in stock\"},{\"variant_id\":\"P0064-TAN-UK7\",\"label\":\"Tan / UK 7\",\"price\":\"₹1,199\",\"stock\":\"in stock\"},{\"variant_id\":\"P0064-TAN-UK8\",\"label\":\"Tan / UK 8\",\"price\":\"₹1,199\",\"stock\":\"in stock\"},{\"variant_id\":\"P0064-TAN-UK9\",\"label\":\"Tan / UK 9\",\"price\":\"₹1,199\",\"stock\":\"only 5 left\"},{\"variant_id\":\"P0064-WHT-UK10\",\"label\":\"White / UK 10\",\"price\":\"₹1,199\",\"stock"
+        },
+        {
+          "name": "get_product",
+          "args": {
+            "product": "P0061"
+          },
+          "result": "{\"product_id\":\"P0061\",\"name\":\"Stride Lab Lightweight Running Shoes\",\"brand\":\"Stride Lab\",\"type\":\"Running Shoes\",\"category\":\"Footwear\",\"seller\":\"Stride & Sole\",\"link\":\"/p/stride-lab-lightweight-running-shoes-p0061\",\"price\":\"₹2,549\",\"mrp\":\"₹3,199\",\"rating\":\"no reviews yet\",\"description\":\"Stride Lab Lightweight Running Shoes. Durable sole with a confident grip. Easy to pair with jeans or ethnic wear.\",\"returnable\":\"yes, within 7 days of delivery\",\"variants\":[{\"variant_id\":\"P0061-BLK-UK10\",\"label\":\"Black / UK 10\",\"price\":\"₹2,549\",\"stock\":\"only 2 left\"},{\"variant_id\":\"P0061-BLK-UK6\",\"label\":\"Black / UK 6\",\"price\":\"₹2,549\",\"stock\":\"in stock\"},{\"variant_id\":\"P0061-BLK-UK7\",\"label\":\"Black / UK 7\",\"price\":\"₹2,549\",\"stock\":\"in stock\"},{\"variant_id\":\"P0061-BLK-UK8\",\"label\":\"Black / UK 8\",\"price\":\"₹2,549\",\"stock\":\"sold out\"},{\"variant_id\":\"P0061-BLK-UK9\",\"label\":\"Black / UK 9\",\"price\":\"₹2,549\",\"stock\":\"only 3 left\"},{\"variant_id\":\"P0061-GRY-UK10\",\"label\":\"Grey / UK 10\",\"price\":\"₹2,549\",\"stock\":\"in stock\"},{\"variant_id\":\"P0061-GRY-UK6\",\"label\":\"Grey / UK 6\",\"price\":\"₹2,549\",\"stock\":\"in stock\"},{\"variant_id\":\"P0061-GRY-UK7\",\"label\":\"Grey / UK 7\",\"price\":\"₹2,549\",\"stock\":\"in stock\"},{\"variant_id\":\"P0061-GRY-UK8\",\"label\":\"Grey / UK 8\",\"price\":\"₹2,549\",\"stock\":\"only 3 left\"},{\"variant_id\":\"P0061-GRY-UK9\",\"label\":\"Grey / UK 9\",\"price\":\"₹2,549\",\"stock\":\"only 1 left\"},{\"variant_id\":\"P0061-NVY-UK10\",\"label\":\"Navy / UK 10\",\"price\":\"₹2,549\",\"stock\":\"sold out\"},{\"variant_id\":\"P0061-NVY-UK6\",\"label\":"
+        }
+      ],
+      "ms": 7067,
+      "outcome": "ok",
+      "retries": 1,
+      "shown": {}
+    }
+  ],
+  "set": "tuning",
+  "area": "language",
+  "status": "done",
+  "checks": [
+    {
+      "name": "answers every message",
+      "category": "tools",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "no headings, tables or italics",
+      "category": "style",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "replies in hinglish",
+      "category": "language",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "replies in english",
+      "category": "language",
+      "ok": true,
+      "why": null
+    }
+  ],
+  "at": "2026-12-10T17:48:10.400Z",
+  "prompt": "f93d3af8"
+}

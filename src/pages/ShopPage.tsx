@@ -5,6 +5,7 @@ import { ReportButton } from '../components/ReportButton.tsx'
 import { ProductGrid, Stars } from '../components/shop.tsx'
 import { useApi } from '../lib/useApi.ts'
 import { NotFound } from './NotFound.tsx'
+import { useTitle } from '../lib/title.ts'
 
 interface Shop { slug: string; name: string; city: string; description: string; logo: string | null; isSeed: boolean; rating: number | null; products: number; since: string }
 
@@ -16,6 +17,7 @@ export function ShopPage() {
   const filters = parseFilters(new URLSearchParams({ seller: slug, sort: 'new', page: String(page) }))
   const list = useApi<ProductList>(`catalog/products?${filtersToParams(filters)}`)
 
+  useTitle(shop.data?.shop?.name)
   if (shop.error?.status === 404) return <NotFound />
   const s = shop.data?.shop
   return (

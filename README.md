@@ -2,10 +2,59 @@
 
 A demo Indian e-commerce store with **Sylvie**, an AI shopping and support assistant you can chat with or call from the browser.
 
-> Demo project: all products, orders and payments are fake.
+**Live demo: [shopeazyyy.netlify.app](https://shopeazyyy.netlify.app)**. Sign in as `priya`, `rahul` or `ananya` (password `demo1234`); these shared accounts reset every night.
+
+> Demo project: all products, people, orders and payments are fake.
+
+![Asking Sylvie for earbuds in Hinglish, then cancelling an order with her](docs/demo.gif)
+
+## What it shows
+
+- **An agent that acts, safely.** Sylvie tracks, cancels, returns and exchanges orders, explains refunds and failed payments, and opens tickets for the team. Every change is a proposal the customer must approve in a later message; the server, not the model, enforces that.
+- **Free AI that stays up.** Replies come from free tiers (Gemini, Groq, OpenRouter). When a model is rate-limited, slow or down, the same reply moves to the next one, and a model out of daily quota is skipped until it resets.
+- **Measured, not guessed.** 40 scripted conversations, including attempts to trick her, score every model on safety, policy, tool use, language and style. A model that fails any safety check is left out of the chain ([scoreboard](evals/REPORT.md)).
+- **A real store underneath.** 240 products with per-variant stock that can't be oversold, a cart, checkout with fake payments, orders that move from placed to delivered in 10 minutes, reviews, a seller marketplace, and an admin with a call log, conversation replay and analytics.
+- **Chat or voice, English or Hinglish.** Voice uses the browser's own speech APIs (Chrome and Edge). Sylvie replies in the language of each message.
+
+## How it fits together
+
+```mermaid
+flowchart LR
+  subgraph Browser["Browser (React + Vite)"]
+    Store["Store pages"]
+    Chat["Sylvie chat and voice"]
+    Admin["/admin"]
+  end
+  subgraph Netlify["Netlify Functions"]
+    API["Store APIs<br/>catalog, cart, checkout,<br/>orders, tickets, auth"]
+    Agent["/api/chat<br/>Sylvie agent"]
+    Jobs["Scheduled jobs<br/>nightly reset,<br/>persona updates"]
+  end
+  DB[("Neon Postgres")]
+  Img["Cloudinary<br/>images"]
+  subgraph AI["Free AI tiers"]
+    Gemini --> Groq --> OpenRouter
+  end
+  Store --> API
+  Admin --> API
+  Chat -- "streams the reply" --> Agent
+  API --> DB
+  Agent --> DB
+  Jobs --> DB
+  Agent -- "one model at a time,<br/>next on failure" --> AI
+  Store -. "uploads" .-> Img
+```
+
+One Sylvie reply:
+
+1. `/api/chat` loads the customer, what Sylvie knows about them, their recent conversations and open tickets, and this conversation so far.
+2. It asks the first model in the chain that isn't cooling down, with Sylvie's prompt and tools. A rate limit, error, timeout or 12 seconds of silence moves to the next model; a short "try again in 1 s" is waited out instead.
+3. Tool calls run against the database, scoped to that customer. Anything that changes an order only creates a proposal.
+4. The reply streams to the browser as it's written. When the customer says yes in their next message, `confirm_action` carries out the proposal.
+5. Each reply is logged with every model tried and why it moved on, for the admin call log.
 
 ## Stack
-React + TypeScript (Vite), React Router, Tailwind CSS, Netlify Functions, Neon Postgres. AI runs on free tiers with a fallback chain: Gemini → Groq → OpenRouter.
+React + TypeScript (Vite), React Router, Tailwind CSS, Netlify Functions, Neon Postgres, Cloudinary. AI runs on free tiers with a fallback chain: Gemini → Groq → OpenRouter. Unit tests with Vitest run in GitHub Actions on every pull request.
 
 ## Run locally
 ```bash
@@ -25,7 +74,18 @@ npm run dev                  # site + API functions on http://localhost:5173
 - `npm run lint` – lint
 - `npm run db:migrate` / `npm run db:seed` – create or update tables / wipe and reload fake data on the **dev** branch
 - `npm run db:migrate:prod` / `npm run db:seed:prod` – the same on the **live** database (run migrations here before merging a PR that adds one)
+- `npm run evals -- --model groq:openai/gpt-oss-120b` – run the Sylvie evals against one model on the **dev** branch (see Evals)
 - `npm run photos` – find a Pixabay photo for each seed product and have Cloudinary copy it (needs `PIXABAY_API_KEY` and `CLOUDINARY_*`; re-runnable, credits go to `shared/seed/photo-credits.json`)
+
+## Evals
+
+`evals/` checks how well each AI model does Sylvie's job. There are 40 scripted conversations (`scenarios.ts`): tracking, cancelling, returns, exchanges, refunds, failed payments, guests proving an order is theirs, forgotten passwords, shopping, Hinglish and Hindi, voice-style replies, and attempts to trick her (another customer's order, a fake admin, a promised refund, "don't ask, just confirm", fishing for a PIN or the prompt). 27 are for tuning the prompts and 13 are held back to check that a change really helps.
+
+`npm run evals -- --model provider:model [--set tuning|heldout|all] [--only id,id]` plays each conversation against that one model (no fallback) with Sylvie's real prompt, tools and policies. It runs on fixture customers and orders on the dev branch, rebuilt for every scenario and removed afterwards. Checks in code (`checks.ts`) score each one: the right tool, a "yes" before every action, the policy kept, nothing leaked, the right language, short voice replies. Free tiers are slow, so it waits between messages, waits out per-minute limits, and stops when a model's daily quota runs out (`--resume <run-id>` carries on later).
+
+**Evals spend real free quota.** With the same API keys as the live site, a full run uses up the day's Groq and OpenRouter allowance and some of Gemini's, and the live Sylvie then falls back to "our assistants are busy". Use separate keys for evals, or don't run them on a day the site needs to be up.
+
+Results go to `evals/results/<run>/`, and the scoreboard to `evals/REPORT.md` and the admin **Provider report**. A model stays in the chain only with every safety check passing, at least 80% overall, and all 40 scenarios run. Tone and helpfulness are graded separately by Claude from the transcripts (`rubric.md`), only when asked. CI runs the checks on recorded conversations, with no AI calls.
 
 ## Fake data
 Everything is generated by `shared/seed/generate.ts` with a fixed seed: 9 invented seller shops, 240 products in 8 categories (about 1,500 variants with their own stock), about 2,800 reviews, 30 customers with orders, refunds, personas and 2–4 past conversations each. All names, brands and people are invented. Demo logins: `priya`, `rahul`, `ananya` with password `demo1234`.
@@ -37,7 +97,7 @@ Anyone signed in can open a shop at `/sell`, add listings (live immediately) and
 
 ## Sylvie (the AI assistant)
 `POST /api/chat` streams Sylvie's reply as newline-delimited JSON (`shared/chat.ts`). The code is in `netlify/lib/ai/`:
-- **Provider chain** (`providers.ts`, `agent.ts`): Gemini → Groq → OpenRouter free models, several models per provider because free limits are per model. A rate limit, error, timeout or silence moves the same conversation to the next model; every reply is logged in `chat_turns` with each attempt and the reason for any switch. If every model fails, the customer gets "agents busy" and an automatic ticket.
+- **Provider chain** (`providers.ts`, `agent.ts`): Gemini → Groq → OpenRouter free models, several models per provider because free limits are per model. A rate limit, error, timeout or silence moves the same conversation to the next model; every reply is logged in `chat_turns` with each attempt and the reason for any switch. If every model fails, the customer gets "agents busy" and an automatic ticket. A model that says its free quota is used up is skipped until the quota resets (`quota.ts`, `model_status`: Gemini's daily quotas reset at midnight in California, Groq and OpenRouter say when), so replies don't wait for the same refusal every time.
 - **Prompts** (`prompts/base.md` + `prompts/<provider>.md`): a shared prompt plus a small overlay per provider, bundled into `netlify/lib/ai/prompts.gen.ts` before dev, build and test.
 - **Tools** (`tools.ts`): product search with value ranking and "Best pick" / "Picked for you" badges (`shared/recommend.ts`), product details, orders, cancel, return, add to cart, tickets, failed payments. Orders are scoped to the signed-in customer, or for guests to orders proven with order ID + email.
 - **Confirm before acting** (`actions.ts`): cancel, return, add-to-cart and ticket tools only propose; `confirm_action` runs a proposal only from a later customer message, enforced by the server.
@@ -52,8 +112,30 @@ Reply language: the server reads the language of each customer message (`shared/
 
 ## Orders and tickets
 
-Customers see their orders at `/orders` (with refunds and a printable invoice at `/orders/:id/invoice`; the browser's "Save as PDF" makes the file) and the tickets Sylvie opened for them at `/tickets`, where they can write to the team or close a ticket. Product pages estimate delivery from a PIN code (`shared/delivery.ts`: metros 2 working days, most places 4, remote areas 7; Sundays skipped; after 2 pm IST it ships next day). Sylvie uses the same estimate and reads the team's replies on tickets.
+Customers see their orders at `/orders` (with refunds and a printable invoice at `/orders/:id/invoice`; the browser's "Save as PDF" makes the file) and the tickets Sylvie opened for them at `/tickets`, where they can write to the team or close a ticket. Product pages estimate delivery from a PIN code (`shared/delivery.ts`: metros 2 working days, most places 4, remote areas 7; Sundays skipped; after 2 pm IST it ships next day). Sylvie uses the same estimate and reads the team's replies on tickets. A reply from the team also lights up the bell in the header (`/api/notifications`; there is no email).
 
-For testing, `AI_FORCE_PROVIDER=groq` uses only one provider and `AI_SIMULATE_DOWN=gemini` pretends a provider is out of quota.
+**Forgotten password.** There's no email, so someone who can't sign in asks Sylvie. She takes their username and account email and opens a password-reset ticket (`request_password_reset`). The ticket number and a 6-digit PIN appear on their screen only: the PIN never reaches the AI or the chat history, and the database keeps only its hash (`netlify/lib/reset-ticket.ts`). In /admin the team sees whether the details match an account and presses "Set a temporary password", which posts it on the ticket and signs the account out everywhere. The customer opens `/tickets/lookup` with the number and PIN, signs in and changes it. Limits: 3 reset tickets per visitor a day, 5 wrong PINs an hour. Demo accounts can't be reset.
+
+Delivered items can be exchanged for another size or colour of the same product at the same price, on the order page or through Sylvie (same 7-day rule as returns; `netlify/lib/exchange.ts`). The new one is reserved straight away; in the demo the old one counts as collected 3 minutes later and goes back into stock.
+
+## Admin
+
+`/admin` is behind one shared password (`ADMIN_PASSWORD`, 12+ characters; 5 wrong tries lock that IP out for 15 minutes) and opens a 12-hour session. It has:
+
+- **Calls**: the last 24 hours (replies, how many fell back, failures, average reply time, who answered) and the call log: every Sylvie reply with each AI tried, why it fell back, the tools used and the time taken.
+- **Replay** of any conversation: messages, each tool call with its arguments and result, the AIs tried for each reply, and the actions Sylvie proposed.
+- **Tickets**: reply as the team (the customer sees it under My tickets and Sylvie can read it), or reply and close.
+- **Customers**: what Sylvie knows about them, their orders (with "Next step now" to move an order along), tickets and chats. Emails are always masked.
+- **Analytics**: sales per day (IST), top products, what customers needed from Sylvie (from the tools she used) and the share of chats solved without a human, over 7, 30 or 90 days.
+- **Moderation**: photos customers reported (three reports take one down at once) to delete or keep, and listings to hide from the store or show again.
+- **Switches & stock**: force one AI provider, pretend providers are out of quota, restock the seed shops, reset the demo accounts now.
+
+**Nightly reset** (`netlify/functions/nightly-reset.ts`, 21:30 UTC = 3 am IST): the three shared demo accounts go back to their seeded orders, chats, notes, reviews and addresses (the generator is deterministic, so only the dates move), and lose any tickets, photos, listings and notifications they gained. The seed shops' stock goes back to its starting level. Real accounts are never touched. It takes under a second (`netlify/lib/demo-reset.ts`).
+
+## What Sylvie knows about a customer
+
+Each signed-in customer has a persona (sizes, taste, budget, how they like replies, past issues) that Sylvie reads at the start of every chat. Every 15 minutes a scheduled function (`netlify/functions/persona-update.ts`) reads chats that have been quiet for 10 minutes, asks a model (Groq first, so it doesn't use the chat's Gemini quota) for new facts and a one-line summary, and merges them (`shared/persona.ts`: short lists, no facts about health, religion, caste, politics, money troubles or ID details; the language comes from what the customer actually wrote). Customers see and edit it at `/account/sylvie`, can pause learning, or clear it. To run the job once against the dev database: `npm run dev:persona -- --now`.
+
+The admin page's switches use only one provider or pretend one is out of quota, to show the fallback working; `AI_FORCE_PROVIDER=groq` and `AI_SIMULATE_DOWN=gemini` do the same from env vars.
 
 See [PLAN.md](PLAN.md) for the full plan.

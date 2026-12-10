@@ -3,10 +3,13 @@
 //   GET  /api/tickets/:id             -> {ticket}  (with its messages)
 //   POST /api/tickets/:id/messages    -> {ticket}  add a message (reopens a closed ticket)
 //   POST /api/tickets/:id/close       -> {ticket}
+//   POST /api/tickets/lookup {id, pin} -> {ticket}  no sign-in: a password-reset ticket, opened with its PIN
 import type { Config } from '@netlify/functions'
+import { createHash } from 'node:crypto'
 import { z } from 'zod'
 import { db } from '../lib/db.ts'
 import { body, handle, HttpError, json } from '../lib/http.ts'
+import { pinHash, WRONG_PINS_PER_HOUR } from '../lib/reset-ticket.ts'
 import { requireUser } from '../lib/session.ts'
 
 export const config: Config = { path: ['/api/tickets', '/api/tickets/*'] }
@@ -26,11 +29,44 @@ const toTicket = (t: TicketRow) => ({
   id: t.id, subject: t.subject, status: t.status, priority: t.priority, orderId: t.order_id, createdAt: t.created_at, updatedAt: t.updated_at,
 })
 
+const lookupSchema = z.object({
+  id: z.string().trim().toUpperCase().regex(/^T-\d{3,8}$/, 'Ticket numbers look like T-1234.'),
+  pin: z.string().trim().regex(/^\d{6}$/, 'The PIN has 6 digits.'),
+})
+const clientIp = (req: Request) => req.headers.get('x-nf-client-connection-ip') ?? req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'local'
+
+/** A password-reset ticket for someone who can't sign in, opened with its number and PIN. */
+async function lookup(req: Request): Promise<Response> {
+  const sql = db()
+  const b = await body(req, lookupSchema)
+  const ip = createHash('sha256').update(`ticket-lookup:${clientIp(req)}`).digest('hex').slice(0, 32)
+  const [{ fails }] = (await sql`SELECT count(*)::int AS fails FROM identity_checks WHERE ip_hash = ${ip} AND NOT ok AND created_at > now() - interval '1 hour'`) as { fails: number }[]
+  if (fails >= WRONG_PINS_PER_HOUR) throw new HttpError(429, 'Too many wrong tries. Please wait an hour, or ask Sylvie for help.')
+  const [tickets, messages] = (await sql.transaction([
+    sql`SELECT * FROM tickets WHERE id = ${b.id} AND kind = 'password_reset' AND pin_hash = ${pinHash(b.id, b.pin)}`,
+    sql`SELECT m.id, m.author, m.body, m.created_at FROM ticket_messages m JOIN tickets t ON t.id = m.ticket_id
+        WHERE t.id = ${b.id} AND t.kind = 'password_reset' AND t.pin_hash = ${pinHash(b.id, b.pin)} ORDER BY m.created_at, m.id`,
+  ])) as [TicketRow[], MessageRow[]]
+  await sql`INSERT INTO identity_checks (ip_hash, ok) VALUES (${ip}, ${tickets.length > 0})`
+  if (!tickets.length) throw new HttpError(404, "That ticket number and PIN don't match.")
+  const t = tickets[0]
+  return json({
+    ticket: {
+      ...toTicket(t),
+      messages: [
+        { id: 'summary', author: 'sylvie' as const, body: t.summary, createdAt: t.created_at },
+        ...messages.map((m) => ({ id: String(m.id), author: m.author, body: m.body, createdAt: m.created_at })),
+      ],
+    },
+  })
+}
+
 export default async (req: Request): Promise<Response> =>
   handle(async () => {
+    const [id, action] = new URL(req.url).pathname.replace(/^\/api\/tickets\/?/, '').split('/')
+    if (req.method === 'POST' && id === 'lookup' && !action) return lookup(req)
     const user = await requireUser(req)
     const sql = db()
-    const [id, action] = new URL(req.url).pathname.replace(/^\/api\/tickets\/?/, '').split('/')
 
     if (req.method === 'GET' && !id) {
       const rows = (await sql`

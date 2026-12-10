@@ -1,7 +1,10 @@
+import { useTitle } from '../lib/title.ts'
+
 export function Privacy() {
+  useTitle('Privacy')
   return (
     <article className="mx-auto max-w-2xl px-4 py-14 sm:px-6">
-      <p className="text-xs uppercase tracking-[0.3em] text-saffron">Privacy</p>
+      <p className="text-xs uppercase tracking-[0.3em] text-saffron-ink">Privacy</p>
       <h1 className="mt-2 font-display text-4xl font-light">How ShopEazyyy handles your data</h1>
       <p className="mt-4 text-neutral-600">ShopEazyyy is a portfolio demo, not a real shop. Nothing is ever shipped or charged. Please don't enter real personal details or reuse a real password.</p>
 
@@ -25,6 +28,9 @@ export function Privacy() {
         <ul className="list-disc space-y-1.5 pl-5">
           <li>
             <strong>AI providers.</strong> Sylvie's replies come from free tiers of Google Gemini, Groq and OpenRouter. Your messages (and images you send her) go to them, and free tiers may log or use them to improve their models.
+          </li>
+          <li>
+            <strong>The store admin.</strong> To check how Sylvie is doing and answer tickets, the person running this demo can read chats, tickets and Sylvie&apos;s profile of you. Your email address is hidden from them. If you ask for a password reset, they see the username and email you gave, to check them against the account.
           </li>
           <li>
             <strong>Voice calls.</strong> Speech recognition is done by your browser. In Chrome and Edge, audio is sent to Google or Microsoft to turn it into text.

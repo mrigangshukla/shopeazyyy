@@ -1,27 +1,35 @@
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router'
 import { AuthProvider } from './auth/AuthContext.tsx'
 import { CartProvider } from './cart/CartProvider.tsx'
 import { ChatProvider } from './chat/ChatProvider.tsx'
 import { Layout } from './components/Layout.tsx'
-import { Account } from './pages/Account.tsx'
-import { Ask } from './pages/Ask.tsx'
-import { Invoice } from './pages/Invoice.tsx'
-import { Orders } from './pages/Orders.tsx'
-import { Ticket, Tickets } from './pages/Tickets.tsx'
-import { ForgotPassword } from './pages/auth/ForgotPassword.tsx'
-import { SignIn } from './pages/auth/SignIn.tsx'
-import { SignUp } from './pages/auth/SignUp.tsx'
-import { Checkout } from './pages/checkout/Checkout.tsx'
 import { Home } from './pages/Home.tsx'
 import { NotFound } from './pages/NotFound.tsx'
-import { Order } from './pages/Order.tsx'
-import { Privacy } from './pages/Privacy.tsx'
 import { Product } from './pages/product/Product.tsx'
-import { ListingForm } from './pages/sell/ListingForm.tsx'
-import { SellerDashboard } from './pages/sell/SellerDashboard.tsx'
 import { Shop } from './pages/Shop.tsx'
 import { ShopPage } from './pages/ShopPage.tsx'
+
+// Browsing pages are in the main bundle; the rest load when first opened (the layout shows a
+// placeholder meanwhile), and admin pages are their own bundle that shoppers never download.
+const page = <M,>(load: () => Promise<M>, name: keyof M) => lazy(() => load().then((m) => ({ default: m[name] as React.ComponentType })))
+const AdminApp = lazy(() => import('./pages/admin/AdminApp.tsx'))
+const Account = page(() => import('./pages/Account.tsx'), 'Account')
+const Ask = page(() => import('./pages/Ask.tsx'), 'Ask')
+const Checkout = page(() => import('./pages/checkout/Checkout.tsx'), 'Checkout')
+const ForgotPassword = page(() => import('./pages/auth/ForgotPassword.tsx'), 'ForgotPassword')
+const Invoice = page(() => import('./pages/Invoice.tsx'), 'Invoice')
+const ListingForm = page(() => import('./pages/sell/ListingForm.tsx'), 'ListingForm')
+const Order = page(() => import('./pages/Order.tsx'), 'Order')
+const Orders = page(() => import('./pages/Orders.tsx'), 'Orders')
+const Privacy = page(() => import('./pages/Privacy.tsx'), 'Privacy')
+const SellerDashboard = page(() => import('./pages/sell/SellerDashboard.tsx'), 'SellerDashboard')
+const SignIn = page(() => import('./pages/auth/SignIn.tsx'), 'SignIn')
+const SignUp = page(() => import('./pages/auth/SignUp.tsx'), 'SignUp')
+const SylvieKnows = page(() => import('./pages/SylvieKnows.tsx'), 'SylvieKnows')
+const Ticket = page(() => import('./pages/Tickets.tsx'), 'Ticket')
+const TicketLookup = page(() => import('./pages/Tickets.tsx'), 'TicketLookup')
+const Tickets = page(() => import('./pages/Tickets.tsx'), 'Tickets')
 
 /** Start each new page at the top (but keep scroll for filter changes on the same page). */
 function ScrollToTop() {
@@ -40,6 +48,7 @@ export default function App() {
         <CartProvider>
           <ChatProvider>
           <Routes>
+            <Route path="admin/*" element={<Suspense fallback={null}><AdminApp /></Suspense>} />
             <Route element={<Layout />}>
               <Route index element={<Home />} />
               <Route path="shop" element={<Shop />} />
@@ -50,7 +59,9 @@ export default function App() {
               <Route path="orders" element={<Orders />} />
               <Route path="orders/:id" element={<Order />} />
               <Route path="orders/:id/invoice" element={<Invoice />} />
+              <Route path="account/sylvie" element={<SylvieKnows />} />
               <Route path="tickets" element={<Tickets />} />
+              <Route path="tickets/lookup" element={<TicketLookup />} />
               <Route path="tickets/:id" element={<Ticket />} />
               <Route path="shops/:slug" element={<ShopPage />} />
               <Route path="sell" element={<SellerDashboard />} />

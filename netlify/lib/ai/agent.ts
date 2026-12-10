@@ -4,6 +4,7 @@
 import type { ChatEvent } from '../../../shared/chat.ts'
 import { callModel as realCall, ProviderError, type CallModel, type FailReason, type Message, type ModelReply, type ToolCall, type ToolSpec } from './client.ts'
 import type { ChainEntry, ProviderId } from './providers.ts'
+import { modelKey } from './quota.ts'
 
 export interface Attempt { provider: ProviderId; model: string; ok: boolean; error?: FailReason; detail?: string; ms: number }
 
@@ -18,12 +19,19 @@ export interface TurnInput {
   runTool: (call: ToolCall) => Promise<string>
   onEvent: (e: ChatEvent) => void
   call?: CallModel
+  /** Models still out of quota (provider:model → epoch ms): skipped without a request. */
+  coolingUntil?: Map<string, number>
   /** Whole reply must finish within this (Netlify's limit is 60 s). */
   budgetMs?: number
   /** Move on if a provider is silent this long. */
   idleMs?: number
   maxSteps?: number
+  /** A rate limit asking to wait at most this long is waited out on the same model (Groq's per-minute token limit). */
+  maxRateWaitMs?: number
+  /** How many such waits one reply may take (default 3). */
+  maxShortWaits?: number
   now?: () => number
+  sleep?: (ms: number) => Promise<void>
 }
 
 export interface TurnResult {
@@ -31,11 +39,15 @@ export interface TurnResult {
   provider: ProviderId | null
   model: string | null
   attempts: Attempt[]
+  /** Models that ran out of quota during this turn, to skip until then. */
+  cooldowns: { provider: ProviderId; model: string; until: Date }[]
   fallbackReason: string | null
   tools: string[]
   /** Messages to save: assistant tool calls, tool results and the final reply. */
   added: Message[]
   reply: string
+  /** Time spent waiting out short rate limits (included in the reply time). */
+  waitedMs: number
 }
 
 export const STUCK_REPLY = "Sorry, I couldn't finish that one. Could you ask me again, maybe in a different way?"
@@ -47,14 +59,20 @@ export async function runTurn(input: TurnInput): Promise<TurnResult> {
   const budget = input.budgetMs ?? 50_000
   const maxSteps = input.maxSteps ?? 6
   const attempts: Attempt[] = []
+  const cooldowns: TurnResult['cooldowns'] = []
+  const cooling = new Map(input.coolingUntil ?? [])
   const added: Message[] = []
   const tools: string[] = []
   const dead = new Set<ProviderId>()
   let fallbackReason: string | null = null
   let idx = 0
+  let waitedMs = 0
+  let shortWaits = 0
+  const maxRateWait = input.maxRateWaitMs ?? 3_000
+  const sleep = input.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)))
 
   const result = (outcome: TurnResult['outcome'], entry: ChainEntry | null, reply: string): TurnResult => ({
-    outcome, provider: entry?.provider ?? null, model: entry?.model ?? null, attempts, fallbackReason, tools, added, reply,
+    outcome, provider: entry?.provider ?? null, model: entry?.model ?? null, attempts, cooldowns, fallbackReason, tools, added, reply, waitedMs,
   })
 
   for (let step = 0; step < maxSteps; step++) {
@@ -70,6 +88,8 @@ export async function runTurn(input: TurnInput): Promise<TurnResult> {
       const t0 = now()
       let streamed = false
       try {
+        const until = cooling.get(modelKey(entry)) ?? 0
+        if (until > now()) throw new ProviderError('cooling_down', `Out of quota until ${new Date(until).toISOString()}; skipped`)
         if (input.simulateDown?.includes(entry.provider)) throw new ProviderError('simulated_quota', 'Simulated: quota exhausted (admin switch)')
         reply = await call(
           entry,
@@ -84,8 +104,21 @@ export async function runTurn(input: TurnInput): Promise<TurnResult> {
       } catch (err) {
         const e = err instanceof ProviderError ? err : new ProviderError('server_error', String((err as Error)?.message ?? err))
         attempts.push({ provider: entry.provider, model: entry.model, ok: false, error: e.reason, detail: e.message.slice(0, 300), ms: now() - t0 })
-        fallbackReason ??= `${entry.provider}/${entry.model}: ${e.reason}`
         if (streamed) input.onEvent({ type: 'reset' })
+        // A short rate limit (Groq's tokens-per-minute window): wait it out and ask the same model again.
+        if (e.reason === 'rate_limited' && e.waitMs !== undefined && e.waitMs <= maxRateWait && shortWaits < (input.maxShortWaits ?? 3) && budget - (now() - started) > e.waitMs + 5_000) {
+          // Each further wait a second longer: the provider's estimate leaves out the reply's own tokens.
+          const pause = e.waitMs + 250 + 1_000 * shortWaits
+          shortWaits++
+          await sleep(pause)
+          waitedMs += pause
+          continue
+        }
+        if (e.retryAt) {
+          cooling.set(modelKey(entry), e.retryAt.getTime())
+          cooldowns.push({ provider: entry.provider, model: entry.model, until: e.retryAt })
+        }
+        fallbackReason ??= `${entry.provider}/${entry.model}: ${e.reason}`
         // A missing key or a (simulated) empty quota affects every model of that provider.
         if (e.reason === 'auth' || e.reason === 'simulated_quota') dead.add(entry.provider)
         idx++
@@ -99,7 +132,11 @@ export async function runTurn(input: TurnInput): Promise<TurnResult> {
       return result('ok', entry, text)
     }
 
-    added.push({ role: 'assistant', content: reply.content || null, tool_calls: reply.toolCalls })
+    // Text written alongside tool calls is the model thinking aloud ("the user likes black, let's
+    // call add_to_cart…"): take back what was streamed, and don't keep it, so the customer only
+    // ever sees the final reply.
+    if (reply.content.trim()) input.onEvent({ type: 'reset' })
+    added.push({ role: 'assistant', content: null, tool_calls: reply.toolCalls })
     for (const tc of reply.toolCalls) {
       input.onEvent({ type: 'tool', name: tc.function.name })
       tools.push(tc.function.name)

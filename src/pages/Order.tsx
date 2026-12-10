@@ -8,17 +8,22 @@ import { ITEM_STATUS_TEXT, STATUS_TEXT, time, type OrderData } from '../lib/orde
 import { useApi } from '../lib/useApi.ts'
 import { NotFound } from './NotFound.tsx'
 import { AskSylvie } from '../chat/AskSylvie.tsx'
+import { ExchangeForm } from '../components/ExchangeForm.tsx'
+import { useTitle } from '../lib/title.ts'
 
 export function Order() {
   const { user, loading: authLoading } = useAuth()
   const { id } = useParams()
+  useTitle(id ? `Order ${id}` : 'Order')
   const [params] = useSearchParams()
   const { data, error, loading, refetch } = useApi<{ order: OrderData }>(user ? `orders/${id}` : null)
   const o = data?.order
 
   // Demo orders move fast (shipped in 2 minutes, delivered in 10), so keep the timeline fresh.
   useEffect(() => {
-    if (!o || o.status === 'delivered' || o.status === 'cancelled') return
+    // Also while a return or exchange is on its way (it completes a few minutes later).
+    const moving = o?.items.some((i) => i.status.endsWith('_requested'))
+    if (!o || ((o.status === 'delivered' || o.status === 'cancelled') && !moving)) return
     const t = setInterval(refetch, 20_000)
     return () => clearInterval(t)
   }, [o, refetch])
@@ -47,11 +52,14 @@ export function Order() {
       <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-sm text-neutral-500">Order {o.id}</p>
-          <h2 className="font-display text-4xl font-light">{STATUS_TEXT[o.status]}</h2>
+          {/* The page's main heading, unless the "order confirmed" banner above already is. */}
+          {placed
+            ? <h2 className="font-display text-4xl font-light">{STATUS_TEXT[o.status]}</h2>
+            : <h1 className="font-display text-4xl font-light">{STATUS_TEXT[o.status]}</h1>}
         </div>
-        <div className="text-right">
+        <div className="sm:text-right">
           <p className="text-sm text-neutral-500">Placed {time(o.placedAt)}</p>
-          <div className="mt-1 flex flex-wrap justify-end gap-x-4 gap-y-1">
+          <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 sm:mt-1 sm:justify-end">
             <Link to={`/orders/${o.id}/invoice`} className="text-sm underline underline-offset-4">Invoice</Link>
             <AskSylvie text={`I need help with order ${o.id}: `} label="Help with this order" />
           </div>
@@ -61,26 +69,28 @@ export function Order() {
       {o.status === 'cancelled' ? (
         <p className="mt-6 rounded-xl bg-red-50 p-4 text-sm text-red-700">This order was cancelled on {time(o.cancelledAt!)}.</p>
       ) : (
-        <ol className="mt-8 grid gap-6 sm:grid-cols-4" aria-label="Delivery progress">
+        <ol className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-4 sm:gap-6" aria-label="Delivery progress">
           {o.timeline.map((t, i) => (
-            <li key={t.step} className="relative">
+            <li key={t.step} className="relative flex items-center gap-3 sm:block">
               <div className="flex items-center">
                 <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-full text-sm ${t.done ? 'bg-saffron text-ink' : 'border-2 border-neutral-300 text-neutral-400'}`} aria-hidden>
                   {t.done ? '✓' : i + 1}
                 </span>
                 {i < o.timeline.length - 1 && <span className={`ml-2 hidden h-0.5 flex-1 sm:block ${o.timeline[i + 1].done ? 'bg-saffron' : 'bg-neutral-200'}`} aria-hidden />}
               </div>
-              <p className={`mt-3 text-sm font-medium ${t.done ? '' : 'text-neutral-400'}`}>{t.label}</p>
-              <p className="text-xs text-neutral-500">
-                {t.done ? time(t.at) : `Expected ${time(t.at)}`}
-                <span className="sr-only">{t.done ? ' (done)' : ' (not yet)'}</span>
-              </p>
+              <div>
+                <p className={`text-sm font-medium sm:mt-3 ${t.done ? '' : 'text-neutral-500'}`}>{t.label}</p>
+                <p className="text-xs text-neutral-500">
+                  {t.done ? time(t.at) : `Expected ${time(t.at)}`}
+                  <span className="sr-only">{t.done ? ' (done)' : ' (not yet)'}</span>
+                </p>
+              </div>
             </li>
           ))}
         </ol>
       )}
 
-      <div className="mt-10 grid gap-6 sm:grid-cols-3">
+      <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-3">
         <div className="rounded-2xl border border-neutral-200 p-5 text-sm">
           <p className="text-neutral-500">Delivering to</p>
           <p className="mt-1 font-medium">{a.full_name}</p>
@@ -118,9 +128,10 @@ export function Order() {
                 </p>
                 {ITEM_STATUS_TEXT[i.status] && (
                   <span className={`mt-1 inline-block rounded-full px-2.5 py-0.5 text-xs font-medium ${i.status === 'cancelled' ? 'bg-red-50 text-red-800' : 'bg-mist text-ink'}`}>
-                    {ITEM_STATUS_TEXT[i.status]}
+                    {ITEM_STATUS_TEXT[i.status]}{i.exchangeLabel ? `: for ${i.exchangeLabel}` : ''}
                   </span>
                 )}
+                {i.exchangeOptions && <ExchangeForm orderId={o.id} item={i} onDone={refetch} />}
               </div>
               <p className="text-sm font-medium">{formatINR(i.unitPrice * i.qty)}</p>
             </li>

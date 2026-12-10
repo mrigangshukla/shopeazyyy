@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { ChatEvent } from '../../../shared/chat.ts'
 import { runTurn, STUCK_REPLY } from './agent.ts'
 import { adaptMessages, callModel, ProviderError, type CallModel, type Message } from './client.ts'
-import { buildChain } from './providers.ts'
+import { buildChain, chainOptionsFrom } from './providers.ts'
 import { sseData } from './sse.ts'
 
 const chain = buildChain({}, { GEMINI_API_KEY: 'x', GROQ_API_KEY: 'x', OPENROUTER_API_KEY: 'x' })
@@ -23,9 +23,17 @@ function setup(call: CallModel, extra: Partial<Parameters<typeof runTurn>[0]> = 
 
 describe('buildChain', () => {
   it('orders Gemini, then Groq, then OpenRouter and skips providers without a key', () => {
-    expect(chain.map((c) => c.provider)).toEqual(['gemini', 'gemini', 'gemini', 'groq', 'groq', 'openrouter'])
-    expect(buildChain({}, { GROQ_API_KEY: 'x' }).map((c) => c.provider)).toEqual(['groq', 'groq'])
+    expect(chain.map((c) => c.provider)).toEqual(['gemini', 'gemini', 'gemini', 'groq', 'openrouter'])
+    expect(buildChain({}, { GROQ_API_KEY: 'x' }).map((c) => c.provider)).toEqual(['groq'])
     expect(buildChain({ force: 'openrouter' }, { GEMINI_API_KEY: 'x', OPENROUTER_API_KEY: 'x' }).map((c) => c.provider)).toEqual(['openrouter'])
+  })
+})
+
+describe('chainOptionsFrom', () => {
+  it('uses the admin switches, adds env ones, and ignores unknown providers', () => {
+    expect(chainOptionsFrom({ force: 'groq', simulateDown: ['gemini', 'nope'] }, {})).toEqual({ force: 'groq', simulateDown: ['gemini'] })
+    expect(chainOptionsFrom({ force: null, simulateDown: [] }, { AI_FORCE_PROVIDER: 'openrouter', AI_SIMULATE_DOWN: 'gemini' })).toEqual({ force: 'openrouter', simulateDown: ['gemini'] })
+    expect(chainOptionsFrom(undefined, {})).toEqual({ force: undefined, simulateDown: [] })
   })
 })
 
@@ -40,6 +48,22 @@ describe('runTurn', () => {
     expect(r).toMatchObject({ outcome: 'ok', provider: 'gemini', model: 'gemini-3.5-flash', reply: 'It has shipped!', tools: ['get_order'], fallbackReason: null })
     expect(ran).toEqual(['get_order'])
     expect(r.added.map((m) => m.role)).toEqual(['assistant', 'tool', 'assistant'])
+  })
+
+  it('takes back text the model wrote alongside a tool call, and does not keep it', async () => {
+    let n = 0
+    const { run, events } = setup(async (_e, _req, opts) => {
+      if (n++ === 0) {
+        opts.onText?.("The user likes black. Let's call get_order.")
+        return { content: "The user likes black. Let's call get_order.", toolCalls: [toolCall] }
+      }
+      opts.onText?.('It has shipped!')
+      return { content: 'It has shipped!', toolCalls: [] }
+    })
+    const r = await run
+    expect(events.map((e) => e.type)).toEqual(['text', 'reset', 'tool', 'text'])
+    expect(r.added[0]).toMatchObject({ role: 'assistant', content: null })
+    expect(r.reply).toBe('It has shipped!')
   })
 
   it('falls back to the next model on a rate limit and records why', async () => {
@@ -82,7 +106,7 @@ describe('runTurn', () => {
     const { run } = setup(async () => { throw new ProviderError('server_error', 'HTTP 503', 503) })
     const r = await run
     expect(r.outcome).toBe('all_failed')
-    expect(r.attempts).toHaveLength(6)
+    expect(r.attempts).toHaveLength(5)
   })
 
   it('stops calling tools after the step limit and still answers', async () => {
@@ -91,6 +115,55 @@ describe('runTurn', () => {
     const r = await run
     expect(choices).toEqual(['auto', 'auto', 'none'])
     expect(r.reply).toBe(STUCK_REPLY)
+  })
+
+  it('skips a model that is still out of quota, without calling it', async () => {
+    const called: string[] = []
+    const { run } = setup(async (e) => { called.push(e.model); return { content: 'Hi!', toolCalls: [] } }, {
+      coolingUntil: new Map([['gemini:gemini-3.5-flash', Date.now() + 60_000]]),
+    })
+    const r = await run
+    expect(called).toEqual(['gemini-3.5-flash-lite'])
+    expect(r.attempts[0]).toMatchObject({ model: 'gemini-3.5-flash', ok: false, error: 'cooling_down' })
+    expect(r.cooldowns).toEqual([])
+  })
+
+  it('reports a new cooldown when a model runs out of quota', async () => {
+    const until = new Date(Date.now() + 3_600_000)
+    const { run } = setup(async (e) => {
+      if (e.model === 'gemini-3.5-flash') throw new ProviderError('rate_limited', 'HTTP 429', 429, until)
+      return { content: 'Hi!', toolCalls: [] }
+    })
+    const r = await run
+    expect(r.model).toBe('gemini-3.5-flash-lite')
+    expect(r.cooldowns).toEqual([{ provider: 'gemini', model: 'gemini-3.5-flash', until }])
+  })
+
+  it('waits out a short rate limit and asks the same model again', async () => {
+    const called: string[] = []
+    const slept: number[] = []
+    const { run } = setup(async (e) => {
+      called.push(e.model)
+      if (called.length === 1) throw Object.assign(new ProviderError('rate_limited', 'HTTP 429', 429, new Date(Date.now() + 30_000)), { waitMs: 500 })
+      return { content: 'Hi!', toolCalls: [] }
+    }, { sleep: async (ms) => { slept.push(ms) } })
+    const r = await run
+    expect(called).toEqual(['gemini-3.5-flash', 'gemini-3.5-flash'])
+    expect(slept).toEqual([750])
+    expect(r.waitedMs).toBe(750)
+    expect(r.cooldowns).toEqual([])
+  })
+
+  it('falls back instead of waiting long', async () => {
+    const called: string[] = []
+    const { run } = setup(async (e) => {
+      called.push(e.model)
+      if (called.length === 1) throw Object.assign(new ProviderError('rate_limited', 'HTTP 429', 429, new Date(Date.now() + 30_000)), { waitMs: 20_000 })
+      return { content: 'Hi!', toolCalls: [] }
+    }, { sleep: async () => { throw new Error('should not sleep') } })
+    const r = await run
+    expect(called).toEqual(['gemini-3.5-flash', 'gemini-3.5-flash-lite'])
+    expect(r.cooldowns).toHaveLength(1)
   })
 
   it('gives up when the time budget is spent', async () => {

@@ -28,7 +28,7 @@ export function Home() {
       {/* hero */}
       <section className="mx-auto grid max-w-7xl items-center gap-10 px-4 pb-16 pt-10 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:pt-16">
         <div>
-          <p className="text-xs uppercase tracking-[0.3em] text-saffron-dark">Nine independent Indian shops</p>
+          <p className="text-xs uppercase tracking-[0.3em] text-saffron-ink">Nine independent Indian shops</p>
           <h1 className="mt-5 font-display text-5xl font-light leading-[1.05] sm:text-6xl lg:text-7xl">
             Everyday things, <em className="font-normal italic">made easy</em> to find.
           </h1>
@@ -158,7 +158,7 @@ export function Home() {
           <h2 id="t-h" className="font-display text-4xl font-light">
             What shoppers say
           </h2>
-          <div className="mt-8 grid gap-4 md:grid-cols-3">
+          <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-3">
             {data.testimonials.map((t, i) => (
               <figure key={i} className="flex flex-col rounded-2xl bg-mist p-6">
                 <Stars rating={t.rating} />

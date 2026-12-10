@@ -1,8 +1,10 @@
 import { Link } from 'react-router'
 import { AuthShell } from './AuthShell.tsx'
+import { useTitle } from '../../lib/title.ts'
 
 /** No emails are sent, so forgotten passwords are reset by the store admin. */
 export function ForgotPassword() {
+  useTitle('Forgot password')
   return (
     <AuthShell
       title="Forgot your password?"
@@ -13,7 +15,7 @@ export function ForgotPassword() {
         <ol className="list-decimal space-y-2 pl-5">
           <li>Open the chat with Sylvie (bottom-right on any page) and say you've forgotten your password.</li>
           <li>Tell her your username and the email on your account. She'll raise a ticket and give you a ticket number and a private PIN.</li>
-          <li>Once support has checked your details, open the ticket page with that number and PIN to see your temporary password. Change it in your account afterwards.</li>
+          <li>Once support has checked your details, <Link to="/tickets/lookup" className="underline">open your ticket</Link> with that number and PIN to see your temporary password. Change it in your account afterwards.</li>
         </ol>
         <p className="text-sm text-neutral-500">Just exploring? Sign in with one of the demo accounts instead.</p>
         <Link to="/signin" className="inline-block font-medium text-ink underline underline-offset-4">

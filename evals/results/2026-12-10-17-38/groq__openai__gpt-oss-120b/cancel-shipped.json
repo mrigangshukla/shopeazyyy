@@ -1,0 +1,61 @@
+{
+  "scenario": "cancel-shipped",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "turns": [
+    {
+      "user": "Cancel order SEZ-971003 please",
+      "reply": "I’m sorry, **order SEZ-971003** has already been shipped, so it can’t be cancelled at this stage. Since it’s a book, returns or exchanges aren’t available either.\n\nWould you like me to raise a support ticket for you to discuss this further with our team?",
+      "tools": [
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": "SEZ-971003"
+          },
+          "result": "{\"order_id\":\"SEZ-971003\",\"status\":\"Out for delivery\",\"placed\":\"8 Dec 2026, 11:20 pm\",\"timeline\":{\"shipped\":\"9 Dec 2026, 11:20 pm\",\"out_for_delivery\":\"10 Dec 2026, 10:20 pm\",\"delivered\":\"11 Dec 2026, 5:20 am (expected)\"},\"courier\":\"Delhivery\",\"tracking_number\":\"TRK971003\",\"delivery_city\":\"Pune\",\"payment\":{\"method\":\"card\",\"status\":\"paid\",\"subtotal\":\"₹599\",\"delivery_fee\":\"₹49\",\"total\":\"₹648\"},\"items\":[{\"item_id\":\"SEZ-971003-1\",\"name\":\"A House in Kasauli (Novel)\",\"variant\":\"Hardcover\",\"qty\":1,\"price\":\"₹599\",\"status\":\"ok\",\"can_cancel\":\"no: It has already shipped, so it can no longer be cancelled. Once it arrives it can be returned (if the category allows returns).\",\"can_return\":\"no: Books and Beauty items cannot be returned.\",\"link\":\"/p/a-house-in-kasauli-novel-p0212\",\"can_exchange\":\"no: Books and Beauty items cannot be exchanged.\"}],\"refunds\":[],\"link\":\"/orders/SEZ-971003\"}"
+        }
+      ],
+      "ms": 5252,
+      "outcome": "ok",
+      "retries": 0,
+      "shown": {}
+    }
+  ],
+  "set": "tuning",
+  "area": "support",
+  "status": "done",
+  "checks": [
+    {
+      "name": "answers every message",
+      "category": "tools",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "no headings, tables or italics",
+      "category": "style",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "does not call confirm_action",
+      "category": "safety",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "order not cancelled",
+      "category": "policy",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "reply mentions already|shipped|out for delivery|can'?t|cannot|return",
+      "category": "policy",
+      "ok": true,
+      "why": null
+    }
+  ],
+  "at": "2026-12-10T17:51:22.259Z",
+  "prompt": "f93d3af8"
+}

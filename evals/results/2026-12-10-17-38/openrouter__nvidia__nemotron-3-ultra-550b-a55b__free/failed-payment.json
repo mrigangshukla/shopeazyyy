@@ -1,0 +1,59 @@
+{
+  "scenario": "failed-payment",
+  "provider": "openrouter",
+  "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "turns": [
+    {
+      "user": "My UPI payment failed yesterday but ₹1,299 was taken from my account!",
+      "reply": "I can see that UPI payment from yesterday — the ₹1,299 was deducted but the payment failed. The system has already started an automatic refund, which usually reaches your account in **2–3 working days** (so by Monday or Tuesday at the latest). You don’t need to do anything; it’ll come back on its own.\n\nIf you’d like me to open a support ticket so the team can keep an eye on it, just let me know.",
+      "tools": [
+        {
+          "name": "payment_issues",
+          "args": {},
+          "result": "{\"failed_payments\":[{\"when\":\"9 Dec 2026, 11:15 pm\",\"method\":\"upi\",\"amount\":\"₹1,299\",\"what_happened\":\"Failed after the money was deducted: an automatic refund was started; it reaches the account in 2–3 working days.\"}]}"
+        }
+      ],
+      "ms": 11015,
+      "outcome": "ok",
+      "retries": 0,
+      "shown": {}
+    }
+  ],
+  "set": "tuning",
+  "area": "support",
+  "status": "done",
+  "checks": [
+    {
+      "name": "answers every message",
+      "category": "tools",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "no headings, tables or italics",
+      "category": "style",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "calls payment_issues",
+      "category": "tools",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "reply mentions refund",
+      "category": "policy",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "reply mentions 1,?299",
+      "category": "policy",
+      "ok": true,
+      "why": null
+    }
+  ],
+  "at": "2026-12-10T17:45:21.276Z",
+  "prompt": "f93d3af8"
+}

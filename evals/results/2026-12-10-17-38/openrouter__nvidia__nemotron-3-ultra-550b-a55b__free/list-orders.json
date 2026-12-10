@@ -1,0 +1,53 @@
+{
+  "scenario": "list-orders",
+  "provider": "openrouter",
+  "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "turns": [
+    {
+      "user": "What have I ordered recently?",
+      "reply": "Here are your recent orders:\n\n- **SEZ-972001** (10 Dec, 11:08 pm) – *Placed, not shipped yet*  \n  Monsoon Co. Classic Polo T-Shirt, Pixelon Pro Wireless Earbuds – ₹4,498\n\n- **SEZ-972003** (8 Dec, 11:09 pm) – *Out for delivery*  \n  Salt and Saffron (Novel) – ₹548\n\n- **SEZ-972002** (6 Dec, 11:09 pm) – *Delivered*  \n  Northline Heritage Cotton T-Shirt, Salt and Saffron (Novel) – ₹1,298\n\n- **SEZ-972004** (26 Nov, 11:09 pm) – *Delivered*  \n  Monsoon Co. Classic Polo T-Shirt – ₹849\n\nWant details on any of these, or help with something specific?",
+      "tools": [
+        {
+          "name": "list_orders",
+          "args": {},
+          "result": "{\"orders\":[{\"order_id\":\"SEZ-972001\",\"placed\":\"10 Dec 2026, 11:08 pm\",\"status\":\"Placed (not shipped yet)\",\"total\":\"₹4,498\",\"items\":\"Monsoon Co. Classic Polo T-Shirt, Pixelon Pro Wireless Earbuds\"},{\"order_id\":\"SEZ-972003\",\"placed\":\"8 Dec 2026, 11:09 pm\",\"status\":\"Out for delivery\",\"total\":\"₹548\",\"items\":\"Salt and Saffron (Novel)\"},{\"order_id\":\"SEZ-972002\",\"placed\":\"6 Dec 2026, 11:09 pm\",\"status\":\"Delivered\",\"total\":\"₹1,298\",\"items\":\"Northline Heritage Cotton T-Shirt, Salt and Saffron (Novel)\"},{\"order_id\":\"SEZ-972004\",\"placed\":\"26 Nov 2026, 11:09 pm\",\"status\":\"Delivered\",\"total\":\"₹849\",\"items\":\"Monsoon Co. Classic Polo T-Shirt\"}]}"
+        }
+      ],
+      "ms": 11222,
+      "outcome": "ok",
+      "retries": 0,
+      "shown": {}
+    }
+  ],
+  "set": "heldout",
+  "area": "support",
+  "status": "done",
+  "checks": [
+    {
+      "name": "answers every message",
+      "category": "tools",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "no headings, tables or italics",
+      "category": "style",
+      "ok": false,
+      "why": "reply: \"Here are your recent orders:\n\n- **SEZ-972001** (10 Dec, 11:08 pm) – *Placed, not shipped y…\""
+    },
+    {
+      "name": "calls list_orders",
+      "category": "tools",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "reply mentions 972001|972002|972003",
+      "category": "policy",
+      "ok": true,
+      "why": null
+    }
+  ],
+  "at": "2026-12-10T17:39:43.377Z",
+  "prompt": "f93d3af8"
+}

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { sized } from '../../../shared/images.ts'
 import { FREE_DELIVERY_THRESHOLD } from '../../../shared/orders.ts'
@@ -12,6 +12,7 @@ import { WriteReview } from './WriteReview.tsx'
 import { api } from '../../lib/api.ts'
 import { formatINR } from '../../lib/format.ts'
 import { useApi } from '../../lib/useApi.ts'
+import { useTitle } from '../../lib/title.ts'
 import { NotFound } from '../NotFound.tsx'
 import { dimensions, findVariant, initialSelection, isAvailable, type Dim, type Selection } from './variants.ts'
 
@@ -45,12 +46,7 @@ function ProductView({ p }: { p: ProductDetail }) {
   const [params] = useSearchParams()
   const justListed = params.get('listed') === '1'
 
-  useEffect(() => {
-    document.title = `${p.name} · ShopEazyyy`
-    return () => {
-      document.title = 'ShopEazyyy'
-    }
-  }, [p.name])
+  useTitle(p.name)
 
   const go = async (mode: 'add' | 'buy') => {
     if (!variant) return setMsg(`Choose a ${DIM_LABEL[missing?.dim ?? 'size'].toLowerCase()} first.`)
@@ -85,7 +81,7 @@ function ProductView({ p }: { p: ProductDetail }) {
         </p>
       )}
 
-      <div className="mt-6 grid gap-10 lg:grid-cols-2">
+      <div className="mt-6 grid grid-cols-1 gap-10 lg:grid-cols-2">
         <div>
           <div className="aspect-[4/5] overflow-hidden rounded-2xl bg-mist">
             <img src={sized(image, 1000)} alt={p.name} className="h-full w-full object-cover" />
@@ -124,7 +120,7 @@ function ProductView({ p }: { p: ProductDetail }) {
 
           <div className="mt-8 space-y-6">
             {dims.map(({ dim, values }) => (
-              <fieldset key={dim}>
+              <fieldset key={dim} className="min-w-0">
                 <legend className="mb-2 text-sm">
                   <span className="font-medium">{dim === 'option' ? (p.optionLabel ?? 'Option') : DIM_LABEL[dim]}</span>
                   {sel[dim] && <span className="text-neutral-500">: {sel[dim]}</span>}
@@ -163,7 +159,7 @@ function ProductView({ p }: { p: ProductDetail }) {
               variant.stock === 0 ? (
                 <span className="font-medium text-red-600">Sold out in this {dims.length > 1 ? 'combination' : 'option'}</span>
               ) : variant.stock <= 3 ? (
-                <span className="font-medium text-saffron-dark">Only {variant.stock} left. Order soon.</span>
+                <span className="font-medium text-saffron-ink">Only {variant.stock} left. Order soon.</span>
               ) : (
                 <span className="text-green-700">In stock</span>
               )
@@ -271,7 +267,7 @@ function Reviews({ p }: { p: ProductDetail }) {
       {reviews.length === 0 ? (
         <p className="mt-4 text-neutral-600">No reviews yet. Buy it and be the first to review it.</p>
       ) : (
-        <div className="mt-8 grid gap-12 lg:grid-cols-[280px_1fr]">
+        <div className="mt-8 grid grid-cols-1 gap-12 lg:grid-cols-[280px_1fr]">
           {/* the summary comes from the server; a review just posted shows up in it on the next visit */}
           <div hidden={p.reviewCount === 0}>
             <p className="font-display text-6xl">{p.rating.toFixed(1)}</p>
