@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { Suspense, useState, type FormEvent } from 'react'
 import { sized } from '../../shared/images.ts'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router'
 import { useAuth } from '../auth/context.ts'
@@ -146,7 +146,10 @@ export function Layout() {
       </header>
 
       <main id="main" className="flex-1">
-        <Outlet />
+        {/* Most pages load on first visit: a quiet placeholder keeps the footer from jumping up meanwhile. */}
+        <Suspense fallback={<div className="min-h-[60vh]" aria-busy="true" />}>
+          <Outlet />
+        </Suspense>
       </main>
       <div className="print:hidden">
         <CartDrawer />

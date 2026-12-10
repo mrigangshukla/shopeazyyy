@@ -79,7 +79,7 @@ export function Ask() {
   if (!q) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-16 text-center">
-        <p className="font-display text-3xl">Ask Sylvie for anything you'd like to buy.</p>
+        <h1 className="font-display text-3xl">Ask Sylvie for anything you'd like to buy.</h1>
         <p className="mt-2 text-neutral-600">Turn on "Ask AI" in the search bar and describe it the way you'd say it.</p>
       </div>
     )
