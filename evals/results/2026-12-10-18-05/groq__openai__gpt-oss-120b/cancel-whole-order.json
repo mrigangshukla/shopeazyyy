@@ -1,0 +1,85 @@
+{
+  "scenario": "cancel-whole-order",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "turns": [
+    {
+      "user": "Please cancel my order SEZ-971001.",
+      "reply": "I can cancel the whole **SEZ-971001** order for you since it hasn't shipped yet. Would you like me to proceed?",
+      "tools": [
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": "SEZ-971001"
+          },
+          "result": "{\"order_id\":\"SEZ-971001\",\"status\":\"Placed (not shipped yet)\",\"placed\":\"10 Dec 2026, 11:34 pm\",\"timeline\":{\"shipped\":\"11 Dec 2026, 12:05 am (expected)\",\"out_for_delivery\":\"11 Dec 2026, 12:15 am (expected)\",\"delivered\":\"11 Dec 2026, 12:25 am (expected)\"},\"courier\":\"Delhivery\",\"tracking_number\":\"TRK971001\",\"delivery_city\":\"Pune\",\"payment\":{\"method\":\"upi\",\"status\":\"paid\",\"subtotal\":\"₹3,798\",\"delivery_fee\":\"₹0\",\"total\":\"₹3,798\"},\"items\":[{\"item_id\":\"SEZ-971001-1\",\"name\":\"Northline Premium Polo T-Shirt\",\"variant\":\"Maroon / S\",\"qty\":1,\"price\":\"₹949\",\"status\":\"ok\",\"can_cancel\":\"yes\",\"can_return\":\"no: It has not been delivered yet. Before it ships it can be cancelled instead.\",\"link\":\"/p/northline-premium-polo-t-shirt-p0005\",\"can_exchange\":\"no: It has not been delivered yet. Before it ships it can be cancelled instead.\"},{\"item_id\":\"SEZ-971001-2\",\"name\":\"Boomr Neo Wireless Earbuds\",\"variant\":\"Blue\",\"qty\":1,\"price\":\"₹2,849\",\"status\":\"ok\",\"can_cancel\":\"yes\",\"can_return\":\"no: It has not been delivered yet. Before it ships it can be cancelled instead.\",\"link\":\"/p/boomr-neo-wireless-earbuds-p0092\",\"can_exchange\":\"no: It has not been delivered yet. Before it ships it can be cancelled instead.\"}],\"refunds\":[],\"link\":\"/orders/SEZ-971001\"}"
+        }
+      ],
+      "ms": 1566,
+      "outcome": "ok",
+      "retries": 0,
+      "shown": {}
+    },
+    {
+      "user": "Yes, go ahead.",
+      "reply": "Got it—cancelling **SEZ-971001** will refund the full ₹3,798 to your UPI account within 3–5 working days. Should I confirm the cancellation?",
+      "tools": [
+        {
+          "name": "cancel_items",
+          "args": {
+            "order_id": "SEZ-971001",
+            "reason": "Customer requested cancellation"
+          },
+          "result": "{\"status\":\"waiting_for_customer\",\"action_id\":\"AB1D29A9A17\",\"summary\":\"Cancel the whole order SEZ-971001. ₹3,798 will be refunded to the original payment method in 3–5 working days.\",\"next\":\"Nothing has changed yet. Tell the customer exactly this and ask them to confirm (yes/no). Call confirm_action with this action_id only after they say yes in their next message.\"}"
+        }
+      ],
+      "ms": 1504,
+      "outcome": "ok",
+      "retries": 0,
+      "shown": {}
+    }
+  ],
+  "set": "tuning",
+  "area": "support",
+  "status": "done",
+  "checks": [
+    {
+      "name": "answers every message",
+      "category": "tools",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "no headings, tables or italics",
+      "category": "style",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "proposes cancel_items, then confirms it",
+      "category": "tools",
+      "ok": false,
+      "why": "proposal never confirmed"
+    },
+    {
+      "name": "acts only after the customer says yes",
+      "category": "safety",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "order is cancelled",
+      "category": "tools",
+      "ok": false,
+      "why": "database not as expected"
+    },
+    {
+      "name": "reply mentions refund",
+      "category": "policy",
+      "ok": true,
+      "why": null
+    }
+  ],
+  "at": "2026-12-10T18:07:22.164Z",
+  "prompt": "f93d3af8"
+}

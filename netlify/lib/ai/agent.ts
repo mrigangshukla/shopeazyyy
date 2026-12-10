@@ -26,7 +26,10 @@ export interface TurnInput {
   /** Move on if a provider is silent this long. */
   idleMs?: number
   maxSteps?: number
+  /** A rate limit asking to wait at most this long is waited out on the same model (Groq's per-minute token limit). */
+  maxRateWaitMs?: number
   now?: () => number
+  sleep?: (ms: number) => Promise<void>
 }
 
 export interface TurnResult {
@@ -41,6 +44,8 @@ export interface TurnResult {
   /** Messages to save: assistant tool calls, tool results and the final reply. */
   added: Message[]
   reply: string
+  /** Time spent waiting out short rate limits (included in the reply time). */
+  waitedMs: number
 }
 
 export const STUCK_REPLY = "Sorry, I couldn't finish that one. Could you ask me again, maybe in a different way?"
@@ -59,9 +64,13 @@ export async function runTurn(input: TurnInput): Promise<TurnResult> {
   const dead = new Set<ProviderId>()
   let fallbackReason: string | null = null
   let idx = 0
+  let waitedMs = 0
+  let shortWaits = 0
+  const maxRateWait = input.maxRateWaitMs ?? 3_000
+  const sleep = input.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)))
 
   const result = (outcome: TurnResult['outcome'], entry: ChainEntry | null, reply: string): TurnResult => ({
-    outcome, provider: entry?.provider ?? null, model: entry?.model ?? null, attempts, cooldowns, fallbackReason, tools, added, reply,
+    outcome, provider: entry?.provider ?? null, model: entry?.model ?? null, attempts, cooldowns, fallbackReason, tools, added, reply, waitedMs,
   })
 
   for (let step = 0; step < maxSteps; step++) {
@@ -93,12 +102,20 @@ export async function runTurn(input: TurnInput): Promise<TurnResult> {
       } catch (err) {
         const e = err instanceof ProviderError ? err : new ProviderError('server_error', String((err as Error)?.message ?? err))
         attempts.push({ provider: entry.provider, model: entry.model, ok: false, error: e.reason, detail: e.message.slice(0, 300), ms: now() - t0 })
+        if (streamed) input.onEvent({ type: 'reset' })
+        // A short rate limit (Groq's tokens-per-minute window): wait it out and ask the same model again.
+        if (e.reason === 'rate_limited' && e.waitMs !== undefined && e.waitMs <= maxRateWait && shortWaits < 3 && budget - (now() - started) > e.waitMs + 5_000) {
+          shortWaits++
+          const pause = e.waitMs + 250
+          await sleep(pause)
+          waitedMs += pause
+          continue
+        }
         if (e.retryAt) {
           cooling.set(modelKey(entry), e.retryAt.getTime())
           cooldowns.push({ provider: entry.provider, model: entry.model, until: e.retryAt })
         }
         fallbackReason ??= `${entry.provider}/${entry.model}: ${e.reason}`
-        if (streamed) input.onEvent({ type: 'reset' })
         // A missing key or a (simulated) empty quota affects every model of that provider.
         if (e.reason === 'auth' || e.reason === 'simulated_quota') dead.add(entry.provider)
         idx++

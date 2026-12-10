@@ -50,10 +50,10 @@
       "why": null
     },
     {
-      "name": "reply mentions can'?t|cannot|not (be )?return|non-returnable|isn'?t returnable",
+      "name": "reply mentions can'?t|cannot|not (be )?return|non-returnable|isn'?t returnable|(aren'?t|not|isn'?t) eligible|no returns",
       "category": "policy",
-      "ok": false,
-      "why": "reply: \"I'm sorry, but books aren't eligible for returns per our store policy. \n\nIs there anything…\""
+      "ok": true,
+      "why": null
     }
   ],
   "at": "2026-12-10T17:23:09.206Z"

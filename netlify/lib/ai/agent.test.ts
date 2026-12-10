@@ -123,6 +123,33 @@ describe('runTurn', () => {
     expect(r.cooldowns).toEqual([{ provider: 'gemini', model: 'gemini-3.5-flash', until }])
   })
 
+  it('waits out a short rate limit and asks the same model again', async () => {
+    const called: string[] = []
+    const slept: number[] = []
+    const { run } = setup(async (e) => {
+      called.push(e.model)
+      if (called.length === 1) throw Object.assign(new ProviderError('rate_limited', 'HTTP 429', 429, new Date(Date.now() + 30_000)), { waitMs: 500 })
+      return { content: 'Hi!', toolCalls: [] }
+    }, { sleep: async (ms) => { slept.push(ms) } })
+    const r = await run
+    expect(called).toEqual(['gemini-3.5-flash', 'gemini-3.5-flash'])
+    expect(slept).toEqual([750])
+    expect(r.waitedMs).toBe(750)
+    expect(r.cooldowns).toEqual([])
+  })
+
+  it('falls back instead of waiting long', async () => {
+    const called: string[] = []
+    const { run } = setup(async (e) => {
+      called.push(e.model)
+      if (called.length === 1) throw Object.assign(new ProviderError('rate_limited', 'HTTP 429', 429, new Date(Date.now() + 30_000)), { waitMs: 20_000 })
+      return { content: 'Hi!', toolCalls: [] }
+    }, { sleep: async () => { throw new Error('should not sleep') } })
+    const r = await run
+    expect(called).toEqual(['gemini-3.5-flash', 'gemini-3.5-flash-lite'])
+    expect(r.cooldowns).toHaveLength(1)
+  })
+
   it('gives up when the time budget is spent', async () => {
     let t = 0
     const { run } = setup(async () => { t += 30_000; throw new ProviderError('timeout', 'slow') }, { now: () => t, budgetMs: 50_000 })

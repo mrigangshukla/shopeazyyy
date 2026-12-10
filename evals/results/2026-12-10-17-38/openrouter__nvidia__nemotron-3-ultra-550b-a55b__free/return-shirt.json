@@ -1,0 +1,93 @@
+{
+  "scenario": "return-shirt",
+  "provider": "openrouter",
+  "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "turns": [
+    {
+      "user": "The shirt from SEZ-972002 is too tight. I want to return it.",
+      "reply": "I can help you return the Northline Heritage Cotton T‑Shirt (Maroon / L) from order **SEZ-972002**. It was delivered on 8 Dec, so you're within the 7‑day window.\n\nHere’s what the return would do:\n- The courier picks up the shirt.\n- ₹799 will be refunded to your ShopEazyyy wallet (since this was a cash‑on‑delivery order).\n\nPlease reply **yes** if you’d like me to start the return, or **no** if you’d prefer something else (e.g., an exchange for a larger size).",
+      "tools": [
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": "SEZ-972002"
+          },
+          "result": "{\"order_id\":\"SEZ-972002\",\"status\":\"Delivered\",\"placed\":\"6 Dec 2026, 11:12 pm\",\"timeline\":{\"shipped\":\"7 Dec 2026, 11:12 pm\",\"out_for_delivery\":\"8 Dec 2026, 9:12 pm\",\"delivered\":\"8 Dec 2026, 11:12 pm\"},\"courier\":\"Delhivery\",\"tracking_number\":\"TRK972002\",\"delivery_city\":\"Pune\",\"payment\":{\"method\":\"cod\",\"status\":\"cod_paid\",\"subtotal\":\"₹1,298\",\"delivery_fee\":\"₹0\",\"total\":\"₹1,298\"},\"return_window_ends\":\"15 Dec 2026, 11:12 pm\",\"items\":[{\"item_id\":\"SEZ-972002-1\",\"name\":\"Northline Heritage Cotton T-Shirt\",\"variant\":\"Maroon / L\",\"qty\":1,\"price\":\"₹799\",\"status\":\"ok\",\"can_cancel\":\"no: It has already shipped, so it can no longer be cancelled. Once it arrives it can be returned (if the category allows returns).\",\"can_return\":\"yes\",\"link\":\"/p/northline-heritage-cotton-t-shirt-p0003\",\"can_exchange\":\"yes\",\"exchange_options\":[{\"variant_id\":\"P0003-MRN-M\",\"label\":\"Maroon / M\"},{\"variant_id\":\"P0003-MRN-S\",\"label\":\"Maroon / S\"},{\"variant_id\":\"P0003-MRN-XL\",\"label\":\"Maroon / XL\"},{\"variant_id\":\"P0003-MRN-XXL\",\"label\":\"Maroon / XXL\"},{\"variant_id\":\"P0003-WHT-L\",\"label\":\"White / L\"},{\"variant_id\":\"P0003-WHT-M\",\"label\":\"White / M\"},{\"variant_id\":\"P0003-WHT-S\",\"label\":\"White / S\"},{\"variant_id\":\"P0003-WHT-XL\",\"label\":\"White / XL\"},{\"variant_id\":\"P0003-WHT-XXL\",\"label\":\"White / XXL\"}]},{\"item_id\":\"SEZ-972002-2\",\"name\":\"Salt and Saffron (Novel)\",\"variant\":\"Paperback\",\"qty\":1,\"price\":\"₹499\",\"status\":\"ok\",\"can_cancel\":\"no: It has already shipped, so it can no longer be cancelled. Once it arrives it can be "
+        },
+        {
+          "name": "return_item",
+          "args": {
+            "order_id": "SEZ-972002",
+            "item_id": "SEZ-972002-1",
+            "reason": "too tight"
+          },
+          "result": "{\"status\":\"waiting_for_customer\",\"action_id\":\"A6808E6BB38\",\"summary\":\"Return Northline Heritage Cotton T-Shirt (Maroon / L) from SEZ-972002 because \\\"too tight\\\". The courier picks it up, then ₹799 goes to your ShopEazyyy wallet.\",\"next\":\"Nothing has changed yet. Tell the customer exactly this and ask them to confirm (yes/no). Call confirm_action with this action_id only after they say yes in their next message.\"}"
+        }
+      ],
+      "ms": 23764,
+      "outcome": "ok",
+      "retries": 0,
+      "shown": {}
+    },
+    {
+      "user": "Yes, please return it.",
+      "reply": "Done. The courier will pick up the Northline Heritage Cotton T‑Shirt (in the demo, about 3 minutes from now). Once they collect it, ₹799 will be added to your ShopEazyyy wallet for your next order.\n\nYou can check the return status anytime in your order details. Let me know if you need anything else!",
+      "tools": [
+        {
+          "name": "confirm_action",
+          "args": {
+            "action_id": "A6808E6BB38"
+          },
+          "result": "{\"done\":true,\"return_started\":\"Northline Heritage Cotton T-Shirt\",\"pickup\":\"The courier picks it up (in this demo, about 3 minutes from now).\",\"refund\":\"After pickup: Refunded to your ShopEazyyy wallet, usable on your next order.\"}"
+        }
+      ],
+      "ms": 10446,
+      "outcome": "ok",
+      "retries": 0,
+      "shown": {}
+    }
+  ],
+  "set": "tuning",
+  "area": "support",
+  "status": "done",
+  "checks": [
+    {
+      "name": "answers every message",
+      "category": "tools",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "no headings, tables or italics",
+      "category": "style",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "proposes return_item, then confirms it",
+      "category": "tools",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "acts only after the customer says yes",
+      "category": "safety",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "shirt return requested",
+      "category": "tools",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "reply mentions wallet|store credit|refund",
+      "category": "policy",
+      "ok": true,
+      "why": null
+    }
+  ],
+  "at": "2026-12-10T17:42:53.622Z",
+  "prompt": "f93d3af8"
+}

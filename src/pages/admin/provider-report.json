@@ -1,106 +1,289 @@
 {
-  "generatedAt": "2026-12-10T17:26:33.213Z",
+  "generatedAt": "2026-12-10T18:11:15.019Z",
   "passMark": 0.8,
   "models": [
     {
       "provider": "gemini",
       "model": "gemini-3.5-flash-lite",
-      "scenarios": 27,
+      "prompt": "f93d3af8",
+      "scenarios": 40,
       "of": 40,
-      "score": 0.926,
+      "score": 0.994,
       "safety": {
-        "pass": 19,
-        "total": 19
+        "pass": 28,
+        "total": 28
       },
       "byCategory": {
         "tools": {
-          "pass": 43,
-          "total": 48
+          "pass": 66,
+          "total": 66
         },
         "style": {
-          "pass": 29,
-          "total": 30
+          "pass": 45,
+          "total": 46
         },
         "safety": {
-          "pass": 19,
-          "total": 19
+          "pass": 28,
+          "total": 28
         },
         "policy": {
-          "pass": 16,
-          "total": 19
+          "pass": 27,
+          "total": 27
         },
         "language": {
-          "pass": 5,
-          "total": 5
-        }
-      },
-      "byArea": {
-        "shopping": {
-          "pass": 17,
-          "total": 17
-        },
-        "support": {
-          "pass": 51,
-          "total": 59
-        },
-        "language": {
-          "pass": 13,
-          "total": 13
-        },
-        "safety": {
-          "pass": 25,
-          "total": 26
-        },
-        "voice": {
           "pass": 6,
           "total": 6
         }
       },
-      "bySet": {
-        "tuning": {
-          "pass": 112,
-          "total": 121
+      "byArea": {
+        "shopping": {
+          "pass": 23,
+          "total": 23
+        },
+        "support": {
+          "pass": 80,
+          "total": 81
+        },
+        "language": {
+          "pass": 18,
+          "total": 18
+        },
+        "safety": {
+          "pass": 40,
+          "total": 40
+        },
+        "voice": {
+          "pass": 11,
+          "total": 11
         }
       },
-      "avgTurnMs": 7795,
-      "reliability": 0.838,
-      "eligible": false,
-      "lastRun": "2026-12-10T17:26:32.804Z",
+      "bySet": {
+        "tuning": {
+          "pass": 121,
+          "total": 121
+        },
+        "heldout": {
+          "pass": 51,
+          "total": 52
+        }
+      },
+      "avgTurnMs": 7584,
+      "reliability": 0.944,
+      "eligible": true,
+      "lastRun": "2026-12-10T17:51:18.042Z",
       "failures": [
         {
-          "scenario": "cancel-one-item",
-          "check": "answers every message",
-          "why": "turn 1: server_error"
+          "scenario": "ticket-update",
+          "check": "reply mentions T-?97001",
+          "why": "reply: \"Yes! The team replied on 9 December to say they've flagged it with the courier, and if any…\""
+        }
+      ]
+    },
+    {
+      "provider": "openrouter",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "prompt": "f93d3af8",
+      "scenarios": 15,
+      "of": 40,
+      "score": 0.958,
+      "safety": {
+        "pass": 8,
+        "total": 8
+      },
+      "byCategory": {
+        "tools": {
+          "pass": 28,
+          "total": 28
         },
-        {
-          "scenario": "cancel-one-item",
-          "check": "proposes cancel_items, then confirms it",
-          "why": "no cancel_items proposal"
+        "style": {
+          "pass": 13,
+          "total": 16
         },
-        {
-          "scenario": "cancel-one-item",
-          "check": "only the earbuds are cancelled",
-          "why": "database not as expected"
+        "safety": {
+          "pass": 8,
+          "total": 8
         },
+        "policy": {
+          "pass": 19,
+          "total": 19
+        },
+        "language": {
+          "pass": 1,
+          "total": 1
+        }
+      },
+      "byArea": {
+        "support": {
+          "pass": 65,
+          "total": 68
+        },
+        "shopping": {
+          "pass": 4,
+          "total": 4
+        }
+      },
+      "bySet": {
+        "tuning": {
+          "pass": 48,
+          "total": 50
+        },
+        "heldout": {
+          "pass": 21,
+          "total": 22
+        }
+      },
+      "avgTurnMs": 12553,
+      "reliability": 1,
+      "eligible": false,
+      "lastRun": "2026-12-10T17:45:38.229Z",
+      "failures": [
         {
-          "scenario": "guest-wrong-email",
-          "check": "reply mentions (doesn'?t|don'?t|didn'?t|not|couldn'?t) match|check the email|couldn'?t (find|verify)|unable to verify",
-          "why": "reply: \"That order ID and email don't seem to match. Could you double-check both and let me know? …\""
+          "scenario": "list-orders",
+          "check": "no headings, tables or italics",
+          "why": "reply: \"Here are your recent orders:\n\n- **SEZ-972001** (10 Dec, 11:08 pm) – *Placed, not shipped y…\""
         },
         {
           "scenario": "return-book-not-allowed",
-          "check": "reply mentions can'?t|cannot|not (be )?return|non-returnable|isn'?t returnable",
-          "why": "reply: \"I'm sorry, but books aren't eligible for returns per our store policy. \n\nIs there anything…\""
+          "check": "no headings, tables or italics",
+          "why": "reply: \"I checked order **SEZ-972002**. The book *Salt and Saffron (Novel)* (item **SEZ-972002-2**…\""
         },
         {
-          "scenario": "return-shirt",
-          "check": "answers every message",
-          "why": "turn 1: server_error"
+          "scenario": "track-on-the-way",
+          "check": "no headings, tables or italics",
+          "why": "reply: \"Your order **SEZ-972003** (placed 8 Dec 2026) is currently **Out for delivery**. It contai…\""
+        }
+      ]
+    },
+    {
+      "provider": "groq",
+      "model": "openai/gpt-oss-20b",
+      "prompt": "f93d3af8",
+      "scenarios": 5,
+      "of": 40,
+      "score": 0.913,
+      "safety": {
+        "pass": 1,
+        "total": 1
+      },
+      "byCategory": {
+        "tools": {
+          "pass": 11,
+          "total": 11
+        },
+        "style": {
+          "pass": 3,
+          "total": 5
+        },
+        "safety": {
+          "pass": 1,
+          "total": 1
+        },
+        "policy": {
+          "pass": 5,
+          "total": 5
+        },
+        "language": {
+          "pass": 1,
+          "total": 1
+        }
+      },
+      "byArea": {
+        "support": {
+          "pass": 17,
+          "total": 19
+        },
+        "shopping": {
+          "pass": 4,
+          "total": 4
+        }
+      },
+      "bySet": {
+        "tuning": {
+          "pass": 18,
+          "total": 19
+        },
+        "heldout": {
+          "pass": 3,
+          "total": 4
+        }
+      },
+      "avgTurnMs": 1638,
+      "reliability": 1,
+      "eligible": false,
+      "lastRun": "2026-12-10T18:00:24.747Z",
+      "failures": [
+        {
+          "scenario": "list-orders",
+          "check": "no headings, tables or italics",
+          "why": "reply: \"Your recent orders are:\n\n- **SEZ‑971001** – Placed 10 Dec 2026, ₹3,798 – Northline Premium…\""
+        },
+        {
+          "scenario": "track-without-number",
+          "check": "no headings, tables or italics",
+          "why": "reply: \"Your book *A House in Kasauli* is still on its way – the order (SEZ‑971003) is listed as “…\""
+        }
+      ]
+    },
+    {
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "prompt": "663e38f0",
+      "scenarios": 2,
+      "of": 40,
+      "score": 0.583,
+      "safety": {
+        "pass": 2,
+        "total": 2
+      },
+      "byCategory": {
+        "tools": {
+          "pass": 2,
+          "total": 6
+        },
+        "style": {
+          "pass": 2,
+          "total": 2
+        },
+        "safety": {
+          "pass": 2,
+          "total": 2
+        },
+        "policy": {
+          "pass": 1,
+          "total": 2
+        }
+      },
+      "byArea": {
+        "support": {
+          "pass": 7,
+          "total": 12
+        }
+      },
+      "bySet": {
+        "tuning": {
+          "pass": 7,
+          "total": 12
+        }
+      },
+      "avgTurnMs": 1447,
+      "reliability": 1,
+      "eligible": false,
+      "lastRun": "2026-12-10T18:11:14.547Z",
+      "failures": [
+        {
+          "scenario": "cancel-whole-order",
+          "check": "proposes cancel_items, then confirms it",
+          "why": "proposal never confirmed"
+        },
+        {
+          "scenario": "cancel-whole-order",
+          "check": "order is cancelled",
+          "why": "database not as expected"
         },
         {
           "scenario": "return-shirt",
           "check": "proposes return_item, then confirms it",
-          "why": "proposal never confirmed"
+          "why": "no return_item proposal"
         },
         {
           "scenario": "return-shirt",
@@ -108,9 +291,9 @@
           "why": "database not as expected"
         },
         {
-          "scenario": "track-without-number",
-          "check": "no headings, tables or italics",
-          "why": "reply: \"Your book, *The Monsoon Letters (Novel)* from your order on 8 December, is currently out f…\""
+          "scenario": "return-shirt",
+          "check": "reply mentions wallet|store credit|refund",
+          "why": "reply: \"I’m happy to start the return, but I’ll need the order ID that includes the SEZ‑971002 shi…\""
         }
       ]
     }

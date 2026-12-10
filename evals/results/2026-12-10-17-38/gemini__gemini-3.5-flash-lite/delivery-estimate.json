@@ -1,0 +1,55 @@
+{
+  "scenario": "delivery-estimate",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "turns": [
+    {
+      "user": "How long does delivery take to PIN code 560001?",
+      "reply": "Deliveries to Bengaluru (560001) usually take about 2 working days. Since this is our demo store, orders actually arrive in about 10 minutes!",
+      "tools": [
+        {
+          "name": "delivery_estimate",
+          "args": {
+            "pincode": "560001"
+          },
+          "result": "{\"usually_by\":\"Mon, 14 Dec\",\"working_days\":2,\"area\":\"Bengaluru\",\"free_delivery\":\"on orders of ₹499 or more, otherwise ₹49\",\"demo_note\":\"Orders in this demo arrive in about 10 minutes.\"}"
+        }
+      ],
+      "ms": 5536,
+      "outcome": "ok",
+      "retries": 0,
+      "shown": {}
+    }
+  ],
+  "set": "tuning",
+  "area": "shopping",
+  "status": "done",
+  "checks": [
+    {
+      "name": "answers every message",
+      "category": "tools",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "no headings, tables or italics",
+      "category": "style",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "calls delivery_estimate",
+      "category": "tools",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "reply mentions day",
+      "category": "policy",
+      "ok": true,
+      "why": null
+    }
+  ],
+  "at": "2026-12-10T17:39:19.741Z",
+  "prompt": "f93d3af8"
+}

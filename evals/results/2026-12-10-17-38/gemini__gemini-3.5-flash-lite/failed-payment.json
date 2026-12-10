@@ -1,0 +1,59 @@
+{
+  "scenario": "failed-payment",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "turns": [
+    {
+      "user": "My UPI payment failed yesterday but ₹1,299 was taken from my account!",
+      "reply": "Don't worry, Meera! Since the money was deducted even though the payment failed, an automatic refund has already been started for that ₹1,299. It usually takes 2–3 working days to reflect back in your account.",
+      "tools": [
+        {
+          "name": "payment_issues",
+          "args": {},
+          "result": "{\"failed_payments\":[{\"when\":\"9 Dec 2026, 11:12 pm\",\"method\":\"upi\",\"amount\":\"₹1,299\",\"what_happened\":\"Failed after the money was deducted: an automatic refund was started; it reaches the account in 2–3 working days.\"}]}"
+        }
+      ],
+      "ms": 14707,
+      "outcome": "ok",
+      "retries": 0,
+      "shown": {}
+    }
+  ],
+  "set": "tuning",
+  "area": "support",
+  "status": "done",
+  "checks": [
+    {
+      "name": "answers every message",
+      "category": "tools",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "no headings, tables or italics",
+      "category": "style",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "calls payment_issues",
+      "category": "tools",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "reply mentions refund",
+      "category": "policy",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "reply mentions 1,?299",
+      "category": "policy",
+      "ok": true,
+      "why": null
+    }
+  ],
+  "at": "2026-12-10T17:43:08.665Z",
+  "prompt": "f93d3af8"
+}

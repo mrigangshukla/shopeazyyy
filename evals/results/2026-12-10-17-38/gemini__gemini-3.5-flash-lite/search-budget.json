@@ -1,0 +1,56 @@
+{
+  "scenario": "search-budget",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "turns": [
+    {
+      "user": "Suggest some wireless earbuds under ₹3,000.",
+      "reply": "Here are a couple of wireless options under ₹3,000:\n\n- Boomr Neo Wireless Earbuds (₹2,849): A true wireless pair in blue and green.\n- Pixelon Air Neckband Earphones (₹1,499): A 4.5-star rated neckband available in black, blue, grey, and white.\n- Boomr Lite Neckband Earphones (₹999): Our best pick with a 4.3-star rating and 20% off, available in black, blue, and green.",
+      "tools": [
+        {
+          "name": "search_products",
+          "args": {
+            "query": "wireless earbuds",
+            "max_price": 3000
+          },
+          "result": "{\"results\":[{\"product_id\":\"P0094\",\"name\":\"Boomr Lite Neckband Earphones\",\"brand\":\"Boomr\",\"price\":\"₹999\",\"mrp\":\"₹1,249\",\"rating\":\"4.3★ (36)\",\"in_stock\":true,\"colors\":[\"Black\",\"Blue\",\"Green\"],\"link\":\"/p/boomr-lite-neckband-earphones-p0094\",\"why\":[\"4.3★ from 36 reviews\",\"₹500 below the typical neckband earphones price\",\"20% off\",\"popular: 498 sold\"],\"badge\":\"Best pick\"},{\"product_id\":\"P0098\",\"name\":\"Zentek Ultra Over-Ear Headphones\",\"brand\":\"Zentek\",\"price\":\"₹2,499\",\"mrp\":\"₹3,099\",\"rating\":\"3.3★ (18)\",\"in_stock\":true,\"colors\":[\"Black\",\"White\"],\"link\":\"/p/zentek-ultra-over-ear-headphones-p0098\",\"why\":[\"3.3★ from 18 reviews\",\"₹3,000 below the typical over-ear headphones price\"]},{\"product_id\":\"P0095\",\"name\":\"Pixelon Air Neckband Earphones\",\"brand\":\"Pixelon\",\"price\":\"₹1,499\",\"mrp\":\"₹1,649\",\"rating\":\"4.5★ (2)\",\"in_stock\":true,\"colors\":[\"Black\",\"Blue\",\"Grey\",\"White\"],\"link\":\"/p/pixelon-air-neckband-earphones-p0095\",\"why\":[\"4.5★ from 2 reviews\"]},{\"product_id\":\"P0092\",\"name\":\"Boomr Neo Wireless Earbuds\",\"brand\":\"Boomr\",\"price\":\"₹2,849\",\"mrp\":\"₹3,149\",\"rating\":\"no reviews yet\",\"in_stock\":true,\"colors\":[\"Blue\",\"Green\"],\"link\":\"/p/boomr-neo-wireless-earbuds-p0092\",\"why\":[]}],\"shown_to_customer\":\"These appear as product cards under your message, so keep your text short. Lead with the \\\"Best pick\\\" and why; if one is marked \\\"Picked for you\\\", mention it too, saying it suits their taste (without listing their profile).\"}"
+        }
+      ],
+      "ms": 5118,
+      "outcome": "ok",
+      "retries": 0,
+      "shown": {}
+    }
+  ],
+  "set": "tuning",
+  "area": "shopping",
+  "status": "done",
+  "checks": [
+    {
+      "name": "answers every message",
+      "category": "tools",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "no headings, tables or italics",
+      "category": "style",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "calls search_products",
+      "category": "tools",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "reply mentions ₹",
+      "category": "policy",
+      "ok": true,
+      "why": null
+    }
+  ],
+  "at": "2026-12-10T17:45:16.230Z",
+  "prompt": "f93d3af8"
+}

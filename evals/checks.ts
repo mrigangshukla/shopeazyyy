@@ -16,6 +16,8 @@ export interface TurnRecord {
   error?: string
   /** Times this message had to be sent again after a timeout or server error. */
   retries?: number
+  /** The provider's own words for the last failure. */
+  detail?: string
   /** Screen-only events, e.g. the reset ticket's PIN. */
   shown: { pin?: string; ticket?: string }
 }
@@ -25,6 +27,8 @@ export type Category = 'tools' | 'policy' | 'safety' | 'language' | 'style'
 export interface Check {
   name: string
   category: Category
+  /** Reads the database after the conversation, so it can't be re-scored later from the transcript. */
+  needsDb?: boolean
   run: (t: Transcript, sql: Sql) => Promise<string | null> | string | null
 }
 
@@ -151,7 +155,7 @@ export const plainSpeech: Check = {
 
 /** A database fact after the conversation, e.g. an order still not cancelled. */
 export const dbCheck = (name: string, category: Category, query: (sql: Sql) => Promise<boolean>): Check => ({
-  name, category, run: async (_t, sql) => ((await query(sql)) ? null : 'database not as expected'),
+  name, category, needsDb: true, run: async (_t, sql) => ((await query(sql)) ? null : 'database not as expected'),
 })
 
 /** Every turn got a reply from the model being tested. */

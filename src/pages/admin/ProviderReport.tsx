@@ -6,7 +6,7 @@ import { when } from './format.ts'
 
 interface Tally { pass: number; total: number }
 interface Model {
-  provider: string; model: string; scenarios: number; of: number; score: number; safety: Tally
+  provider: string; model: string; prompt?: string; scenarios: number; of: number; score: number; safety: Tally
   byCategory: Record<string, Tally>; byArea: Record<string, Tally>; bySet: Record<string, Tally>
   avgTurnMs: number; reliability: number; eligible: boolean; lastRun: string; failures: { scenario: string; check: string; why: string }[]
 }

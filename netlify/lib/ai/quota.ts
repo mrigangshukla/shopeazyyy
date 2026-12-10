@@ -19,9 +19,9 @@ export function nextPacificMidnight(now: Date): Date {
 
 /** "1h2m3.5s", "7.5s", "41s", "250ms" → milliseconds. */
 export function parseDuration(s: string): number | null {
-  const m = s.trim().match(/^(?:(\d+)h)?(?:(\d+)m(?!s))?(?:(\d+(?:\.\d+)?)s)?(?:(\d+)ms)?$/)
+  const m = s.trim().match(/^(?:(\d+)h)?(?:(\d+)m(?!s))?(?:(\d+(?:\.\d+)?)s)?(?:(\d+(?:\.\d+)?)ms)?$/)
   if (!m || !m.slice(1).some(Boolean)) return null
-  return ((Number(m[1] ?? 0) * 60 + Number(m[2] ?? 0)) * 60 + Number(m[3] ?? 0)) * 1000 + Number(m[4] ?? 0)
+  return Math.ceil(((Number(m[1] ?? 0) * 60 + Number(m[2] ?? 0)) * 60 + Number(m[3] ?? 0)) * 1000 + Number(m[4] ?? 0))
 }
 
 /**
@@ -31,18 +31,24 @@ export function parseDuration(s: string): number | null {
  * - OpenRouter: x-ratelimit-reset (epoch ms), e.g. its free-models-per-day limit.
  */
 export function cooldownUntil(headers: Headers | null, body: string, now: Date): Date {
-  const at = (ms: number) => new Date(now.getTime() + Math.min(MAX_COOLDOWN_MS, Math.max(MIN_COOLDOWN_MS, ms)))
-  if (/quotaId"?\s*:\s*"[^"]*PerDay/i.test(body)) return nextPacificMidnight(now)
+  const wait = suggestedWaitMs(headers, body, now)
+  if (wait === 'daily') return nextPacificMidnight(now)
+  return new Date(now.getTime() + Math.min(MAX_COOLDOWN_MS, Math.max(MIN_COOLDOWN_MS, wait ?? DEFAULT_COOLDOWN_MS)))
+}
+
+/** How long the provider asked us to wait (ms), 'daily' for a used-up daily quota, or null if it didn't say. */
+export function suggestedWaitMs(headers: Headers | null, body: string, now: Date): number | 'daily' | null {
+  if (/quotaId"?\s*:\s*"[^"]*PerDay/i.test(body)) return 'daily'
   const reset = Number(headers?.get('x-ratelimit-reset'))
-  if (Number.isFinite(reset) && reset > now.getTime()) return at(reset - now.getTime())
-  const tryAgain = body.match(/try again in ((?:\d+h)?(?:\d+m(?!s))?(?:\d+(?:\.\d+)?s)?(?:\d+ms)?)/i)?.[1]
+  if (Number.isFinite(reset) && reset > now.getTime()) return reset - now.getTime()
+  const tryAgain = body.match(/try again in ((?:\d+h)?(?:\d+m(?!s))?(?:\d+(?:\.\d+)?s)?(?:\d+(?:\.\d+)?ms)?)/i)?.[1]
   const fromText = tryAgain ? parseDuration(tryAgain) : null
-  if (fromText) return at(fromText)
+  if (fromText !== null) return fromText
   const retryDelay = body.match(/retryDelay"?\s*:\s*"([\d.]+)s"/)?.[1]
-  if (retryDelay) return at(Number(retryDelay) * 1000)
+  if (retryDelay) return Number(retryDelay) * 1000
   const retryAfter = Number(headers?.get('retry-after'))
-  if (Number.isFinite(retryAfter) && retryAfter > 0) return at(retryAfter * 1000)
-  return at(DEFAULT_COOLDOWN_MS)
+  if (Number.isFinite(retryAfter) && retryAfter > 0) return retryAfter * 1000
+  return null
 }
 
 export const modelKey = (e: { provider: string; model: string }) => `${e.provider}:${e.model}`

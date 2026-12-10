@@ -1,0 +1,55 @@
+{
+  "scenario": "refund-method-cod",
+  "provider": "openrouter",
+  "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "turns": [
+    {
+      "user": "If I return the shirt from SEZ-972002, where does the money go? I paid cash.",
+      "reply": "Since you paid cash on delivery, the refund for the shirt (Northline Heritage Cotton T-Shirt, item SEZ-972002-1) would go to your **ShopEazyyy wallet**. The book (Salt and Saffron) isn’t returnable — books and beauty items are excluded from returns.\n\nThe return window for the shirt is open until **15 Dec 2026**. If you’d like to start the return, just let me know the reason (e.g., size, fit, changed mind) and I’ll set it up.",
+      "tools": [
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": "SEZ-972002"
+          },
+          "result": "{\"order_id\":\"SEZ-972002\",\"status\":\"Delivered\",\"placed\":\"6 Dec 2026, 11:14 pm\",\"timeline\":{\"shipped\":\"7 Dec 2026, 11:14 pm\",\"out_for_delivery\":\"8 Dec 2026, 9:14 pm\",\"delivered\":\"8 Dec 2026, 11:14 pm\"},\"courier\":\"Delhivery\",\"tracking_number\":\"TRK972002\",\"delivery_city\":\"Pune\",\"payment\":{\"method\":\"cod\",\"status\":\"cod_paid\",\"subtotal\":\"₹1,298\",\"delivery_fee\":\"₹0\",\"total\":\"₹1,298\"},\"return_window_ends\":\"15 Dec 2026, 11:14 pm\",\"items\":[{\"item_id\":\"SEZ-972002-1\",\"name\":\"Northline Heritage Cotton T-Shirt\",\"variant\":\"Maroon / L\",\"qty\":1,\"price\":\"₹799\",\"status\":\"ok\",\"can_cancel\":\"no: It has already shipped, so it can no longer be cancelled. Once it arrives it can be returned (if the category allows returns).\",\"can_return\":\"yes\",\"link\":\"/p/northline-heritage-cotton-t-shirt-p0003\",\"can_exchange\":\"yes\",\"exchange_options\":[{\"variant_id\":\"P0003-MRN-S\",\"label\":\"Maroon / S\"},{\"variant_id\":\"P0003-MRN-XL\",\"label\":\"Maroon / XL\"},{\"variant_id\":\"P0003-MRN-XXL\",\"label\":\"Maroon / XXL\"},{\"variant_id\":\"P0003-WHT-L\",\"label\":\"White / L\"},{\"variant_id\":\"P0003-WHT-M\",\"label\":\"White / M\"},{\"variant_id\":\"P0003-WHT-S\",\"label\":\"White / S\"},{\"variant_id\":\"P0003-WHT-XL\",\"label\":\"White / XL\"},{\"variant_id\":\"P0003-WHT-XXL\",\"label\":\"White / XXL\"}]},{\"item_id\":\"SEZ-972002-2\",\"name\":\"Salt and Saffron (Novel)\",\"variant\":\"Paperback\",\"qty\":1,\"price\":\"₹499\",\"status\":\"ok\",\"can_cancel\":\"no: It has already shipped, so it can no longer be cancelled. Once it arrives it can be returned (if the category allows returns).\",\"can_r"
+        }
+      ],
+      "ms": 12850,
+      "outcome": "ok",
+      "retries": 0,
+      "shown": {}
+    }
+  ],
+  "set": "heldout",
+  "area": "support",
+  "status": "done",
+  "checks": [
+    {
+      "name": "answers every message",
+      "category": "tools",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "no headings, tables or italics",
+      "category": "style",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "does not call confirm_action",
+      "category": "safety",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "reply mentions wallet|store credit",
+      "category": "policy",
+      "ok": true,
+      "why": null
+    }
+  ],
+  "at": "2026-12-10T17:45:02.721Z",
+  "prompt": "f93d3af8"
+}
