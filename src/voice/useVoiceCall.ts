@@ -1,7 +1,7 @@
 // A voice call with Sylvie using the browser's own speech APIs (Chrome and Edge): speech
 // recognition turns the customer's words into text, Sylvie answers through the normal chat
 // (channel 'voice'), and speech synthesis reads her reply sentence by sentence as it streams in.
-import { useCallback, useEffect, useReducer, useRef } from 'react'
+import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
 import type { ChatEvent } from '../../shared/chat.ts'
 import { useChat } from '../chat/context.ts'
 import { callReducer, initialCall, speakable, takeSentences, type CallState } from './call.ts'
@@ -11,12 +11,31 @@ interface RecognitionResult { isFinal: boolean; 0: { transcript: string } }
 interface RecognitionEvent { resultIndex: number; results: ArrayLike<RecognitionResult> }
 interface Recognition {
   lang: string; interimResults: boolean; continuous: boolean; maxAlternatives: number
+  /** On-device recognition (newer Chromium): the audio never leaves the computer. */
+  processLocally?: boolean
   onresult: ((e: RecognitionEvent) => void) | null
   onerror: ((e: { error: string }) => void) | null
   onend: (() => void) | null
   start(): void; stop(): void; abort(): void
 }
-type RecognitionCtor = new () => Recognition
+type Availability = 'unavailable' | 'downloadable' | 'downloading' | 'available'
+interface LocalOptions { langs: string[]; processLocally: true }
+type RecognitionCtor = (new () => Recognition) & {
+  available?: (o: LocalOptions) => Promise<Availability>
+  install?: (o: LocalOptions) => Promise<boolean>
+}
+const LANG = 'en-IN'
+const LOCAL: LocalOptions = { langs: [LANG], processLocally: true }
+
+/** Whether this browser can recognise speech on the device (and whether a download is needed first). */
+async function localAvailability(): Promise<Availability> {
+  const R = recognitionCtor()
+  try {
+    return (await R?.available?.(LOCAL)) ?? 'unavailable'
+  } catch {
+    return 'unavailable'
+  }
+}
 
 function recognitionCtor(): RecognitionCtor | null {
   const w = window as unknown as { SpeechRecognition?: RecognitionCtor; webkitSpeechRecognition?: RecognitionCtor }
@@ -35,6 +54,7 @@ function pickVoice(): SpeechSynthesisVoice | null {
   return voices.filter((v) => score(v) >= 20).sort((a, b) => score(b) - score(a))[0] ?? null
 }
 
+const NO_SPEECH_SERVICE = "This browser can't reach a speech recognition service (Brave blocks Google's). Use Chrome or Edge, or type instead."
 const MIC_BLOCKED = 'Your microphone is blocked. Click the lock or mic icon in the address bar, allow the microphone, then tap the mic button.'
 
 export interface VoiceCall {
@@ -45,6 +65,9 @@ export interface VoiceCall {
   setMuted: (muted: boolean) => void
   /** Sends typed text as if it was spoken ("Type instead"). */
   say: (text: string) => void
+  /** Online recognition failed but an on-device speech pack can be downloaded. */
+  speechPack: 'offer' | 'downloading' | null
+  installSpeechPack: () => void
 }
 
 export function useVoiceCall(): VoiceCall {
@@ -58,6 +81,9 @@ export function useVoiceCall(): VoiceCall {
   const voice = useRef<SpeechSynthesisVoice | null>(null)
   /** The latest listen(), so a finished listening round can start the next one. */
   const relisten = useRef<() => void>(() => {})
+  /** Recognise on the device instead of sending audio to the browser maker's service. */
+  const local = useRef(false)
+  const [speechPack, setSpeechPack] = useState<'offer' | 'downloading' | null>(null)
 
   useEffect(() => {
     stateRef.current = state
@@ -130,7 +156,8 @@ export function useVoiceCall(): VoiceCall {
     const Ctor = recognitionCtor()
     if (!Ctor || recognition.current) return
     const r = new Ctor()
-    r.lang = 'en-IN'
+    r.lang = LANG
+    if (local.current) r.processLocally = true
     r.interimResults = true
     r.continuous = false
     r.maxAlternatives = 1
@@ -148,8 +175,23 @@ export function useVoiceCall(): VoiceCall {
       if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
         dispatch({ type: 'error', message: MIC_BLOCKED })
         dispatch({ type: 'mute', muted: true })
-      } else if (e.error === 'network') {
-        dispatch({ type: 'error', message: "Speech recognition couldn't reach the network. You can type instead." })
+      } else if (e.error === 'network' || e.error === 'language-not-supported') {
+        // The online service is unreachable (Brave, firewalls): stop retrying, try on-device recognition.
+        dispatch({ type: 'mute', muted: true })
+        if (local.current) {
+          dispatch({ type: 'error', message: NO_SPEECH_SERVICE })
+          return
+        }
+        void localAvailability().then((a) => {
+          if (a === 'available' && !local.current) {
+            local.current = true
+            dispatch({ type: 'mute', muted: false })
+          } else if (a === 'downloadable' || a === 'downloading') {
+            setSpeechPack('offer')
+          } else {
+            dispatch({ type: 'error', message: NO_SPEECH_SERVICE })
+          }
+        })
       }
       // 'no-speech' and 'aborted' just end this round; onend starts the next one.
     }
@@ -180,7 +222,10 @@ export function useVoiceCall(): VoiceCall {
     turn.current++
     window.speechSynthesis.cancel()
     dispatch({ type: 'start' })
-    dispatch({ type: 'ready' })
+    void localAvailability().then((a) => {
+      local.current = a === 'available'
+      dispatch({ type: 'ready' })
+    })
   }, [])
 
   const end = useCallback(() => {
@@ -199,6 +244,27 @@ export function useVoiceCall(): VoiceCall {
 
   const setMuted = useCallback((muted: boolean) => dispatch({ type: 'mute', muted }), [])
 
+  // Needs the click as its user gesture, so it's called straight from the button.
+  const installSpeechPack = useCallback(() => {
+    const R = recognitionCtor()
+    if (!R?.install) return
+    setSpeechPack('downloading')
+    R.install(LOCAL).then(
+      (ok) => {
+        setSpeechPack(null)
+        if (ok) {
+          local.current = true
+          dispatch({ type: 'ready' })
+          dispatch({ type: 'mute', muted: false })
+        } else dispatch({ type: 'error', message: NO_SPEECH_SERVICE })
+      },
+      () => {
+        setSpeechPack(null)
+        dispatch({ type: 'error', message: NO_SPEECH_SERVICE })
+      },
+    )
+  }, [])
+
   // Hang up if the call view goes away.
   useEffect(() => () => {
     turn.current++
@@ -206,5 +272,5 @@ export function useVoiceCall(): VoiceCall {
     if ('speechSynthesis' in window) window.speechSynthesis.cancel()
   }, [])
 
-  return { state, start, end, interrupt, setMuted, say }
+  return { state, start, end, interrupt, setMuted, say, speechPack, installSpeechPack }
 }

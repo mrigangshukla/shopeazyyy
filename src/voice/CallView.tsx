@@ -125,6 +125,19 @@ export function CallView({ onClose }: { onClose: () => void }) {
 
       {state.error && <p className="mx-4 rounded-xl bg-red-50 px-3 py-2 text-sm text-red-800" role="alert">{state.error}</p>}
 
+      {call.speechPack && (
+        <div className="mx-4 rounded-xl border border-neutral-200 bg-mist/60 p-3 text-sm">
+          <p>This browser can't use online speech recognition (Brave blocks it). Download the English speech pack once and your voice is recognised on this computer, without being sent anywhere.</p>
+          <button
+            onClick={call.installSpeechPack}
+            disabled={call.speechPack === 'downloading'}
+            className="mt-2 rounded-full bg-ink px-4 py-1.5 text-sm font-medium text-paper hover:bg-charcoal disabled:opacity-60"
+          >
+            {call.speechPack === 'downloading' ? 'Downloading…' : 'Download speech pack'}
+          </button>
+        </div>
+      )}
+
       {pending && (
         <div className="flex justify-center gap-2 px-4 pt-3">
           <button onClick={() => call.say('Yes, go ahead.')} className="rounded-full bg-ink px-4 py-1.5 text-sm font-medium text-paper hover:bg-charcoal">Yes, go ahead</button>
