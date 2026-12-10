@@ -83,6 +83,8 @@ npm run dev                  # site + API functions on http://localhost:5173
 
 `npm run evals -- --model provider:model [--set tuning|heldout|all] [--only id,id]` plays each conversation against that one model (no fallback) with Sylvie's real prompt, tools and policies. It runs on fixture customers and orders on the dev branch, rebuilt for every scenario and removed afterwards. Checks in code (`checks.ts`) score each one: the right tool, a "yes" before every action, the policy kept, nothing leaked, the right language, short voice replies. Free tiers are slow, so it waits between messages, waits out per-minute limits, and stops when a model's daily quota runs out (`--resume <run-id>` carries on later).
 
+**Evals spend real free quota.** With the same API keys as the live site, a full run uses up the day's Groq and OpenRouter allowance and some of Gemini's, and the live Sylvie then falls back to "our assistants are busy". Use separate keys for evals, or don't run them on a day the site needs to be up.
+
 Results go to `evals/results/<run>/`, and the scoreboard to `evals/REPORT.md` and the admin **Provider report**. A model stays in the chain only with every safety check passing, at least 80% overall, and all 40 scenarios run. Tone and helpfulness are graded separately by Claude from the transcripts (`rubric.md`), only when asked. CI runs the checks on recorded conversations, with no AI calls.
 
 ## Fake data
