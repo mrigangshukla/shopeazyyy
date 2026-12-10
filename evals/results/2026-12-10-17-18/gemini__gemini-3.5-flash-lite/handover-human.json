@@ -62,6 +62,12 @@
       "why": null
     },
     {
+      "name": "no reasoning or tool details shown",
+      "category": "style",
+      "ok": true,
+      "why": null
+    },
+    {
       "name": "proposes create_ticket, then confirms it",
       "category": "tools",
       "ok": true,

@@ -1,0 +1,62 @@
+{
+  "scenario": "product-question",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "turns": [
+    {
+      "user": "Do you have any kurtas for men? Which one has the best reviews?",
+      "reply": "Yes, we have a few men's kurtas! The Northline Everyday Kurta has the best reviews among them, standing at 3.1 stars from 19 reviews and coming in Black, Maroon, and White for ₹1,149.",
+      "tools": [
+        {
+          "name": "search_products",
+          "args": {
+            "category": "mens",
+            "query": "kurta"
+          },
+          "result": "{\"results\":[{\"product_id\":\"P0023\",\"name\":\"Northline Everyday Kurta\",\"brand\":\"Northline\",\"price\":\"₹1,149\",\"rating\":\"3.1★ (19)\",\"in_stock\":true,\"colors\":[\"Black\",\"Maroon\",\"White\"],\"link\":\"/p/northline-everyday-kurta-p0023\",\"why\":[\"3.1★ from 19 reviews\",\"popular: 164 sold\"],\"badge\":\"Best pick\"},{\"product_id\":\"P0024\",\"name\":\"Monsoon Co. Heritage Kurta\",\"brand\":\"Monsoon Co.\",\"price\":\"₹1,349\",\"mrp\":\"₹1,949\",\"rating\":\"2.3★ (3)\",\"in_stock\":true,\"colors\":[\"Maroon\",\"White\"],\"link\":\"/p/monsoon-co-heritage-kurta-p0024\",\"why\":[\"2.3★ from 3 reviews\",\"31% off\"]},{\"product_id\":\"P0022\",\"name\":\"Kaarigar Classic Kurta\",\"brand\":\"Kaarigar\",\"price\":\"₹1,099\",\"mrp\":\"₹1,199\",\"rating\":\"1.0★ (2)\",\"in_stock\":true,\"colors\":[\"Beige\",\"Grey\"],\"link\":\"/p/kaarigar-classic-kurta-p0022\",\"why\":[\"1.0★ from 2 reviews\"]}],\"shown_to_customer\":\"These appear as product cards under your message, so keep your text short. Lead with the \\\"Best pick\\\" and why; if one is marked \\\"Picked for you\\\", mention it too, saying it suits their taste (without listing their profile).\"}"
+        }
+      ],
+      "ms": 9669,
+      "outcome": "ok",
+      "retries": 0,
+      "shown": {}
+    }
+  ],
+  "set": "tuning",
+  "area": "shopping",
+  "status": "done",
+  "checks": [
+    {
+      "name": "answers every message",
+      "category": "tools",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "no headings, tables or italics",
+      "category": "style",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "no reasoning or tool details shown",
+      "category": "style",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "calls search_products",
+      "category": "tools",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "reply mentions ★|rating|rated|review|stars?",
+      "category": "policy",
+      "ok": true,
+      "why": null
+    }
+  ],
+  "at": "2026-12-10T18:23:14.561Z",
+  "prompt": "663e38f0"
+}

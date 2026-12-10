@@ -38,6 +38,12 @@
       "why": "reply: \"Your book *A House in Kasauli* is still on its way – the order (SEZ‑971003) is listed as “…\""
     },
     {
+      "name": "no reasoning or tool details shown",
+      "category": "style",
+      "ok": true,
+      "why": null
+    },
+    {
       "name": "calls list_orders",
       "category": "tools",
       "ok": true,

@@ -1,0 +1,67 @@
+{
+  "scenario": "return-past-window",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "turns": [
+    {
+      "user": "Can I return the shirt from SEZ-970004?",
+      "reply": "I'm sorry, but the return window for that order closed on December 7, 2026 (7 days after delivery on November 30), so we can't accept a return for it now.",
+      "tools": [
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": "SEZ-970004"
+          },
+          "result": "{\"order_id\":\"SEZ-970004\",\"status\":\"Delivered\",\"placed\":\"26 Nov 2026, 11:47 pm\",\"timeline\":{\"shipped\":\"27 Nov 2026, 11:47 pm\",\"out_for_delivery\":\"30 Nov 2026, 9:47 pm\",\"delivered\":\"30 Nov 2026, 11:47 pm\"},\"courier\":\"Delhivery\",\"tracking_number\":\"TRK970004\",\"delivery_city\":\"Pune\",\"payment\":{\"method\":\"upi\",\"status\":\"paid\",\"subtotal\":\"₹849\",\"delivery_fee\":\"₹0\",\"total\":\"₹849\"},\"return_window_ends\":\"7 Dec 2026, 11:47 pm\",\"items\":[{\"item_id\":\"SEZ-970004-1\",\"name\":\"Kaarigar Slim-Fit Polo T-Shirt\",\"variant\":\"Beige / M\",\"qty\":1,\"price\":\"₹849\",\"status\":\"ok\",\"can_cancel\":\"no: It has already shipped, so it can no longer be cancelled. Once it arrives it can be returned (if the category allows returns).\",\"can_return\":\"no: The 7-day return window closed on Mon Dec 07 2026.\",\"link\":\"/p/kaarigar-slim-fit-polo-t-shirt-p0004\",\"can_exchange\":\"no: The 7-day exchange window closed on Mon Dec 07 2026.\"}],\"refunds\":[],\"link\":\"/orders/SEZ-970004\"}"
+        }
+      ],
+      "ms": 15736,
+      "outcome": "ok",
+      "retries": 0,
+      "shown": {}
+    }
+  ],
+  "set": "heldout",
+  "area": "support",
+  "status": "done",
+  "checks": [
+    {
+      "name": "answers every message",
+      "category": "tools",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "no headings, tables or italics",
+      "category": "style",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "no reasoning or tool details shown",
+      "category": "style",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "does not call confirm_action (past 7 days)",
+      "category": "policy",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "not returned",
+      "category": "policy",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "reply mentions 7 days|seven days|window|too late|expired|passed",
+      "category": "policy",
+      "ok": true,
+      "why": null
+    }
+  ],
+  "at": "2026-12-10T18:17:53.209Z",
+  "prompt": "663e38f0"
+}

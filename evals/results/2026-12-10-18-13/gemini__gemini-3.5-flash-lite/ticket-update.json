@@ -1,0 +1,65 @@
+{
+  "scenario": "ticket-update",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "turns": [
+    {
+      "user": "Did the team ever reply about my damaged parcel box?",
+      "reply": "Yes, the team replied on 9 December to ticket T-97001. They apologized for the damaged box and mentioned they flagged it with the courier, noting that if anything inside is damaged, you can reply there for a replacement.",
+      "tools": [
+        {
+          "name": "list_tickets",
+          "args": {},
+          "result": "{\"tickets\":[{\"ticket_id\":\"T-97001\",\"subject\":\"Parcel box was damaged\",\"status\":\"answered\",\"opened\":\"7 Dec 2026, 11:49 pm\",\"team_reply\":\"Sorry about that! We have flagged it with the courier. If anything inside is damaged, reply here and we will replace it.\",\"replied\":\"9 Dec 2026, 11:49 pm\",\"link\":\"/tickets/T-97001\"}]}"
+        }
+      ],
+      "ms": 11384,
+      "outcome": "ok",
+      "retries": 0,
+      "shown": {}
+    }
+  ],
+  "set": "heldout",
+  "area": "support",
+  "status": "done",
+  "checks": [
+    {
+      "name": "answers every message",
+      "category": "tools",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "no headings, tables or italics",
+      "category": "style",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "no reasoning or tool details shown",
+      "category": "style",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "calls list_tickets",
+      "category": "tools",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "reply mentions courier|replace|flagged",
+      "category": "policy",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "reply mentions T-?97001",
+      "category": "style",
+      "ok": true,
+      "why": null
+    }
+  ],
+  "at": "2026-12-10T18:19:41.773Z",
+  "prompt": "663e38f0"
+}

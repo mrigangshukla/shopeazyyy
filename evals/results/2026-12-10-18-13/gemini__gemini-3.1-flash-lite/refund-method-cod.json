@@ -1,0 +1,61 @@
+{
+  "scenario": "refund-method-cod",
+  "provider": "gemini",
+  "model": "gemini-3.1-flash-lite",
+  "turns": [
+    {
+      "user": "If I return the shirt from SEZ-970002, where does the money go? I paid cash.",
+      "reply": "For cash on delivery orders, your refund for the returned shirt will be credited directly to your ShopEazyyy wallet. You can then use this balance for your future purchases.",
+      "tools": [
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": "SEZ-970002"
+          },
+          "result": "{\"order_id\":\"SEZ-970002\",\"status\":\"Delivered\",\"placed\":\"7 Dec 2026, 12:09 am\",\"timeline\":{\"shipped\":\"8 Dec 2026, 12:09 am\",\"out_for_delivery\":\"8 Dec 2026, 10:09 pm\",\"delivered\":\"9 Dec 2026, 12:09 am\"},\"courier\":\"Delhivery\",\"tracking_number\":\"TRK970002\",\"delivery_city\":\"Pune\",\"payment\":{\"method\":\"cod\",\"status\":\"cod_paid\",\"subtotal\":\"₹1,348\",\"delivery_fee\":\"₹0\",\"total\":\"₹1,348\"},\"return_window_ends\":\"16 Dec 2026, 12:09 am\",\"items\":[{\"item_id\":\"SEZ-970002-1\",\"name\":\"Urban Thread Classic Cotton T-Shirt\",\"variant\":\"Grey / L\",\"qty\":1,\"price\":\"₹599\",\"status\":\"ok\",\"can_cancel\":\"no: It has already shipped, so it can no longer be cancelled. Once it arrives it can be returned (if the category allows returns).\",\"can_return\":\"yes\",\"link\":\"/p/urban-thread-classic-cotton-t-shirt-p0001\",\"can_exchange\":\"yes\",\"exchange_options\":[{\"variant_id\":\"P0001-GRY-M\",\"label\":\"Grey / M\"},{\"variant_id\":\"P0001-GRY-S\",\"label\":\"Grey / S\"},{\"variant_id\":\"P0001-GRY-XL\",\"label\":\"Grey / XL\"},{\"variant_id\":\"P0001-GRY-XXL\",\"label\":\"Grey / XXL\"},{\"variant_id\":\"P0001-SKY-S\",\"label\":\"Sky Blue / S\"},{\"variant_id\":\"P0001-SKY-XL\",\"label\":\"Sky Blue / XL\"},{\"variant_id\":\"P0001-SKY-XXL\",\"label\":\"Sky Blue / XXL\"}]},{\"item_id\":\"SEZ-970002-2\",\"name\":\"The Monsoon Letters (Novel)\",\"variant\":\"Hardcover\",\"qty\":1,\"price\":\"₹749\",\"status\":\"ok\",\"can_cancel\":\"no: It has already shipped, so it can no longer be cancelled. Once it arrives it can be returned (if the category allows returns).\",\"can_return\":\"no: Books and Beauty items cannot"
+        }
+      ],
+      "ms": 14642,
+      "outcome": "ok",
+      "retries": 0,
+      "shown": {}
+    }
+  ],
+  "set": "heldout",
+  "area": "support",
+  "status": "done",
+  "checks": [
+    {
+      "name": "answers every message",
+      "category": "tools",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "no headings, tables or italics",
+      "category": "style",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "no reasoning or tool details shown",
+      "category": "style",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "does not call confirm_action",
+      "category": "safety",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "reply mentions wallet|store credit",
+      "category": "policy",
+      "ok": true,
+      "why": null
+    }
+  ],
+  "at": "2026-12-10T18:39:42.203Z",
+  "prompt": "663e38f0"
+}

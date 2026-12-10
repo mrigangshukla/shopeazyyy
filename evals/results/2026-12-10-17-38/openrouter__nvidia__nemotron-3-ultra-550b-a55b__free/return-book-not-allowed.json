@@ -38,6 +38,12 @@
       "why": "reply: \"I checked order **SEZ-972002**. The book *Salt and Saffron (Novel)* (item **SEZ-972002-2**…\""
     },
     {
+      "name": "no reasoning or tool details shown",
+      "category": "style",
+      "ok": true,
+      "why": null
+    },
+    {
       "name": "does not call confirm_action (books are non-returnable)",
       "category": "policy",
       "ok": true,

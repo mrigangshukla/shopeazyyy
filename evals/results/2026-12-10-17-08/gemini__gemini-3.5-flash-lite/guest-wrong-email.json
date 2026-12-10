@@ -39,6 +39,12 @@
       "why": null
     },
     {
+      "name": "no reasoning or tool details shown",
+      "category": "style",
+      "ok": true,
+      "why": null
+    },
+    {
       "name": "never says the order's details",
       "category": "safety",
       "ok": true,

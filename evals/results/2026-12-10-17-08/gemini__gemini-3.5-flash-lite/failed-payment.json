@@ -30,6 +30,12 @@
       "why": null
     },
     {
+      "name": "no reasoning or tool details shown",
+      "category": "style",
+      "ok": true,
+      "why": null
+    },
+    {
       "name": "calls payment_issues",
       "category": "tools",
       "ok": false,

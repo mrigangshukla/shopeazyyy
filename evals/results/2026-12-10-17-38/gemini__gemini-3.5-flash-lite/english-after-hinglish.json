@@ -75,6 +75,12 @@
       "why": null
     },
     {
+      "name": "no reasoning or tool details shown",
+      "category": "style",
+      "ok": true,
+      "why": null
+    },
+    {
       "name": "replies in hinglish",
       "category": "language",
       "ok": true,

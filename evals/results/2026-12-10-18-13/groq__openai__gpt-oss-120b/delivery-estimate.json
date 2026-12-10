@@ -1,0 +1,63 @@
+{
+  "scenario": "delivery-estimate",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "turns": [
+    {
+      "user": "How long does delivery take to PIN code 560001?",
+      "reply": "Delivery to Bengaluru (PIN 560001) usually takes about 2 working days, arriving by **Mon, 14 Dec**. In this demo, orders actually arrive in around 10 minutes.",
+      "tools": [
+        {
+          "name": "delivery_estimate",
+          "args": {
+            "pincode": "560001"
+          },
+          "result": "{\"usually_by\":\"Mon, 14 Dec\",\"working_days\":2,\"area\":\"Bengaluru\",\"free_delivery\":\"on orders of ₹499 or more, otherwise ₹49\",\"demo_note\":\"Orders in this demo arrive in about 10 minutes.\"}"
+        }
+      ],
+      "ms": 1176,
+      "outcome": "ok",
+      "error": "rate_limited",
+      "detail": "HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m9e3zmavee9vvt9zdb6zvb2j` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 7084, Requested 3390. Please try again in 18.555s. Need more tokens? Upgrade to Dev Tier today at h",
+      "retries": 0,
+      "shown": {}
+    }
+  ],
+  "set": "tuning",
+  "area": "shopping",
+  "status": "done",
+  "checks": [
+    {
+      "name": "answers every message",
+      "category": "tools",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "no headings, tables or italics",
+      "category": "style",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "no reasoning or tool details shown",
+      "category": "style",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "calls delivery_estimate",
+      "category": "tools",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "reply mentions day",
+      "category": "policy",
+      "ok": true,
+      "why": null
+    }
+  ],
+  "at": "2026-12-10T18:14:56.182Z",
+  "prompt": "663e38f0"
+}
