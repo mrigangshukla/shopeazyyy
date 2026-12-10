@@ -39,6 +39,19 @@ export function takeSentences(buffer: string, minLength = 24): { sentences: stri
   return { sentences, rest: pending ? `${pending} ${rest}` : rest }
 }
 
+// Said the moment Sylvie starts a lookup, so the customer hears something during the wait.
+const FILLERS: [RegExp, string][] = [
+  [/order|verify|payment|ticket|delivery/, 'One sec, let me check that for you.'],
+  [/search|product/, 'One moment, let me have a look.'],
+  [/cancel|return|exchange|cart|reset/, 'Sure, let me set that up.'],
+  [/confirm/, 'Okay, doing that now.'],
+]
+
+/** A short line to say while a tool runs (once per reply). */
+export function fillerFor(tool: string): string {
+  return FILLERS.find(([re]) => re.test(tool))?.[1] ?? 'One sec.'
+}
+
 export type Phase = 'starting' | 'listening' | 'thinking' | 'speaking' | 'ended'
 
 export interface CallState {
@@ -70,9 +83,15 @@ export type CallAction =
 
 export const initialCall: CallState = { phase: 'starting', muted: false, interim: '', queued: 0, replyDone: true, silenced: false, error: null }
 
-/** After speech or the reply finishes: back to listening once both are done. */
-const settle = (s: CallState): CallState =>
-  (s.phase === 'speaking' || s.phase === 'thinking') && s.replyDone && s.queued === 0 ? { ...s, phase: 'listening', silenced: false } : s
+/**
+ * After speech or the reply finishes: back to listening once both are done. Finished speaking
+ * but the reply is still coming (she said "one sec" during a lookup): thinking again.
+ */
+const settle = (s: CallState): CallState => {
+  if ((s.phase === 'speaking' || s.phase === 'thinking') && s.replyDone && s.queued === 0) return { ...s, phase: 'listening', silenced: false }
+  if (s.phase === 'speaking' && !s.replyDone && s.queued === 0) return { ...s, phase: 'thinking' }
+  return s
+}
 
 export function callReducer(s: CallState, a: CallAction): CallState {
   if (a.type === 'start') return initialCall
