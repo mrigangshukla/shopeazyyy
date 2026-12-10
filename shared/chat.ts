@@ -2,6 +2,7 @@
 import { z } from 'zod'
 import type { Badge } from './recommend.ts'
 import type { CompareItem } from './compare.ts'
+import { MAX_PHOTO_CHARS, PHOTO_DATA_URL } from './photo.ts'
 import type { ProductCard } from './shop.ts'
 
 export const CHANNELS = ['chat', 'voice', 'search'] as const
@@ -14,6 +15,8 @@ export const chatSchema = z.object({
   /** Guests only: proves the conversation is theirs. */
   token: z.string().max(100).optional(),
   channel: z.enum(CHANNELS).default('chat'),
+  /** Photo search: a shrunk JPEG as a data: URL. Described by a vision model, then thrown away. */
+  photo: z.string().max(MAX_PHOTO_CHARS, 'That photo is too large').regex(PHOTO_DATA_URL, 'Send a JPEG, PNG or WebP photo').optional(),
 })
 export type ChatRequest = z.input<typeof chatSchema>
 
