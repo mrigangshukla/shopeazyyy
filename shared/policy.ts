@@ -36,6 +36,18 @@ export function canReturn(order: OrderTimes, item: ItemFacts, now = new Date()):
   return { ok: true }
 }
 
+/**
+ * Exchanges (another size or colour of the same product, at the same price) follow the return
+ * rules: delivered, within 7 days, not Books or Beauty, and nothing else already started.
+ */
+export function canExchange(order: OrderTimes, item: ItemFacts, now = new Date()): Verdict {
+  if (item.status === 'exchange_requested') return { ok: false, reason: 'An exchange is already in progress.' }
+  if (item.status === 'exchanged') return { ok: false, reason: 'Already exchanged once.' }
+  const v = canReturn(order, item, now)
+  if (v.ok) return v
+  return { ok: false, reason: v.reason.replace('cannot be returned', 'cannot be exchanged').replace('return window', 'exchange window').replace('A return is already in progress.', 'A return is already in progress, so it cannot also be exchanged.') }
+}
+
 export const returnDeadline = (order: Pick<OrderTimes, 'delivered_at'>) => new Date(order.delivered_at.getTime() + RETURN_DAYS * 86_400_000)
 
 export type RefundRoute = 'original' | 'wallet' | 'none'

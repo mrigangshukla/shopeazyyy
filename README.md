@@ -54,6 +54,12 @@ Reply language: the server reads the language of each customer message (`shared/
 
 Customers see their orders at `/orders` (with refunds and a printable invoice at `/orders/:id/invoice`; the browser's "Save as PDF" makes the file) and the tickets Sylvie opened for them at `/tickets`, where they can write to the team or close a ticket. Product pages estimate delivery from a PIN code (`shared/delivery.ts`: metros 2 working days, most places 4, remote areas 7; Sundays skipped; after 2 pm IST it ships next day). Sylvie uses the same estimate and reads the team's replies on tickets.
 
+Delivered items can be exchanged for another size or colour of the same product at the same price, on the order page or through Sylvie (same 7-day rule as returns; `netlify/lib/exchange.ts`). The new one is reserved straight away; in the demo the old one counts as collected 3 minutes later and goes back into stock.
+
+## What Sylvie knows about a customer
+
+Each signed-in customer has a persona (sizes, taste, budget, how they like replies, past issues) that Sylvie reads at the start of every chat. Every 15 minutes a scheduled function (`netlify/functions/persona-update.ts`) reads chats that have been quiet for 10 minutes, asks a model (Groq first, so it doesn't use the chat's Gemini quota) for new facts and a one-line summary, and merges them (`shared/persona.ts`: short lists, no facts about health, religion, caste, politics, money troubles or ID details; the language comes from what the customer actually wrote). Customers see and edit it at `/account/sylvie`, can pause learning, or clear it. To run the job once against the dev database: `npm run dev:persona -- --now`.
+
 For testing, `AI_FORCE_PROVIDER=groq` uses only one provider and `AI_SIMULATE_DOWN=gemini` pretends a provider is out of quota.
 
 See [PLAN.md](PLAN.md) for the full plan.

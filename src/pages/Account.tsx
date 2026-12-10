@@ -37,7 +37,7 @@ export function Account() {
         </p>
       )}
 
-      <nav className="mt-8 grid gap-3 sm:grid-cols-2" aria-label="Your orders and tickets">
+      <nav className="mt-8 grid gap-3 sm:grid-cols-2" aria-label="Your orders, tickets and Sylvie">
         <Link to="/orders" className="rounded-2xl border border-neutral-200 p-5 hover:border-ink">
           <p className="font-medium">My orders</p>
           <p className="mt-1 text-sm text-neutral-600">Track orders, see refunds and download invoices.</p>
@@ -45,6 +45,10 @@ export function Account() {
         <Link to="/tickets" className="rounded-2xl border border-neutral-200 p-5 hover:border-ink">
           <p className="font-medium">My tickets</p>
           <p className="mt-1 text-sm text-neutral-600">Replies from our team when Sylvie handed something over.</p>
+        </Link>
+        <Link to="/account/sylvie" className="rounded-2xl border border-neutral-200 p-5 hover:border-ink sm:col-span-2">
+          <p className="font-medium">What Sylvie knows about you</p>
+          <p className="mt-1 text-sm text-neutral-600">Your sizes, taste and past chats as Sylvie remembers them. Correct them, pause learning, or clear them.</p>
         </Link>
       </nav>
 

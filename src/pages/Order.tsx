@@ -8,6 +8,7 @@ import { ITEM_STATUS_TEXT, STATUS_TEXT, time, type OrderData } from '../lib/orde
 import { useApi } from '../lib/useApi.ts'
 import { NotFound } from './NotFound.tsx'
 import { AskSylvie } from '../chat/AskSylvie.tsx'
+import { ExchangeForm } from '../components/ExchangeForm.tsx'
 
 export function Order() {
   const { user, loading: authLoading } = useAuth()
@@ -18,7 +19,9 @@ export function Order() {
 
   // Demo orders move fast (shipped in 2 minutes, delivered in 10), so keep the timeline fresh.
   useEffect(() => {
-    if (!o || o.status === 'delivered' || o.status === 'cancelled') return
+    // Also while a return or exchange is on its way (it completes a few minutes later).
+    const moving = o?.items.some((i) => i.status.endsWith('_requested'))
+    if (!o || ((o.status === 'delivered' || o.status === 'cancelled') && !moving)) return
     const t = setInterval(refetch, 20_000)
     return () => clearInterval(t)
   }, [o, refetch])
@@ -118,9 +121,10 @@ export function Order() {
                 </p>
                 {ITEM_STATUS_TEXT[i.status] && (
                   <span className={`mt-1 inline-block rounded-full px-2.5 py-0.5 text-xs font-medium ${i.status === 'cancelled' ? 'bg-red-50 text-red-800' : 'bg-mist text-ink'}`}>
-                    {ITEM_STATUS_TEXT[i.status]}
+                    {ITEM_STATUS_TEXT[i.status]}{i.exchangeLabel ? `: for ${i.exchangeLabel}` : ''}
                   </span>
                 )}
+                {i.exchangeOptions && <ExchangeForm orderId={o.id} item={i} onDone={refetch} />}
               </div>
               <p className="text-sm font-medium">{formatINR(i.unitPrice * i.qty)}</p>
             </li>
