@@ -53,7 +53,7 @@ export function Calls() {
       ) : null}
 
       {o && (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
           <Stat label="Replies (24 h)" value={o.turns} note={`${o.conversations} conversations`} />
           <Stat label="Fell back" value={o.turns ? `${Math.round((o.fallbacks / o.turns) * 100)}%` : '—'} note={`${o.fallbacks} replies`} />
           <Stat label="Failed" value={o.failures} note="no AI could answer" />

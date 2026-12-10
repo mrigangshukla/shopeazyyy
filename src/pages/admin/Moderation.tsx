@@ -32,7 +32,7 @@ function Photos() {
       {error && <p className="text-red-700">{error.message}</p>}
       {problem && <p role="alert" className="mb-2 text-sm text-red-700">{problem}</p>}
       {data && !data.uploads.length && <p className="text-sm text-neutral-500">Nothing reported.</p>}
-      <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {data?.uploads.map((p) => (
           <li key={p.id} className="flex gap-3 rounded-lg border border-neutral-200 p-2">
             <img src={p.url} alt="" className={`h-24 w-24 shrink-0 rounded-md bg-neutral-100 object-cover ${p.hidden ? 'opacity-60' : ''}`} />

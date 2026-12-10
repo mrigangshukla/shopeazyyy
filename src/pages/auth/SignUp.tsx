@@ -67,7 +67,7 @@ export function SignUp() {
           hint="At least 8 characters. This is a demo site: please don't reuse a real password."
           required
         />
-        <div className="grid gap-5 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
           <Field label="Name (optional)" autoComplete="name" value={form.name} onChange={set('name')} error={errors.name} />
           <Field label="Mobile (optional)" type="tel" autoComplete="tel" inputMode="tel" value={form.phone} onChange={set('phone')} error={errors.phone} placeholder="98765 43210" />
         </div>

@@ -88,7 +88,7 @@ export function AdminTicket() {
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_300px]">
       <div className="space-y-3">
         <Link to="/admin/tickets" className="text-sm text-neutral-600 hover:text-ink">← Tickets</Link>
         <h1 className="font-serif text-2xl">{t.subject}</h1>

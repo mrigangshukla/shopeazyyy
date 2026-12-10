@@ -34,7 +34,7 @@ export function Replay() {
   const shownTurns = new Set(lastOfTurn.keys())
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_300px]">
       <div className="space-y-3">
         <Link to="/admin" className="text-sm text-neutral-600 hover:text-ink">← Call log</Link>
         <h1 className="font-serif text-2xl">{c.topic ?? 'Conversation'} <span className="text-base text-neutral-500">{c.id}</span></h1>

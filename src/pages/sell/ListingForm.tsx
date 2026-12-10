@@ -113,7 +113,7 @@ function Form({ listing }: { listing?: Loaded }) {
 
         <Section title="About the product">
           <Field label="Product name" value={f.name} maxLength={80} onChange={set('name')} error={errors.name} placeholder="e.g. Hand-block Printed Cotton Kurta" />
-          <div className="grid gap-5 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
             <div>
               <label htmlFor="l-cat" className="block text-sm font-medium">
                 Category
@@ -142,7 +142,7 @@ function Form({ listing }: { listing?: Loaded }) {
         </Section>
 
         <Section title="Price">
-          <div className="grid gap-5 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <Field label="MRP (₹)" inputMode="numeric" value={f.mrp} onChange={(e) => {
                 setF({ ...f, mrp: e.target.value.replace(/\D/g, '') })
                 clear('mrp', 'price')
@@ -235,7 +235,7 @@ function Form({ listing }: { listing?: Loaded }) {
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <fieldset className="space-y-5 rounded-2xl border border-neutral-200 p-6">
+    <fieldset className="min-w-0 space-y-5 rounded-2xl border border-neutral-200 p-6">
       <legend className="px-2 text-lg font-medium">{title}</legend>
       {children}
     </fieldset>

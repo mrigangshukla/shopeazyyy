@@ -78,7 +78,7 @@ export function Customer() {
       <p className="text-sm text-neutral-600">
         {c.is_demo ? 'Shared demo account. ' : ''}Joined {when(c.created_at)} · wallet {formatINR(c.wallet_balance)} · Sylvie learning from chats: {c.persona_learning ? 'on' : 'off'}
       </p>
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Card title="What Sylvie knows">
           {p ? (
             <dl className="space-y-1.5 text-sm">

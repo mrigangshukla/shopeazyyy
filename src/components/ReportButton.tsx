@@ -43,7 +43,7 @@ export function ReportButton({ url, className = '' }: { url: string; className?:
                 }
               }}
             >
-              <fieldset>
+              <fieldset className="min-w-0">
                 <legend className="font-medium">What's wrong with it?</legend>
                 <div className="mt-2 space-y-1.5">
                   {(Object.keys(REPORT_REASONS) as Reason[]).map((r) => (

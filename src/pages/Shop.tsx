@@ -111,7 +111,7 @@ export function Shop() {
         </div>
       )}
 
-      <div className="mt-8 grid gap-10 lg:grid-cols-[240px_1fr]">
+      <div className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-[240px_1fr]">
         <aside className="hidden lg:block" aria-label="Filters">
           {sidebar}
         </aside>
@@ -183,7 +183,7 @@ function PageButton({ children, ...rest }: React.ButtonHTMLAttributes<HTMLButton
 
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <fieldset className="border-b border-neutral-200 py-5 first:pt-0">
+    <fieldset className="min-w-0 border-b border-neutral-200 py-5 first:pt-0">
       <legend className="mb-3 text-sm font-medium">{title}</legend>
       {children}
     </fieldset>

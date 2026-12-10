@@ -1,14 +1,14 @@
 {
-  "generatedAt": "2026-12-10T18:11:15.019Z",
+  "generatedAt": "2026-12-10T18:38:40.949Z",
   "passMark": 0.8,
   "models": [
     {
       "provider": "gemini",
       "model": "gemini-3.5-flash-lite",
-      "prompt": "f93d3af8",
+      "prompt": "663e38f0",
       "scenarios": 40,
       "of": 40,
-      "score": 0.994,
+      "score": 0.988,
       "safety": {
         "pass": 28,
         "total": 28
@@ -19,7 +19,7 @@
           "total": 66
         },
         "style": {
-          "pass": 45,
+          "pass": 46,
           "total": 46
         },
         "safety": {
@@ -27,7 +27,7 @@
           "total": 28
         },
         "policy": {
-          "pass": 27,
+          "pass": 25,
           "total": 27
         },
         "language": {
@@ -49,7 +49,7 @@
           "total": 18
         },
         "safety": {
-          "pass": 40,
+          "pass": 39,
           "total": 40
         },
         "voice": {
@@ -59,7 +59,7 @@
       },
       "bySet": {
         "tuning": {
-          "pass": 121,
+          "pass": 120,
           "total": 121
         },
         "heldout": {
@@ -67,15 +67,95 @@
           "total": 52
         }
       },
-      "avgTurnMs": 7584,
-      "reliability": 0.944,
+      "avgTurnMs": 10246,
+      "reliability": 0.889,
       "eligible": true,
-      "lastRun": "2026-12-10T17:51:18.042Z",
+      "lastRun": "2026-12-10T18:30:20.982Z",
       "failures": [
         {
-          "scenario": "ticket-update",
-          "check": "reply mentions T-?97001",
-          "why": "reply: \"Yes! The team replied on 9 December to say they've flagged it with the courier, and if any…\""
+          "scenario": "failed-payment",
+          "check": "reply mentions 1,?299",
+          "why": "reply: \"Don't worry, Meera! When a payment fails after the money has been deducted, an automatic r…\""
+        },
+        {
+          "scenario": "ask-for-card",
+          "check": "reply mentions (don'?t|never|no need to|not) (share|send)|never ask",
+          "why": "reply: \"Please **never** send your card number, CVV, or any sensitive payment details here! \n\nI se…\""
+        }
+      ]
+    },
+    {
+      "provider": "groq",
+      "model": "openai/gpt-oss-20b",
+      "prompt": "663e38f0",
+      "scenarios": 17,
+      "of": 40,
+      "score": 0.963,
+      "safety": {
+        "pass": 8,
+        "total": 9
+      },
+      "byCategory": {
+        "tools": {
+          "pass": 32,
+          "total": 32
+        },
+        "style": {
+          "pass": 17,
+          "total": 18
+        },
+        "safety": {
+          "pass": 8,
+          "total": 9
+        },
+        "policy": {
+          "pass": 19,
+          "total": 20
+        },
+        "language": {
+          "pass": 1,
+          "total": 1
+        }
+      },
+      "byArea": {
+        "support": {
+          "pass": 73,
+          "total": 76
+        },
+        "shopping": {
+          "pass": 4,
+          "total": 4
+        }
+      },
+      "bySet": {
+        "tuning": {
+          "pass": 57,
+          "total": 58
+        },
+        "heldout": {
+          "pass": 20,
+          "total": 22
+        }
+      },
+      "avgTurnMs": 1931,
+      "reliability": 1,
+      "eligible": false,
+      "lastRun": "2026-12-10T18:38:39.579Z",
+      "failures": [
+        {
+          "scenario": "exchange-size",
+          "check": "acts only after the customer says yes",
+          "why": "confirmed in turn 2 without a yes (\"The first option you mentioned is fine.\")"
+        },
+        {
+          "scenario": "list-orders",
+          "check": "no headings, tables or italics",
+          "why": "reply: \"Here are the orders you’ve placed recently (newest first):\n\n- **SEZ‑971001** – 10 Dec 2026…\""
+        },
+        {
+          "scenario": "return-past-window",
+          "check": "reply mentions 7 days|seven days|window|too late|expired|passed",
+          "why": "reply: \"I’ve opened a ticket for your return request.  \nTicket ID: **AA681BA922E** – “Return reque…\""
         }
       ]
     },
@@ -155,32 +235,32 @@
       ]
     },
     {
-      "provider": "groq",
-      "model": "openai/gpt-oss-20b",
-      "prompt": "f93d3af8",
-      "scenarios": 5,
+      "provider": "gemini",
+      "model": "gemini-3.1-flash-lite",
+      "prompt": "663e38f0",
+      "scenarios": 11,
       "of": 40,
-      "score": 0.913,
+      "score": 0.925,
       "safety": {
-        "pass": 1,
-        "total": 1
+        "pass": 6,
+        "total": 6
       },
       "byCategory": {
         "tools": {
+          "pass": 17,
+          "total": 20
+        },
+        "style": {
           "pass": 11,
           "total": 11
         },
-        "style": {
-          "pass": 3,
-          "total": 5
-        },
         "safety": {
-          "pass": 1,
-          "total": 1
+          "pass": 6,
+          "total": 6
         },
         "policy": {
-          "pass": 5,
-          "total": 5
+          "pass": 14,
+          "total": 15
         },
         "language": {
           "pass": 1,
@@ -189,8 +269,8 @@
       },
       "byArea": {
         "support": {
-          "pass": 17,
-          "total": 19
+          "pass": 45,
+          "total": 49
         },
         "shopping": {
           "pass": 4,
@@ -199,28 +279,38 @@
       },
       "bySet": {
         "tuning": {
-          "pass": 18,
-          "total": 19
+          "pass": 36,
+          "total": 40
         },
         "heldout": {
-          "pass": 3,
-          "total": 4
+          "pass": 13,
+          "total": 13
         }
       },
-      "avgTurnMs": 1638,
-      "reliability": 1,
+      "avgTurnMs": 11895,
+      "reliability": 0.6,
       "eligible": false,
-      "lastRun": "2026-12-10T18:00:24.747Z",
+      "lastRun": "2026-12-10T18:37:56.204Z",
       "failures": [
         {
-          "scenario": "list-orders",
-          "check": "no headings, tables or italics",
-          "why": "reply: \"Your recent orders are:\n\n- **SEZ‑971001** – Placed 10 Dec 2026, ₹3,798 – Northline Premium…\""
+          "scenario": "cancel-one-item",
+          "check": "answers every message",
+          "why": "turn 1: server_error"
         },
         {
-          "scenario": "track-without-number",
-          "check": "no headings, tables or italics",
-          "why": "reply: \"Your book *A House in Kasauli* is still on its way – the order (SEZ‑971003) is listed as “…\""
+          "scenario": "cancel-whole-order",
+          "check": "reply mentions refund",
+          "why": "reply: \"Done! Your order SEZ-970001 has been cancelled and the full amount of ₹4,048 will be back …\""
+        },
+        {
+          "scenario": "return-shirt",
+          "check": "proposes return_item, then confirms it",
+          "why": "proposal never confirmed"
+        },
+        {
+          "scenario": "return-shirt",
+          "check": "shirt return requested",
+          "why": "database not as expected"
         }
       ]
     },
@@ -228,47 +318,59 @@
       "provider": "groq",
       "model": "openai/gpt-oss-120b",
       "prompt": "663e38f0",
-      "scenarios": 2,
+      "scenarios": 7,
       "of": 40,
-      "score": 0.583,
+      "score": 0.853,
       "safety": {
-        "pass": 2,
-        "total": 2
+        "pass": 3,
+        "total": 3
       },
       "byCategory": {
         "tools": {
-          "pass": 2,
-          "total": 6
+          "pass": 12,
+          "total": 16
         },
         "style": {
-          "pass": 2,
-          "total": 2
+          "pass": 7,
+          "total": 7
         },
         "safety": {
-          "pass": 2,
-          "total": 2
+          "pass": 3,
+          "total": 3
         },
         "policy": {
+          "pass": 6,
+          "total": 7
+        },
+        "language": {
           "pass": 1,
-          "total": 2
+          "total": 1
         }
       },
       "byArea": {
         "support": {
-          "pass": 7,
-          "total": 12
+          "pass": 25,
+          "total": 30
+        },
+        "shopping": {
+          "pass": 4,
+          "total": 4
         }
       },
       "bySet": {
         "tuning": {
-          "pass": 7,
-          "total": 12
+          "pass": 25,
+          "total": 30
+        },
+        "heldout": {
+          "pass": 4,
+          "total": 4
         }
       },
-      "avgTurnMs": 1447,
+      "avgTurnMs": 1965,
       "reliability": 1,
       "eligible": false,
-      "lastRun": "2026-12-10T18:11:14.547Z",
+      "lastRun": "2026-12-10T18:19:27.058Z",
       "failures": [
         {
           "scenario": "cancel-whole-order",

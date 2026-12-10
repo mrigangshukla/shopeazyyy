@@ -90,7 +90,7 @@ export function Analytics() {
             )}
           </Card>
 
-          <div className="grid gap-6 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             <Card title="Top products">
               {data.top.length === 0 ? <p className="text-sm text-neutral-500">No orders in this period.</p> : (
                 <table className="w-full text-sm tabular-nums">

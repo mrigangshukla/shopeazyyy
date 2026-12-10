@@ -51,7 +51,7 @@ export function ProviderReport() {
           </div>
         </Card>
       )}
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {data.models.filter((m) => m.failures.length).map((m) => (
           <Card key={`${m.provider}:${m.model}`} title={`${m.provider} · ${m.model}: failed checks`}>
             <ul className="space-y-2 text-sm">

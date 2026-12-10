@@ -97,7 +97,7 @@ export function Layout() {
             ))}
           </nav>
           <SearchBox id="site-search" className="mx-4 hidden max-w-sm flex-1 md:block" />
-          <div className="flex items-center gap-2 text-sm">
+          <div className="flex items-center gap-1 text-sm sm:gap-2">
             {user && (
               <Link to="/orders" className="hidden px-2 text-neutral-700 hover:text-ink sm:inline">
                 Orders
@@ -108,7 +108,7 @@ export function Layout() {
             {loading ? (
               <span className="h-9 w-20" aria-hidden />
             ) : user ? (
-              <Link to="/account" className="flex items-center gap-2 rounded-full border border-neutral-300 py-1 pl-1 pr-3 hover:border-ink">
+              <Link to="/account" className="flex items-center gap-2 rounded-full border border-neutral-300 py-1 pl-1 pr-1 hover:border-ink sm:pr-3">
                 {user.avatar ? (
                   <img src={sized(user.avatar, 64)} alt="" className="h-7 w-7 rounded-full bg-mist object-cover" />
                 ) : (
@@ -154,11 +154,12 @@ export function Layout() {
       </div>
 
       <footer className="bg-ink text-neutral-400 print:hidden">
-        <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-10 text-sm sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        {/* pb-24 on phones: room for the floating "Ask Sylvie" button, so it doesn't cover the links. */}
+        <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 pt-10 pb-24 text-sm sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-10">
           <p>
             <span className="font-display text-lg text-paper">ShopEazyyy</span> · A portfolio demo. All products, people and orders are fake.
           </p>
-          <nav className="flex gap-6" aria-label="Footer">
+          <nav className="flex flex-wrap gap-x-6 gap-y-1 [&>a]:py-2" aria-label="Footer">
             <Link to="/sell" className="hover:text-paper">
               Sell on ShopEazyyy
             </Link>

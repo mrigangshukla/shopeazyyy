@@ -77,7 +77,7 @@ function ReviewForm({ p, onCancel, onPosted }: { p: ProductDetail; onCancel: () 
     <form onSubmit={submit} noValidate className="mt-6 max-w-2xl space-y-5 rounded-2xl border border-neutral-200 p-6">
       <h3 className="text-lg font-medium">Your review</h3>
       <FormError message={formError} />
-      <fieldset>
+      <fieldset className="min-w-0">
         <legend className="text-sm font-medium">Rating</legend>
         <div className="mt-1 flex gap-1" role="radiogroup">
           {[1, 2, 3, 4, 5].map((n) => (
@@ -100,7 +100,7 @@ function ReviewForm({ p, onCancel, onPosted }: { p: ProductDetail; onCancel: () 
         {errors.body && <p className="mt-1.5 text-sm text-red-600">{errors.body}</p>}
       </div>
       {askFit && (
-        <fieldset>
+        <fieldset className="min-w-0">
           <legend className="text-sm font-medium">How does it fit? (optional)</legend>
           <div className="mt-2 flex flex-wrap gap-2">
             {(Object.keys(FITS) as Fit[]).map((k) => (

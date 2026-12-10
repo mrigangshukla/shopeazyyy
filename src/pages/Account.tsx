@@ -37,7 +37,7 @@ export function Account() {
         </p>
       )}
 
-      <nav className="mt-8 grid gap-3 sm:grid-cols-2" aria-label="Your orders, tickets and Sylvie">
+      <nav className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2" aria-label="Your orders, tickets and Sylvie">
         <Link to="/orders" className="rounded-2xl border border-neutral-200 p-5 hover:border-ink">
           <p className="font-medium">My orders</p>
           <p className="mt-1 text-sm text-neutral-600">Track orders, see refunds and download invoices.</p>
@@ -166,7 +166,7 @@ function ChangePassword() {
       <form onSubmit={submit} className="mt-4 space-y-4" noValidate>
         <FormError message={error && !Object.keys(error.fields).length ? error.message : undefined} />
         {done && <p className="rounded-lg bg-green-50 px-4 py-3 text-sm text-green-800">Password changed. You've been signed out on your other devices.</p>}
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="Current password" type="password" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} error={error?.fields.current} />
           <Field label="New password" type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} error={error?.fields.password} hint="At least 8 characters." />
         </div>

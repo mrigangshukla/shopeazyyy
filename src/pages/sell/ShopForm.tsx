@@ -39,7 +39,7 @@ export function ShopForm({ shop, onSaved }: { shop?: SellerShop; onSaved: (s: Se
   return (
     <form onSubmit={submit} noValidate className="space-y-5">
       <FormError message={formError} />
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <Field label="Shop name" value={f.name} maxLength={40} onChange={(e) => setF({ ...f, name: e.target.value })} error={errors.name} placeholder="e.g. Chai Corner Prints" />
         <Field label="City" value={f.city} maxLength={40} onChange={(e) => setF({ ...f, city: e.target.value })} error={errors.city} placeholder="e.g. Indore" />
       </div>

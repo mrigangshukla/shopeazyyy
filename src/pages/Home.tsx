@@ -158,7 +158,7 @@ export function Home() {
           <h2 id="t-h" className="font-display text-4xl font-light">
             What shoppers say
           </h2>
-          <div className="mt-8 grid gap-4 md:grid-cols-3">
+          <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-3">
             {data.testimonials.map((t, i) => (
               <figure key={i} className="flex flex-col rounded-2xl bg-mist p-6">
                 <Stars rating={t.rating} />

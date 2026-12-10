@@ -177,15 +177,15 @@ export function ChatWidget() {
       aria-label="Chat with Sylvie"
       className="fixed inset-0 z-50 flex flex-col bg-paper sm:inset-auto sm:bottom-4 sm:right-4 sm:h-[min(640px,calc(100vh-2rem))] sm:w-[400px] sm:overflow-hidden sm:rounded-2xl sm:border sm:border-neutral-200 sm:shadow-2xl"
     >
-      <header className="flex items-center gap-3 border-b border-neutral-200 px-4 py-3">
+      <header className="flex items-center gap-2 border-b sm:gap-3 border-neutral-200 px-4 py-3">
         <span className="grid h-9 w-9 place-items-center rounded-full bg-saffron font-display text-lg" aria-hidden>S</span>
         <div className="min-w-0 flex-1">
           <h2 className="font-medium leading-tight">Sylvie</h2>
-          <p className="text-xs text-neutral-500">{calling ? 'On a call' : 'Shopping help and order support'}</p>
+          <p className="truncate text-xs text-neutral-500">{calling ? 'On a call' : 'Shopping help and order support'}</p>
         </div>
         {!calling && (
           <>
-            <button onClick={newChat} disabled={busy || !bubbles.length} className="rounded-full px-3 py-1.5 text-xs text-neutral-600 hover:bg-mist disabled:opacity-40">New chat</button>
+            <button onClick={newChat} disabled={busy || !bubbles.length} className="whitespace-nowrap rounded-full px-2.5 py-1.5 text-xs text-neutral-600 hover:bg-mist disabled:opacity-40">New chat</button>
             <button onClick={() => setCalling(true)} disabled={busy} className="rounded-full p-2 hover:bg-mist disabled:opacity-40" aria-label="Call Sylvie" title="Call Sylvie">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z" /></svg>
             </button>
@@ -235,7 +235,7 @@ export function ChatWidget() {
           maxLength={MAX_MESSAGE_CHARS}
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={onKeyDown}
-          placeholder="Ask about products or your orders…"
+          placeholder="Message Sylvie…"
           className="max-h-32 min-h-10 flex-1 resize-none rounded-2xl border border-neutral-300 bg-mist px-3.5 py-2 text-sm outline-none focus:border-ink focus:bg-paper"
         />
         <button type="submit" disabled={busy || !draft.trim()} className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-ink text-paper disabled:opacity-40" aria-label="Send">

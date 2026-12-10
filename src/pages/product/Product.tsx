@@ -85,7 +85,7 @@ function ProductView({ p }: { p: ProductDetail }) {
         </p>
       )}
 
-      <div className="mt-6 grid gap-10 lg:grid-cols-2">
+      <div className="mt-6 grid grid-cols-1 gap-10 lg:grid-cols-2">
         <div>
           <div className="aspect-[4/5] overflow-hidden rounded-2xl bg-mist">
             <img src={sized(image, 1000)} alt={p.name} className="h-full w-full object-cover" />
@@ -124,7 +124,7 @@ function ProductView({ p }: { p: ProductDetail }) {
 
           <div className="mt-8 space-y-6">
             {dims.map(({ dim, values }) => (
-              <fieldset key={dim}>
+              <fieldset key={dim} className="min-w-0">
                 <legend className="mb-2 text-sm">
                   <span className="font-medium">{dim === 'option' ? (p.optionLabel ?? 'Option') : DIM_LABEL[dim]}</span>
                   {sel[dim] && <span className="text-neutral-500">: {sel[dim]}</span>}
@@ -271,7 +271,7 @@ function Reviews({ p }: { p: ProductDetail }) {
       {reviews.length === 0 ? (
         <p className="mt-4 text-neutral-600">No reviews yet. Buy it and be the first to review it.</p>
       ) : (
-        <div className="mt-8 grid gap-12 lg:grid-cols-[280px_1fr]">
+        <div className="mt-8 grid grid-cols-1 gap-12 lg:grid-cols-[280px_1fr]">
           {/* the summary comes from the server; a review just posted shows up in it on the next visit */}
           <div hidden={p.reviewCount === 0}>
             <p className="font-display text-6xl">{p.rating.toFixed(1)}</p>

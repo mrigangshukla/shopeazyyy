@@ -34,10 +34,10 @@ export function Settings() {
   })
 
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
       <Card title="Which AI answers">
         <p className="mb-3 text-sm text-neutral-600">Normally Sylvie tries Gemini, then Groq, then OpenRouter. Use these to show the fallback working; every reply&apos;s attempts are in the call log.</p>
-        <fieldset className="space-y-2 text-sm">
+        <fieldset className="min-w-0 space-y-2 text-sm">
           <legend className="mb-1 font-medium">Only use</legend>
           <label className="flex items-center gap-2"><input type="radio" name="force" checked={!ai.force} disabled={busy} onChange={() => void save({ ...ai, force: null })} /> The normal chain</label>
           {data.providers.map((p) => (
@@ -47,7 +47,7 @@ export function Settings() {
             </label>
           ))}
         </fieldset>
-        <fieldset className="mt-4 space-y-2 text-sm">
+        <fieldset className="min-w-0 mt-4 space-y-2 text-sm">
           <legend className="mb-1 font-medium">Pretend out of quota</legend>
           {data.providers.map((p) => (
             <label key={p.id} className="flex items-center gap-2">

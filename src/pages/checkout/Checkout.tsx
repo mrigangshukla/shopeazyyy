@@ -112,7 +112,7 @@ function CheckoutFlow() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
       <h1 className="font-display text-5xl font-light">Checkout</h1>
-      <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_380px]">
+      <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-[1fr_380px]">
         <div className="space-y-8">
           <section className="rounded-2xl border border-neutral-200 p-6" aria-labelledby="addr-h">
             <h2 id="addr-h" className="text-lg font-medium">
@@ -134,7 +134,7 @@ function CheckoutFlow() {
               </div>
             ) : (
               <>
-                <div className="mt-4 grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Delivery address">
+                <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Delivery address">
                   {all.map((a) => (
                     <label key={a.id} className={`cursor-pointer rounded-xl border p-4 text-sm transition ${chosen === a.id ? 'border-ink ring-1 ring-ink' : 'border-neutral-300 hover:border-neutral-500'}`}>
                       <input type="radio" name="address" className="sr-only" checked={chosen === a.id} onChange={() => setAddressId(a.id)} />
@@ -265,7 +265,7 @@ function Payment({ hold, onBack, onFailed, onPaid }: { hold: Hold; onBack: () =>
         <h2 id="pm-h" className="text-lg font-medium">
           How would you like to pay?
         </h2>
-        <div className="mt-4 grid gap-3 sm:grid-cols-3" role="radiogroup" aria-label="Payment method">
+        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3" role="radiogroup" aria-label="Payment method">
           {(Object.keys(PAYMENT_METHODS) as PaymentMethod[]).map((m) => (
             <label key={m} className={`cursor-pointer rounded-xl border p-4 transition ${method === m ? 'border-ink ring-1 ring-ink' : 'border-neutral-300 hover:border-neutral-500'}`}>
               <input type="radio" name="method" className="sr-only" checked={method === m} onChange={() => setMethod(m)} />
@@ -276,7 +276,7 @@ function Payment({ hold, onBack, onFailed, onPaid }: { hold: Hold; onBack: () =>
         </div>
 
         {method !== 'cod' && (
-          <fieldset className="mt-6 rounded-xl bg-mist p-4">
+          <fieldset className="min-w-0 mt-6 rounded-xl bg-mist p-4">
             <legend className="sr-only">Simulate a payment outcome</legend>
             <p className="text-sm font-medium">Simulate the bank's answer</p>
             <p className="text-xs text-neutral-500">Try a failure to see how the store (and later Sylvie) handles it.</p>

@@ -75,7 +75,7 @@ export function SignIn() {
           or try a demo account
           <span className="h-px flex-1 bg-neutral-200" />
         </div>
-        <div className="mt-4 grid gap-2 sm:grid-cols-3">
+        <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-3">
           {DEMO.map((d) => (
             <button
               key={d.username}
