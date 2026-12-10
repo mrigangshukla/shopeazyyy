@@ -19,7 +19,7 @@ export interface ChatState {
   draft: string
   setDraft: (text: string) => void
   /** Opens the panel and sends a message. `onEvent` also receives each streamed event. */
-  send: (text: string, channel?: Channel, opts?: { onEvent?: (e: ChatEvent) => void }) => Promise<void>
+  send: (text: string, channel?: Channel, opts?: { onEvent?: (e: ChatEvent) => void; quiet?: boolean }) => Promise<void>
   /** Opens the panel with a message ready to edit and send. */
   compose: (text: string) => void
   newChat: () => void

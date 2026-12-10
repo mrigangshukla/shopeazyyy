@@ -38,7 +38,7 @@ export function score(c: Candidate, maxSales: number, taste?: Taste): Scored {
   let s = 0.45 * quality + 0.2 * value + 0.15 * discount + 0.2 * popularity
 
   if (c.reviewCount > 0) why.push(`${c.rating.toFixed(1)}★ from ${c.reviewCount} review${c.reviewCount === 1 ? '' : 's'}`)
-  if (c.peerMedian > 0 && c.price <= c.peerMedian * 0.85) why.push(`${rupees(c.peerMedian - c.price)} below similar ${c.type.toLowerCase()}s`)
+  if (c.peerMedian > 0 && c.price <= c.peerMedian * 0.85) why.push(`${rupees(c.peerMedian - c.price)} below the typical ${c.type.toLowerCase()} price`)
   if (discount >= 0.2) why.push(`${Math.round(discount * 100)}% off`)
   if (popularity >= 0.8 && c.salesCount >= 50) why.push(`popular: ${c.salesCount.toLocaleString('en-IN')} sold`)
 

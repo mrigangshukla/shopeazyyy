@@ -3,6 +3,9 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { MAX_MESSAGE_CHARS } from '../../shared/chat.ts'
+import { sized } from '../../shared/images.ts'
+import { Price, Stars } from '../components/shop.tsx'
+import { BADGE_TEXT, type ChatProduct } from '../chat/stream.ts'
 import { useChat } from '../chat/context.ts'
 import type { Phase } from './call.ts'
 import { useVoiceCall, voiceSupported } from './useVoiceCall.ts'
@@ -27,18 +30,42 @@ function Unsupported({ onBack }: { onBack: () => void }) {
   )
 }
 
-function Avatar({ phase }: { phase: Phase }) {
+function Avatar({ phase, small = false }: { phase: Phase; small?: boolean }) {
   const ring = phase === 'speaking' ? 'animate-ping bg-saffron/40' : phase === 'listening' ? 'animate-pulse bg-ink/10' : ''
   return (
-    <span className="relative grid h-28 w-28 place-items-center">
+    <span className={`relative grid shrink-0 place-items-center ${small ? 'h-16 w-16' : 'h-28 w-28'}`}>
       {ring && <span className={`absolute inset-0 rounded-full ${ring}`} aria-hidden />}
-      <span className="relative grid h-24 w-24 place-items-center rounded-full bg-saffron font-display text-5xl text-ink" aria-hidden>S</span>
+      <span className={`relative grid place-items-center rounded-full bg-saffron font-display text-ink ${small ? 'h-14 w-14 text-3xl' : 'h-24 w-24 text-5xl'}`} aria-hidden>S</span>
     </span>
+  )
+}
+
+/** A compact card for the strip under the captions: tap to open the product, the call keeps going. */
+function CallProduct({ p }: { p: ChatProduct }) {
+  return (
+    <Link to={`/p/${p.slug}`} className="flex w-36 shrink-0 snap-start flex-col overflow-hidden rounded-xl border border-neutral-200 bg-paper text-left hover:border-ink">
+      <span className="relative">
+        <img src={sized(p.image, 240)} alt="" className="h-28 w-full bg-mist object-cover" loading="lazy" />
+        {p.badges[0] && (
+          <span className={`absolute left-1.5 top-1.5 rounded-full px-2 py-0.5 text-[10px] font-semibold ${p.badges[0] === 'best_pick' ? 'bg-saffron text-ink' : 'bg-ink text-paper'}`}>
+            {BADGE_TEXT[p.badges[0]]}
+          </span>
+        )}
+      </span>
+      <span className="flex flex-1 flex-col gap-0.5 p-2">
+        <span className="line-clamp-2 text-xs font-medium leading-snug">{p.name}</span>
+        <span className="text-xs"><Price price={p.price} mrp={p.mrp} /></span>
+        {p.reviewCount > 0 && <span className="flex items-center gap-1 text-[11px] text-neutral-500"><Stars rating={p.rating} size={10} /> {p.reviewCount}</span>}
+        {!p.inStock && <span className="text-[11px] font-medium text-red-700">Sold out</span>}
+      </span>
+    </Link>
   )
 }
 
 export function CallView({ onClose }: { onClose: () => void }) {
   const { bubbles, busy } = useChat()
+  // Only replies from this call count for the product strip.
+  const [firstBubble] = useState(() => bubbles.length)
   const call = useVoiceCall()
   const { state } = call
   const [noticeSeen, setNoticeSeen] = useState(() => localStorage.getItem(NOTICE_KEY) === '1')
@@ -85,6 +112,8 @@ export function CallView({ onClose }: { onClose: () => void }) {
   const lastCustomer = [...bubbles].reverse().find((b) => b.role === 'customer')
   const last = bubbles[bubbles.length - 1]
   const lastSylvie = last && last.role !== 'customer' ? last : null
+  // The latest products she found during this call stay on screen while the talk goes on.
+  const products = bubbles.slice(firstBubble).reverse().find((b) => b.reply && b.reply.products.length > 0)?.reply?.products ?? []
   const pending = lastSylvie?.reply?.action && lastSylvie.reply.done && !busy
   const youSay = state.phase === 'listening' && state.interim ? state.interim : lastCustomer?.text
   const submit = (e: FormEvent) => {
@@ -97,8 +126,8 @@ export function CallView({ onClose }: { onClose: () => void }) {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       {/* Tapping anywhere here stops her talking; the Stop button does the same for keyboards. */}
-      <div onClick={call.interrupt} className={`flex flex-1 flex-col items-center gap-3 overflow-y-auto px-6 pt-8 text-center ${state.phase === 'speaking' ? 'cursor-pointer' : ''}`}>
-        <Avatar phase={state.phase} />
+      <div onClick={call.interrupt} className={`flex min-h-0 flex-1 flex-col items-center gap-3 overflow-y-auto px-6 pt-6 text-center ${state.phase === 'speaking' ? 'cursor-pointer' : ''}`}>
+        <Avatar phase={state.phase} small={products.length > 0} />
         <p className="text-sm font-medium text-neutral-600" aria-live="polite">{state.muted ? 'Muted' : PHASE_TEXT[state.phase]}</p>
         {state.phase === 'speaking' && (
           <button type="button" onClick={(e) => { e.stopPropagation(); call.interrupt() }} className="rounded-full border border-neutral-300 px-3 py-1 text-xs hover:border-ink">
@@ -117,11 +146,17 @@ export function CallView({ onClose }: { onClose: () => void }) {
               {lastSylvie.text || <span className="text-neutral-500">{lastSylvie.reply?.status}</span>}
             </p>
           )}
-          {lastSylvie?.reply && lastSylvie.reply.products.length > 0 && (
-            <p className="text-xs text-neutral-500">{lastSylvie.reply.products.length} products: you'll see them in the chat after the call.</p>
-          )}
         </div>
       </div>
+
+      {products.length > 0 && (
+        <section aria-label="Products Sylvie found" className="pt-3">
+          <p className="px-4 pb-1.5 text-xs font-medium text-neutral-500">{products.length === 1 ? 'What she found' : `What she found (${products.length})`}</p>
+          <div className="flex snap-x gap-2 overflow-x-auto px-4 pb-1">
+            {products.map((p) => <CallProduct key={p.id} p={p} />)}
+          </div>
+        </section>
+      )}
 
       {state.error && <p className="mx-4 rounded-xl bg-red-50 px-3 py-2 text-sm text-red-800" role="alert">{state.error}</p>}
 

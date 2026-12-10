@@ -7,12 +7,13 @@ import { useAuth } from '../auth/context.ts'
 import { Price, Stars } from '../components/shop.tsx'
 import { CallView } from '../voice/CallView.tsx'
 import { useChat, type Bubble } from './context.ts'
-import { blocks, type ChatProduct } from './stream.ts'
+import { BADGE_TEXT, blocks, type ChatProduct } from './stream.ts'
 
 const NOTICE_KEY = 'sylvie.notice-seen'
 const STARTERS = ['Where is my order?', 'Find a gift under ₹1,000', 'I want to return something', 'Achhe wireless earbuds dikhao']
 
-function Text({ text }: { text: string }) {
+/** Sylvie's text with paragraphs, lists and bold (no HTML from the model is ever rendered). */
+export function ReplyText({ text }: { text: string }) {
   return (
     <>
       {blocks(text).map((b, i) =>
@@ -31,8 +32,6 @@ function Text({ text }: { text: string }) {
     </>
   )
 }
-
-const BADGE_TEXT = { best_pick: 'Best pick', for_you: 'Picked for you' } as const
 
 function ProductCard({ p, onOpen }: { p: ChatProduct; onOpen: () => void }) {
   // The stars already show the rating, so leave it out of the reasons.
@@ -70,7 +69,7 @@ function Message({ b, last, busy, onAnswer, onOpenProduct }: { b: Bubble; last: 
       {b.role === 'admin' && <p className="text-xs font-medium text-neutral-500">ShopEazyyy team</p>}
       {(b.text || r?.status) && (
         <div className="rounded-2xl rounded-bl-md bg-mist px-3.5 py-2 text-sm leading-relaxed">
-          {b.text && <Text text={b.text} />}
+          {b.text && <ReplyText text={b.text} />}
           {r?.status && (
             <p className={`flex items-center gap-2 text-neutral-500 ${b.text ? 'mt-1.5' : ''}`} aria-live="polite">
               <span className="flex gap-0.5" aria-hidden>

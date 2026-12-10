@@ -3,6 +3,8 @@ import type { ChatEvent } from '../../shared/chat.ts'
 
 export type ChatProduct = Extract<ChatEvent, { type: 'products' }>['items'][number]
 
+export const BADGE_TEXT = { best_pick: 'Best pick', for_you: 'Picked for you' } as const
+
 /** Sylvie's reply as it builds up. */
 export interface Reply {
   text: string
@@ -34,6 +36,21 @@ const TOOL_STATUS: Record<string, string> = {
   list_tickets: 'Checking your tickets…',
 }
 
+/**
+ * Adds a search's cards to the ones already shown in this reply. A product keeps the badges it has
+ * earned; a badge given in the newer search moves to that product (only one Best pick, one Picked for you).
+ */
+export function mergeProducts(prev: ChatProduct[], items: ChatProduct[]): ChatProduct[] {
+  const newBadges = new Set(items.flatMap((p) => p.badges))
+  const fresh = new Map(items.map((p) => [p.id, p]))
+  const kept = prev.map((p) => {
+    const badges = p.badges.filter((b) => !newBadges.has(b))
+    const now = fresh.get(p.id)
+    return now ? { ...now, badges: [...new Set([...badges, ...now.badges])] } : { ...p, badges }
+  })
+  return [...kept, ...items.filter((p) => !prev.some((q) => q.id === p.id))]
+}
+
 export function applyEvent(r: Reply, e: ChatEvent): Reply {
   switch (e.type) {
     case 'text':
@@ -44,7 +61,7 @@ export function applyEvent(r: Reply, e: ChatEvent): Reply {
     case 'tool':
       return { ...r, mark: r.text.length, status: TOOL_STATUS[e.name] ?? 'Working on it…', tools: [...r.tools, e.name] }
     case 'products':
-      return { ...r, products: [...r.products.filter((p) => !e.items.some((x) => x.id === p.id)), ...e.items] }
+      return { ...r, products: mergeProducts(r.products, e.items) }
     case 'action':
       return { ...r, action: { id: e.id, summary: e.summary } }
     case 'done':

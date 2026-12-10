@@ -13,6 +13,8 @@ const KEY = 'sylvie.conversation'
 export interface SendOptions {
   /** Also receive each streamed event (the voice call speaks the text as it arrives). */
   onEvent?: (e: ChatEvent) => void
+  /** Don't open the chat panel (the Ask AI results page shows the answer itself). */
+  quiet?: boolean
 }
 interface Saved { userId: string | null; id: string | null; token?: string }
 
@@ -89,7 +91,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
       opts.onEvent?.({ type: 'error', message: busy ? 'Sylvie is still answering.' : 'Nothing to send.' })
       return
     }
-    setOpen(true)
+    if (!opts.quiet) setOpen(true)
     setBusy(true)
     setDraft('')
     const sylvieKey = nextKey()

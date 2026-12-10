@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { confirmBlocker } from './actions.ts'
 import { describeCustomer, toModelHistory, type StoredMessage } from './context.ts'
-import { loadOrder, normaliseOrderId, runTool, searchWords, toolSpecs, type ToolContext } from './tools.ts'
+import { alternatives, wordWeight, loadOrder, normaliseOrderId, runTool, searchWords, toolSpecs, type ToolContext } from './tools.ts'
 import type { UserRow } from '../session.ts'
 
 // A context whose database must never be touched: any query fails the test.
@@ -59,6 +59,23 @@ describe('confirmBlocker (confirm before acting)', () => {
   })
 })
 
+describe('search fallbacks', () => {
+  it('treats earbuds, earphones and headphones as the same kind of thing', () => {
+    expect(alternatives(searchWords('earbuds')[0])).toContain('neckband')
+    expect(alternatives(searchWords('headphones')[0])).toContain('earbud')
+    expect(alternatives('wireless')).toEqual(['wireless'])
+  })
+  it('counts product words double when ranking partial matches', () => {
+    expect(wordWeight('earbud')).toBe(2)
+    expect(wordWeight('sho')).toBe(2)
+    expect(wordWeight('wireles')).toBe(1)
+    expect(alternatives('sho')).not.toContain('footwear') // a category name would match every shoe
+  })
+  it('ignores Hinglish filler words', () => {
+    expect(searchWords('achhe wireless earbuds dikhao')).toEqual(['wireles', 'earbud'])
+  })
+})
+
 describe('searchWords', () => {
   it('drops filler words and matches singular and plural', () => {
     expect(searchWords('Show me some good running shoes for men!')).toEqual(['running', 'sho', 'men'])
@@ -98,7 +115,7 @@ describe('describeCustomer', () => {
     })
     expect(text).toContain('signed in as Priya')
     expect(text).toContain('sizes clothing M')
-    expect(text).toContain('Hinglish and short replies')
+    expect(text).toContain('Often writes in Hinglish (reply in the language of their latest message, not this). Likes short replies.')
     expect(text).toContain('late deliveries')
     expect(text).toContain('Asked about a late delivery')
     expect(text).toContain('T-1001')
