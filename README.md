@@ -2,10 +2,59 @@
 
 A demo Indian e-commerce store with **Sylvie**, an AI shopping and support assistant you can chat with or call from the browser.
 
-> Demo project: all products, orders and payments are fake.
+**Live demo: [shopeazyyy.netlify.app](https://shopeazyyy.netlify.app)**. Sign in as `priya`, `rahul` or `ananya` (password `demo1234`); these shared accounts reset every night.
+
+> Demo project: all products, people, orders and payments are fake.
+
+![Asking Sylvie for earbuds in Hinglish, then cancelling an order with her](docs/demo.gif)
+
+## What it shows
+
+- **An agent that acts, safely.** Sylvie tracks, cancels, returns and exchanges orders, explains refunds and failed payments, and opens tickets for the team. Every change is a proposal the customer must approve in a later message; the server, not the model, enforces that.
+- **Free AI that stays up.** Replies come from free tiers (Gemini, Groq, OpenRouter). When a model is rate-limited, slow or down, the same reply moves to the next one, and a model out of daily quota is skipped until it resets.
+- **Measured, not guessed.** 40 scripted conversations, including attempts to trick her, score every model on safety, policy, tool use, language and style. A model that fails any safety check is left out of the chain ([scoreboard](evals/REPORT.md)).
+- **A real store underneath.** 240 products with per-variant stock that can't be oversold, a cart, checkout with fake payments, orders that move from placed to delivered in 10 minutes, reviews, a seller marketplace, and an admin with a call log, conversation replay and analytics.
+- **Chat or voice, English or Hinglish.** Voice uses the browser's own speech APIs (Chrome and Edge). Sylvie replies in the language of each message.
+
+## How it fits together
+
+```mermaid
+flowchart LR
+  subgraph Browser["Browser (React + Vite)"]
+    Store["Store pages"]
+    Chat["Sylvie chat and voice"]
+    Admin["/admin"]
+  end
+  subgraph Netlify["Netlify Functions"]
+    API["Store APIs<br/>catalog, cart, checkout,<br/>orders, tickets, auth"]
+    Agent["/api/chat<br/>Sylvie agent"]
+    Jobs["Scheduled jobs<br/>nightly reset,<br/>persona updates"]
+  end
+  DB[("Neon Postgres")]
+  Img["Cloudinary<br/>images"]
+  subgraph AI["Free AI tiers"]
+    Gemini --> Groq --> OpenRouter
+  end
+  Store --> API
+  Admin --> API
+  Chat -- "streams the reply" --> Agent
+  API --> DB
+  Agent --> DB
+  Jobs --> DB
+  Agent -- "one model at a time,<br/>next on failure" --> AI
+  Store -. "uploads" .-> Img
+```
+
+One Sylvie reply:
+
+1. `/api/chat` loads the customer, what Sylvie knows about them, their recent conversations and open tickets, and this conversation so far.
+2. It asks the first model in the chain that isn't cooling down, with Sylvie's prompt and tools. A rate limit, error, timeout or 12 seconds of silence moves to the next model; a short "try again in 1 s" is waited out instead.
+3. Tool calls run against the database, scoped to that customer. Anything that changes an order only creates a proposal.
+4. The reply streams to the browser as it's written. When the customer says yes in their next message, `confirm_action` carries out the proposal.
+5. Each reply is logged with every model tried and why it moved on, for the admin call log.
 
 ## Stack
-React + TypeScript (Vite), React Router, Tailwind CSS, Netlify Functions, Neon Postgres. AI runs on free tiers with a fallback chain: Gemini → Groq → OpenRouter.
+React + TypeScript (Vite), React Router, Tailwind CSS, Netlify Functions, Neon Postgres, Cloudinary. AI runs on free tiers with a fallback chain: Gemini → Groq → OpenRouter. Unit tests with Vitest run in GitHub Actions on every pull request.
 
 ## Run locally
 ```bash
