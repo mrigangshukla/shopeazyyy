@@ -109,7 +109,7 @@ function Message({ b, last, busy, signedIn, onAnswer, onOpenProduct }: { b: Bubb
 }
 
 export function ChatWidget() {
-  const { open, setOpen, bubbles, busy, draft, setDraft, send, newChat, restoring } = useChat()
+  const { open, setOpen, bubbles, busy, draft, setDraft, send, newChat, restoring, composed } = useChat()
   const { user } = useAuth()
   const [noticeSeen, setNoticeSeen] = useState(() => localStorage.getItem(NOTICE_KEY) === '1')
   const [calling, setCalling] = useState(false)
@@ -117,8 +117,17 @@ export function ChatWidget() {
   const input = useRef<HTMLTextAreaElement>(null)
 
   useEffect(() => {
-    if (open && !calling) input.current?.focus()
-  }, [open, calling])
+    if (!open || calling) return
+    // After the frame that fills in a started message ("I need help with order …: "), so the
+    // cursor lands after it and the customer's words follow it.
+    const id = requestAnimationFrame(() => {
+      const el = input.current
+      if (!el) return
+      el.focus()
+      el.setSelectionRange(el.value.length, el.value.length)
+    })
+    return () => cancelAnimationFrame(id)
+  }, [open, calling, composed])
 
   // Follow the newest reply, but never scroll the customer's latest question off the top:
   // a reply with product cards can be taller than the panel, and its text comes first.

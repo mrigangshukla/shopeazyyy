@@ -37,6 +37,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
   const [bubbles, setBubbles] = useState<Bubble[]>([])
   const [busy, setBusy] = useState(false)
   const [draft, setDraft] = useState('')
+  const [composed, setComposed] = useState(0)
   const [restoring, setRestoring] = useState(false)
   const conv = useRef<Saved>({ userId: null, id: null })
   const userId = user?.id ?? null
@@ -144,6 +145,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
   const compose = useCallback((text: string) => {
     setDraft(text)
     setOpen(true)
+    setComposed((n) => n + 1)
   }, [])
 
   const newChat = useCallback(() => {
@@ -155,8 +157,8 @@ export function ChatProvider({ children }: { children: ReactNode }) {
   }, [busy, userId])
 
   const value = useMemo<ChatState>(
-    () => ({ open, setOpen, bubbles, busy, draft, setDraft, send, compose, newChat, restoring }),
-    [open, bubbles, busy, draft, send, compose, newChat, restoring],
+    () => ({ open, setOpen, bubbles, busy, draft, setDraft, send, compose, composed, newChat, restoring }),
+    [open, bubbles, busy, draft, send, compose, composed, newChat, restoring],
   )
   return <ChatContext.Provider value={value}>{children}</ChatContext.Provider>
 }

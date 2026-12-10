@@ -22,6 +22,8 @@ export interface ChatState {
   send: (text: string, channel?: Channel, opts?: { onEvent?: (e: ChatEvent) => void; quiet?: boolean }) => Promise<void>
   /** Opens the panel with a message ready to edit and send. */
   compose: (text: string) => void
+  /** Goes up on every compose(), so the input can put the cursor after the started message. */
+  composed: number
   newChat: () => void
   restoring: boolean
 }
