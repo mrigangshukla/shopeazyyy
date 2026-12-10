@@ -89,6 +89,9 @@ const HINT: Record<Language, string> = { english: 'Reply in English.', hinglish:
  * Adds a short language hint to the latest customer message, in the copy sent to the model only.
  * Small models follow the language of a long conversation over a rule at the top of the prompt.
  */
+/** The hint for a customer message ("Reply in English."), also repeated after tool results (see runTurn). */
+export const languageHint = (text: string) => HINT[detectLanguage(text)]
+
 export function withLanguageHint(history: Message[]): Message[] {
   const i = history.findLastIndex((m) => m.role === 'user')
   if (i < 0) return history

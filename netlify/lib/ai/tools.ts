@@ -243,7 +243,7 @@ const getProduct = tool({
 const listOrders = tool({
   name: 'list_orders',
   who: 'all',
-  description: "The customer's recent orders (newest first) with status. Guests only see orders verified in this chat.",
+  description: "The customer's recent orders (newest first) with status, delivery date and courier: enough to say where an order is. Call get_order only to cancel, return, exchange, or for refunds and tracking numbers. Guests only see orders verified in this chat.",
   schema: z.object({}),
   async run(_a, ctx) {
     await ctx.sql`SELECT settle_returns()`
@@ -254,7 +254,14 @@ const listOrders = tool({
           FROM orders o WHERE o.id = ANY(${ctx.conversation.verifiedOrders}) ORDER BY o.placed_at DESC`) as (OrderRow & { items: string })[]
     if (!rows.length) return { orders: [], note: ctx.user ? 'No orders yet.' : 'No verified orders. Ask for the order ID and email, then call verify_order.' }
     const now = ctx.now ?? new Date()
-    return { orders: rows.map((o) => ({ order_id: o.id, placed: ist(o.placed_at), status: STATUS_WORDS[orderStatus(orderTimes(o), now)], total: rupees(o.total), items: o.items })) }
+    return {
+      orders: rows.map((o) => {
+        const t = orderTimes(o)
+        const status = orderStatus(t, now)
+        const delivery = status === 'cancelled' ? undefined : status === 'delivered' ? `delivered ${ist(t.delivered_at)}` : `expected ${ist(t.delivered_at)}`
+        return { order_id: o.id, placed: ist(o.placed_at), status: STATUS_WORDS[status], delivery, courier: status === 'cancelled' ? undefined : o.courier, total: rupees(o.total), items: o.items }
+      }),
+    }
   },
 })
 

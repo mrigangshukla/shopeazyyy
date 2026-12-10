@@ -11,7 +11,7 @@ import { parseArgs } from 'node:util'
 import type { ChatEvent } from '../shared/chat.ts'
 import { runTurn } from '../netlify/lib/ai/agent.ts'
 import type { Message } from '../netlify/lib/ai/client.ts'
-import { systemPrompt, withLanguageHint } from '../netlify/lib/ai/context.ts'
+import { languageHint, systemPrompt, withLanguageHint } from '../netlify/lib/ai/context.ts'
 import { loadCustomer } from '../netlify/lib/ai/customer.ts'
 import { buildChain, PROVIDERS, type ChainEntry, type ProviderId } from '../netlify/lib/ai/providers.ts'
 import { runTool, toolSpecs, type ToolContext } from '../netlify/lib/ai/tools.ts'
@@ -102,6 +102,7 @@ async function play(s: Scenario, chain: ChainEntry[]): Promise<Transcript | 'quo
         chain,
         systemFor: (p) => systemPrompt(p, s.channel ?? 'chat', { ...customer, verifiedOrders: conversation.verifiedOrders }, new Date(), message),
         history: withLanguageHint([...history, { role: 'user', content: message }]),
+        languageHint: languageHint(message),
         tools: toolSpecs(ctx),
         runTool: async (call) => {
           const result = await runTool(ctx, call)

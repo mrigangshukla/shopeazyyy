@@ -38,6 +38,19 @@ describe('chainOptionsFrom', () => {
 })
 
 describe('runTurn', () => {
+  it('repeats the language hint after a tool result in what it sends, but saves the result as it was', async () => {
+    const sent: Message[][] = []
+    let n = 0
+    const { run } = setup(async (_entry, req) => {
+      sent.push(req.messages)
+      return n++ === 0 ? { content: '', toolCalls: [toolCall] } : { content: 'It has shipped!', toolCalls: [] }
+    }, { languageHint: 'Reply in English.' })
+    const r = await run
+    expect(sent[0].at(-1)).toEqual(history[0]) // nothing to hint before a tool has run
+    expect(sent[1].at(-1)).toMatchObject({ role: 'tool', content: '{"status":"shipped"}\n\n[Reply in English.]' })
+    expect(r.added.find((m) => m.role === 'tool')?.content).toBe('{"status":"shipped"}')
+  })
+
   it('runs tools and answers with the first provider when it works', async () => {
     let n = 0
     const { run, ran } = setup(async (entry, req) => {

@@ -18,6 +18,11 @@ export interface TurnInput {
   tools: ToolSpec[]
   runTool: (call: ToolCall) => Promise<string>
   onEvent: (e: ChatEvent) => void
+  /**
+   * "Reply in English." etc.: added to the latest tool result in the copy sent to the model (never
+   * saved), because after a tool call small models drift back to the conversation's earlier language.
+   */
+  languageHint?: string
   call?: CallModel
   /** Models still out of quota (provider:model → epoch ms): skipped without a request. */
   coolingUntil?: Map<string, number>
@@ -48,6 +53,15 @@ export interface TurnResult {
   reply: string
   /** Time spent waiting out short rate limits (included in the reply time). */
   waitedMs: number
+}
+
+/** `added` with the language hint on its last message if that is a tool result (a copy; `added` is saved as it is). */
+export function hinted(added: Message[], hint: string | undefined): Message[] {
+  const lastMsg = added.at(-1)
+  if (!hint || lastMsg?.role !== 'tool' || typeof lastMsg.content !== 'string') return added
+  return [...added.slice(0, -1), { ...lastMsg, content: `${lastMsg.content}
+
+[${hint}]` }]
 }
 
 export const STUCK_REPLY = "Sorry, I couldn't finish that one. Could you ask me again, maybe in a different way?"
@@ -93,7 +107,7 @@ export async function runTurn(input: TurnInput): Promise<TurnResult> {
         if (input.simulateDown?.includes(entry.provider)) throw new ProviderError('simulated_quota', 'Simulated: quota exhausted (admin switch)')
         reply = await call(
           entry,
-          { messages: [{ role: 'system', content: input.systemFor(entry.provider) }, ...input.history, ...added], tools: input.tools, toolChoice: last ? 'none' : 'auto' },
+          { messages: [{ role: 'system', content: input.systemFor(entry.provider) }, ...input.history, ...hinted(added, input.languageHint)], tools: input.tools, toolChoice: last ? 'none' : 'auto' },
           {
             idleMs: Math.min(input.idleMs ?? 12_000, remaining),
             signal: AbortSignal.timeout(remaining),
