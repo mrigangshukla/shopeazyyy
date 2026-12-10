@@ -13,6 +13,7 @@ import { badges, rank, type Taste } from '../../../shared/recommend.ts'
 import type { PersonaData } from '../../../shared/seed/generate.ts'
 import { variantLabel } from '../../../shared/shop.ts'
 import { exchangeOptions } from '../exchange.ts'
+import { newPin, pinHash, RESETS_PER_DAY } from '../reset-ticket.ts'
 import { CARD_COLUMNS, CARD_CTES, CARD_JOINS, listingWhere, toCard, WEIGHTED_RATING, type CardRow } from '../catalog-sql.ts'
 import type { UserRow } from '../session.ts'
 import { confirmAction, proposeAction } from './actions.ts'
@@ -456,6 +457,29 @@ const listTickets = tool({
   },
 })
 
+const requestPasswordReset = tool({
+  name: 'request_password_reset',
+  who: 'guest',
+  description: "For someone who is not signed in and has forgotten their password. Ask for their username and the email on the account, then call this: it opens a ticket for the team, who check the details and post a temporary password on it. The ticket number and a private PIN appear on the customer's screen (you never see the PIN). Don't say whether the account exists.",
+  schema: z.object({ username: z.string().trim().min(2).max(40), email: z.string().trim().toLowerCase().min(3).max(200) }),
+  async run({ username, email }, ctx) {
+    const [{ n }] = (await ctx.sql`SELECT count(*)::int AS n FROM tickets WHERE kind = 'password_reset' AND ip_hash = ${ctx.ipHash} AND created_at > now() - interval '1 day'`) as { n: number }[]
+    if (n >= RESETS_PER_DAY) throw new ToolError('This visitor already opened several password-reset tickets today. Ask them to wait for the team to answer those (or to try again tomorrow).')
+    const [{ id }] = (await ctx.sql`SELECT 'T-' || nextval('ticket_number_seq') AS id`) as { id: string }[]
+    const pin = newPin()
+    await ctx.sql`INSERT INTO tickets (id, conversation_id, subject, summary, priority, source, kind, pin_hash, reset_username, reset_email, ip_hash)
+      VALUES (${id}, ${ctx.conversation.id}, ${`Forgotten password: ${username}`},
+              ${'Visitor cannot sign in and asked for a password reset. Check that the username and email match an account, then set a temporary password.'},
+              'normal', 'sylvie', 'password_reset', ${pinHash(id, pin)}, ${username}, ${email}, ${ctx.ipHash})`
+    ctx.emit({ type: 'reset_ticket', id, pin })
+    return {
+      ticket_id: id,
+      pin: "Shown on the customer's screen only. Never write or guess a PIN; tell them to note down the one on their screen.",
+      next: 'Our team checks the details (usually within a day) and posts a temporary password on the ticket. The customer opens it at /tickets/lookup with the ticket number and PIN, signs in, and changes the password under Account.',
+    }
+  },
+})
+
 const deliveryEstimate = tool({
   name: 'delivery_estimate',
   who: 'all',
@@ -479,7 +503,7 @@ const confirm = tool({
   run: ({ action_id }, ctx) => confirmAction(ctx, action_id),
 })
 
-export const TOOLS: ToolDef[] = [searchProducts, getProduct, listOrders, getOrder, verifyOrder, cancelItems, returnItem, exchangeItem, addToCart, createTicket, paymentIssues, listTickets, deliveryEstimate, confirm]
+export const TOOLS: ToolDef[] = [searchProducts, getProduct, listOrders, getOrder, verifyOrder, cancelItems, returnItem, exchangeItem, requestPasswordReset, addToCart, createTicket, paymentIssues, listTickets, deliveryEstimate, confirm]
 
 const allowed = (t: ToolDef, ctx: Pick<ToolContext, 'user'>) => t.who === 'all' || (t.who === 'user') === Boolean(ctx.user)
 

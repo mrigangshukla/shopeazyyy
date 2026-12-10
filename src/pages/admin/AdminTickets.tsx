@@ -7,7 +7,7 @@ import { useApi } from '../../lib/useApi.ts'
 import { btn, btnDark, when } from './format.ts'
 import { Card, Chip } from './ui.tsx'
 
-interface Row { id: string; subject: string; status: string; priority: string; source: string; order_id: string | null; created_at: string; updated_at: string; username: string | null; last_from: string | null }
+interface Row { id: string; subject: string; status: string; priority: string; source: string; kind: string; order_id: string | null; created_at: string; updated_at: string; username: string | null; last_from: string | null }
 const STATUSES = ['open', 'answered', 'closed', 'all']
 const statusTone = (s: string) => (s === 'open' ? 'amber' : s === 'answered' ? 'green' : 'grey') as 'amber' | 'green' | 'grey'
 
@@ -28,6 +28,7 @@ export function AdminTickets() {
             <Link to={`/admin/tickets/${t.id}`} className="flex flex-wrap items-center gap-2 py-3 hover:bg-neutral-50">
               <span className="w-16 text-sm text-neutral-500">{t.id}</span>
               <span className="min-w-0 flex-1 font-medium">{t.subject}</span>
+              {t.kind === 'password_reset' && <Chip tone="amber">password</Chip>}
               {t.priority === 'high' && <Chip tone="red">high</Chip>}
               {t.source === 'agents_busy' && <Chip>AI was down</Chip>}
               {t.last_from === 'customer' && t.status !== 'closed' && <Chip tone="dark">customer wrote</Chip>}
@@ -43,7 +44,8 @@ export function AdminTickets() {
 }
 
 interface Detail {
-  ticket: Row & { summary: string; user_id: string | null; conversation_id: string | null; email: string | null }
+  ticket: Row & { summary: string; user_id: string | null; conversation_id: string | null; email: string | null; reset_username: string | null; reset_email: string | null }
+  resetMatch: { id: string; username: string; is_demo: boolean } | null
   messages: { id: number; author: string; body: string; created_at: string }[]
 }
 
@@ -67,6 +69,19 @@ export function AdminTicket() {
       refetch()
     } catch (err) {
       setProblem(err instanceof ApiError ? err.message : 'Could not send.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function resetPassword() {
+    setBusy(true)
+    setProblem('')
+    try {
+      await api(`admin/tickets/${t.id}/reset-password`, { method: 'POST', body: {} })
+      refetch()
+    } catch (err) {
+      setProblem(err instanceof ApiError ? err.message : 'Could not reset it.')
     } finally {
       setBusy(false)
     }
@@ -96,7 +111,22 @@ export function AdminTicket() {
           <p className="text-xs text-neutral-500">The customer sees it under My tickets, and Sylvie can read it to them.</p>
         </form>
       </div>
-      <aside>
+      <aside className="space-y-4">
+        {t.kind === 'password_reset' && (
+          <Card title="Forgotten password">
+            <dl className="space-y-1 text-sm">
+              <div><dt className="inline text-neutral-500">Username given: </dt><dd className="inline">{t.reset_username}</dd></div>
+              <div><dt className="inline text-neutral-500">Email given: </dt><dd className="inline">{t.reset_email}</dd></div>
+            </dl>
+            {data.resetMatch ? (
+              <>
+                <p className="mt-2 text-sm">Matches <Link to={`/admin/customers/${data.resetMatch.id}`} className="underline">{data.resetMatch.username}</Link>{data.resetMatch.is_demo && ' (a demo account: its password stays as it is)'}.</p>
+                {!data.resetMatch.is_demo && <button disabled={busy} onClick={() => void resetPassword()} className={`${btnDark} mt-2`}>Set a temporary password</button>}
+                <p className="mt-2 text-xs text-neutral-500">It's posted on this ticket, which they open with their PIN, and it signs them out everywhere. Pressing it again makes a new one.</p>
+              </>
+            ) : <p className="mt-2 text-sm text-neutral-600">No account has both this username and this email. Reply to tell them, without saying which part was wrong.</p>}
+          </Card>
+        )}
         <Card title="Details">
           <dl className="space-y-1 text-sm">
             <div><dt className="inline text-neutral-500">Customer: </dt><dd className="inline">{t.user_id ? <Link to={`/admin/customers/${t.user_id}`} className="underline">{t.username}</Link> : 'guest'} {t.email && <span className="text-neutral-500">({t.email})</span>}</dd></div>

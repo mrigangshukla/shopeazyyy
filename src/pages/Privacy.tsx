@@ -27,7 +27,7 @@ export function Privacy() {
             <strong>AI providers.</strong> Sylvie's replies come from free tiers of Google Gemini, Groq and OpenRouter. Your messages (and images you send her) go to them, and free tiers may log or use them to improve their models.
           </li>
           <li>
-            <strong>The store admin.</strong> To check how Sylvie is doing and answer tickets, the person running this demo can read chats, tickets and Sylvie&apos;s profile of you. Your email address is hidden from them.
+            <strong>The store admin.</strong> To check how Sylvie is doing and answer tickets, the person running this demo can read chats, tickets and Sylvie&apos;s profile of you. Your email address is hidden from them. If you ask for a password reset, they see the username and email you gave, to check them against the account.
           </li>
           <li>
             <strong>Voice calls.</strong> Speech recognition is done by your browser. In Chrome and Edge, audio is sent to Google or Microsoft to turn it into text.

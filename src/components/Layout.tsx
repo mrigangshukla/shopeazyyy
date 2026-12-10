@@ -4,6 +4,7 @@ import { Link, NavLink, Outlet, useNavigate } from 'react-router'
 import { useAuth } from '../auth/context.ts'
 import { useCart } from '../cart/context.ts'
 import { ChatWidget } from '../chat/ChatWidget.tsx'
+import { Bell } from './Bell.tsx'
 import { CartDrawer } from './CartDrawer.tsx'
 
 const NAV = [
@@ -102,6 +103,7 @@ export function Layout() {
                 Orders
               </Link>
             )}
+            {user && <Bell key={user.id} />}
             <CartButton />
             {loading ? (
               <span className="h-9 w-20" aria-hidden />

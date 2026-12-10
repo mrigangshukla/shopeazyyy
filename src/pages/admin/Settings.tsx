@@ -1,4 +1,4 @@
-// /admin/settings: the AI switches (for showing off the fallback chain) and restocking.
+// /admin/settings: the AI switches (for showing off the fallback chain), restocking and the demo reset.
 import { useState } from 'react'
 import { api, ApiError } from '../../lib/api.ts'
 import { useApi } from '../../lib/useApi.ts'
@@ -61,11 +61,18 @@ export function Settings() {
         {(ai.force || ai.simulateDown.length > 0) && <button disabled={busy} onClick={() => void save({ force: null, simulateDown: [] })} className={`${btnDark} mt-4`}>Back to normal</button>}
       </Card>
       <Card title="Stock">
-        <p className="mb-3 text-sm text-neutral-600">Puts every product variant back to its starting stock (the nightly reset will do this too).</p>
+        <p className="mb-3 text-sm text-neutral-600">Puts every product from the seed shops back to its starting stock (real sellers set their own). The nightly reset does this too.</p>
         <button disabled={busy} onClick={() => void run(async () => {
           const r = await api<{ restocked: number }>('admin/restock', { method: 'POST', body: {} })
           return r.restocked ? `Restocked ${r.restocked} variants.` : 'Everything was already in stock.'
         })} className={btn}>Restock everything</button>
+      </Card>
+      <Card title="Demo accounts">
+        <p className="mb-3 text-sm text-neutral-600">Every night at 3 am IST, Priya, Rahul and Ananya go back to how they started: their orders, chats, tickets, notes, reviews, photos and listings are replaced with the originals, and seed stock is topped up. Real accounts aren&apos;t touched.</p>
+        <button disabled={busy} onClick={() => void run(async () => {
+          const r = await api<{ orders: number; conversations: number; photosDeleted: number; restocked: number }>('admin/reset-demo', { method: 'POST', body: {} })
+          return `Demo accounts reset (${r.orders} orders, ${r.conversations} chats${r.photosDeleted ? `, ${r.photosDeleted} photos deleted` : ''}); ${r.restocked} variants restocked.`
+        })} className={btn}>Reset them now</button>
       </Card>
       {note && <p role="status" className="text-sm text-neutral-700 lg:col-span-2">{note}</p>}
     </div>

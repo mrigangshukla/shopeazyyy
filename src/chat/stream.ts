@@ -14,12 +14,14 @@ export interface Reply {
   products: ChatProduct[]
   action: { id: string; summary: string } | null
   ticketId: string | null
+  /** Shown once, in this reply only (not saved anywhere). */
+  resetTicket: { id: string; pin: string } | null
   error: string | null
   tools: string[]
   done: boolean
 }
 
-export const emptyReply = (): Reply => ({ text: '', mark: 0, status: 'Thinking…', products: [], action: null, ticketId: null, error: null, tools: [], done: false })
+export const emptyReply = (): Reply => ({ text: '', mark: 0, status: 'Thinking…', products: [], action: null, ticketId: null, resetTicket: null, error: null, tools: [], done: false })
 
 const TOOL_STATUS: Record<string, string> = {
   search_products: 'Searching products…',
@@ -29,6 +31,7 @@ const TOOL_STATUS: Record<string, string> = {
   verify_order: 'Verifying your order…',
   cancel_items: 'Checking what can be cancelled…',
   return_item: 'Checking the return…',
+  request_password_reset: 'Opening a ticket for the team…',
   exchange_item: 'Checking the exchange…',
   add_to_cart: 'Checking stock…',
   create_ticket: 'Preparing a ticket…',
@@ -68,6 +71,8 @@ export function applyEvent(r: Reply, e: ChatEvent): Reply {
       return { ...r, action: { id: e.id, summary: e.summary } }
     case 'ticket':
       return { ...r, ticketId: e.id }
+    case 'reset_ticket':
+      return { ...r, resetTicket: { id: e.id, pin: e.pin } }
     case 'done':
       return { ...r, status: null, done: true, ticketId: e.ticketId ?? r.ticketId }
     case 'error':
