@@ -9,6 +9,7 @@ import { Ask } from './pages/Ask.tsx'
 import { Invoice } from './pages/Invoice.tsx'
 import { Orders } from './pages/Orders.tsx'
 import { Ticket, Tickets } from './pages/Tickets.tsx'
+import { SylvieKnows } from './pages/SylvieKnows.tsx'
 import { ForgotPassword } from './pages/auth/ForgotPassword.tsx'
 import { SignIn } from './pages/auth/SignIn.tsx'
 import { SignUp } from './pages/auth/SignUp.tsx'
@@ -50,6 +51,7 @@ export default function App() {
               <Route path="orders" element={<Orders />} />
               <Route path="orders/:id" element={<Order />} />
               <Route path="orders/:id/invoice" element={<Invoice />} />
+              <Route path="account/sylvie" element={<SylvieKnows />} />
               <Route path="tickets" element={<Tickets />} />
               <Route path="tickets/:id" element={<Ticket />} />
               <Route path="shops/:slug" element={<ShopPage />} />

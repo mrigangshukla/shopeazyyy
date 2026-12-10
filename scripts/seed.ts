@@ -47,7 +47,8 @@ try {
   await insert(client, 'refunds', data.refunds as never)
   await insert(client, 'reviews', data.reviews as never)
   await insert(client, 'personas', data.personas.map((p) => ({ ...p, data: JSON.stringify(p.data) })))
-  await insert(client, 'conversations', data.conversations as never)
+  // persona_at: seeded personas already reflect these chats, so the persona job skips them.
+  await insert(client, 'conversations', data.conversations.map((c) => ({ ...c, persona_at: c.ended_at })) as never)
   await insert(client, 'messages', data.messages as never, 500)
   await client.query('COMMIT')
   console.log('Done. Demo logins: priya / rahul / ananya, password demo1234')

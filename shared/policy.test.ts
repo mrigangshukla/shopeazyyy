@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { fastTimeline } from './orders.ts'
-import { canCancel, canReturn, refundRoute, returnDeadline } from './policy.ts'
+import { canCancel, canExchange, canReturn, refundRoute, returnDeadline } from './policy.ts'
 
 const placed = new Date('2026-12-01T10:00:00Z')
 const order = { ...fastTimeline(placed), cancelled_at: null }
@@ -48,5 +48,20 @@ describe('refundRoute', () => {
   it('refunds nothing for undelivered COD and uses the wallet after delivery', () => {
     expect(refundRoute('cod', false)).toBe('none')
     expect(refundRoute('cod', true)).toBe('wallet')
+  })
+})
+
+describe('canExchange', () => {
+  it('follows the return window', () => {
+    expect(canExchange(order, item, at(30))).toEqual({ ok: true })
+    expect(canExchange(order, item, at(5)).ok).toBe(false)
+    expect(canExchange(order, item, at(10 + 8 * 24 * 60)).ok).toBe(false)
+  })
+  it('refuses Books and Beauty, and items already exchanged or returned', () => {
+    const r = canExchange(order, { ...item, returnable: false }, at(30))
+    expect(r.ok === false && r.reason).toBe('Books and Beauty items cannot be exchanged.')
+    expect(canExchange(order, { ...item, status: 'exchanged' }, at(30)).ok).toBe(false)
+    expect(canExchange(order, { ...item, status: 'exchange_requested' }, at(30)).ok).toBe(false)
+    expect(canExchange(order, { ...item, status: 'returned' }, at(30)).ok).toBe(false)
   })
 })

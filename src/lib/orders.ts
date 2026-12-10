@@ -5,6 +5,10 @@ export type OrderStatus = 'placed' | 'shipped' | 'out_for_delivery' | 'delivered
 
 export interface OrderItem {
   id: string; name: string; variantLabel: string; qty: number; unitPrice: number; status: string; slug: string; image: string; sellerName: string
+  /** The size/colour it is being (or was) exchanged for. */
+  exchangeLabel: string | null
+  /** null: can't be exchanged now; []: allowed, but nothing else in stock at this price. */
+  exchangeOptions: { variantId: string; label: string }[] | null
 }
 export interface Refund { id: string; itemId: string | null; amount: number; method: 'original' | 'wallet'; status: 'pending' | 'processed'; reason: string; createdAt: string }
 

@@ -4,11 +4,12 @@
 // the rules again at that moment (the order may have shipped in between).
 import { randomBytes } from 'node:crypto'
 import { MAX_QTY } from '../../../shared/shop.ts'
-import { canReturn, refundRoute, refundWords, RETURN_PICKUP_MINUTES } from '../../../shared/policy.ts'
+import { canExchange, canReturn, refundRoute, refundWords, RETURN_PICKUP_MINUTES } from '../../../shared/policy.ts'
+import { ExchangeError, requestExchange } from '../exchange.ts'
 import type { ToolContext } from './tools.ts'
 import { loadItems, loadOrder, orderTimes, ToolError } from './tools.ts'
 
-export type ActionKind = 'cancel_items' | 'return_item' | 'add_to_cart' | 'create_ticket'
+export type ActionKind = 'cancel_items' | 'return_item' | 'exchange_item' | 'add_to_cart' | 'create_ticket'
 const EXPIRES_MINUTES = 30
 
 interface ActionRow { id: string; turn_id: string | number; kind: ActionKind; args: Record<string, unknown>; summary: string; status: string; created_at: string }
@@ -88,6 +89,23 @@ async function execute(ctx: ToolContext, a: ActionRow): Promise<Record<string, u
         return_started: item.name,
         pickup: `The courier picks it up (in this demo, about ${RETURN_PICKUP_MINUTES} minutes from now).`,
         refund: `After pickup: ${refundWords(refundRoute(o.payment_method, true), o.payment_method)}`,
+      }
+    }
+    case 'exchange_item': {
+      const o = await loadOrder(ctx, String(args.order_id))
+      const item = (await loadItems(ctx, o.id)).find((i) => i.id === args.item_id)
+      if (!item) throw new ToolError('That item is not in this order.')
+      const v = canExchange(orderTimes(o), item, ctx.now ?? new Date())
+      if (!v.ok) throw new ToolError(v.reason)
+      try {
+        const label = await requestExchange(ctx.sql, item.id, String(args.variant_id), String(args.reason))
+        return {
+          exchange_started: `${item.name}: ${item.variant_label} for ${label}`,
+          delivery: `The courier brings the new one and collects the old one (in this demo, about ${RETURN_PICKUP_MINUTES} minutes from now). Nothing to pay.`,
+        }
+      } catch (err) {
+        if (err instanceof ExchangeError) throw new ToolError(err.message)
+        throw err
       }
     }
     case 'add_to_cart': {

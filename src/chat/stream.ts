@@ -29,6 +29,7 @@ const TOOL_STATUS: Record<string, string> = {
   verify_order: 'Verifying your order…',
   cancel_items: 'Checking what can be cancelled…',
   return_item: 'Checking the return…',
+  exchange_item: 'Checking the exchange…',
   add_to_cart: 'Checking stock…',
   create_ticket: 'Preparing a ticket…',
   confirm_action: 'On it…',
