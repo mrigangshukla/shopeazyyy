@@ -19,7 +19,7 @@ export function Account() {
     <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-xs uppercase tracking-[0.3em] text-saffron">Your account</p>
+          <p className="text-xs uppercase tracking-[0.3em] text-saffron-ink">Your account</p>
           <h1 className="mt-2 font-display text-4xl font-light">Hi, {user.name?.split(' ')[0] ?? user.username}</h1>
         </div>
         <Button

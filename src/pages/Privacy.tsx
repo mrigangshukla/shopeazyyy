@@ -4,7 +4,7 @@ export function Privacy() {
   useTitle('Privacy')
   return (
     <article className="mx-auto max-w-2xl px-4 py-14 sm:px-6">
-      <p className="text-xs uppercase tracking-[0.3em] text-saffron">Privacy</p>
+      <p className="text-xs uppercase tracking-[0.3em] text-saffron-ink">Privacy</p>
       <h1 className="mt-2 font-display text-4xl font-light">How ShopEazyyy handles your data</h1>
       <p className="mt-4 text-neutral-600">ShopEazyyy is a portfolio demo, not a real shop. Nothing is ever shipped or charged. Please don't enter real personal details or reuse a real password.</p>
 

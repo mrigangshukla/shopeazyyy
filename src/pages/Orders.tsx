@@ -39,7 +39,7 @@ export function Orders() {
   const shown = orders.filter((o) => matches(o.status, filter))
   return (
     <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
-      <p className="text-xs uppercase tracking-[0.3em] text-saffron-dark">Your account</p>
+      <p className="text-xs uppercase tracking-[0.3em] text-saffron-ink">Your account</p>
       <h1 className="mt-2 font-display text-4xl font-light">My orders</h1>
 
       <div className="mt-6 flex flex-wrap gap-2" role="group" aria-label="Show orders">

@@ -137,12 +137,12 @@ export function CallView({ onClose }: { onClose: () => void }) {
         <div className="mt-2 w-full space-y-3 text-left text-sm" aria-live="polite">
           {youSay && (
             <p className={state.interim && state.phase === 'listening' ? 'text-neutral-500 italic' : 'text-neutral-700'}>
-              <span className="mr-1 text-xs font-semibold uppercase tracking-wide text-neutral-400">You</span> {youSay}
+              <span className="mr-1 text-xs font-semibold uppercase tracking-wide text-neutral-500">You</span> {youSay}
             </p>
           )}
           {lastSylvie && (lastSylvie.text || lastSylvie.reply?.status) && (
             <p className="text-ink">
-              <span className="mr-1 text-xs font-semibold uppercase tracking-wide text-saffron-dark">Sylvie</span>{' '}
+              <span className="mr-1 text-xs font-semibold uppercase tracking-wide text-saffron-ink">Sylvie</span>{' '}
               {lastSylvie.text || <span className="text-neutral-500">{lastSylvie.reply?.status}</span>}
             </p>
           )}

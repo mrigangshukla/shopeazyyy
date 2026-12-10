@@ -28,7 +28,7 @@ export function Home() {
       {/* hero */}
       <section className="mx-auto grid max-w-7xl items-center gap-10 px-4 pb-16 pt-10 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:pt-16">
         <div>
-          <p className="text-xs uppercase tracking-[0.3em] text-saffron-dark">Nine independent Indian shops</p>
+          <p className="text-xs uppercase tracking-[0.3em] text-saffron-ink">Nine independent Indian shops</p>
           <h1 className="mt-5 font-display text-5xl font-light leading-[1.05] sm:text-6xl lg:text-7xl">
             Everyday things, <em className="font-normal italic">made easy</em> to find.
           </h1>

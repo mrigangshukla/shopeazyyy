@@ -159,7 +159,7 @@ function ProductView({ p }: { p: ProductDetail }) {
               variant.stock === 0 ? (
                 <span className="font-medium text-red-600">Sold out in this {dims.length > 1 ? 'combination' : 'option'}</span>
               ) : variant.stock <= 3 ? (
-                <span className="font-medium text-saffron-dark">Only {variant.stock} left. Order soon.</span>
+                <span className="font-medium text-saffron-ink">Only {variant.stock} left. Order soon.</span>
               ) : (
                 <span className="text-green-700">In stock</span>
               )

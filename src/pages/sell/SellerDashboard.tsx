@@ -43,7 +43,7 @@ function DashboardView() {
     return (
       <div className="mx-auto grid max-w-6xl gap-12 px-4 py-12 sm:px-6 lg:grid-cols-[1fr_1.2fr]">
         <div>
-          <p className="text-xs uppercase tracking-[0.3em] text-saffron">Sell on ShopEazyyy</p>
+          <p className="text-xs uppercase tracking-[0.3em] text-saffron-ink">Sell on ShopEazyyy</p>
           <h1 className="mt-3 font-display text-5xl font-light leading-tight">Open your own shop in a minute.</h1>
           <ul className="mt-8 space-y-4 text-neutral-700">
             <li>
@@ -81,7 +81,7 @@ function DashboardView() {
             <span className="grid h-16 w-16 place-items-center rounded-full bg-ink font-display text-2xl text-paper">{shop.name.charAt(0)}</span>
           )}
           <div>
-            <p className="text-xs uppercase tracking-[0.3em] text-saffron">Seller dashboard</p>
+            <p className="text-xs uppercase tracking-[0.3em] text-saffron-ink">Seller dashboard</p>
             <h1 className="font-display text-4xl font-light">{shop.name}</h1>
           </div>
         </div>

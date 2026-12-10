@@ -31,7 +31,7 @@ export function Price({ price, mrp, size = 'md' }: { price: number; mrp: number;
       <span className={size === 'lg' ? 'text-3xl font-semibold' : 'font-semibold'}>{formatINR(price)}</span>
       {off > 0 && (
         <>
-          <span className={`text-neutral-400 line-through ${size === 'lg' ? 'text-lg' : 'text-sm'}`}>
+          <span className={`text-neutral-500 line-through ${size === 'lg' ? 'text-lg' : 'text-sm'}`}>
             <span className="sr-only">MRP </span>
             {formatINR(mrp)}
           </span>

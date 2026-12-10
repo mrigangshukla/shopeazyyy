@@ -80,7 +80,7 @@ export function Invoice() {
             {o.items.map((i) => (
               <tr key={i.id} className="align-top">
                 <td className="py-3 pr-4">
-                  <p className={i.status === 'cancelled' ? 'text-neutral-400 line-through' : ''}>{i.name}</p>
+                  <p className={i.status === 'cancelled' ? 'text-neutral-500 line-through' : ''}>{i.name}</p>
                   <p className="text-xs text-neutral-500">{i.variantLabel} · {i.sellerName}{ITEM_STATUS_TEXT[i.status] ? ` · ${ITEM_STATUS_TEXT[i.status]}` : ''}</p>
                 </td>
                 <td className="py-3 text-right">{i.qty}</td>

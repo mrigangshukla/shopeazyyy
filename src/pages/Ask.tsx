@@ -92,7 +92,7 @@ export function Ask() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:py-12">
-      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-saffron-dark">✦ Sylvie's picks</p>
+      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-saffron-ink">✦ Sylvie's picks</p>
       <h1 className="mt-2 font-display text-3xl leading-tight sm:text-5xl">“{q}”</h1>
 
       <div className="mt-6 flex gap-3 rounded-2xl bg-mist p-4 sm:p-5" aria-live="polite">

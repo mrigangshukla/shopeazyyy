@@ -35,7 +35,7 @@ export function Tickets() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
-      <p className="text-xs uppercase tracking-[0.3em] text-saffron-dark">Your account</p>
+      <p className="text-xs uppercase tracking-[0.3em] text-saffron-ink">Your account</p>
       <h1 className="mt-2 font-display text-4xl font-light">My tickets</h1>
       <p className="mt-2 text-sm text-neutral-600">When Sylvie can't sort something out, she opens a ticket for our team. Their replies appear here, and Sylvie can read them too.</p>
 

@@ -78,7 +78,7 @@ export function Shop() {
           </button>
           <label className="flex items-center gap-2 text-sm">
             <span className="hidden text-neutral-500 sm:inline">Sort by</span>
-            <select value={filters.sort} onChange={(e) => update({ sort: e.target.value as Sort })} className="rounded-full border border-neutral-300 bg-paper px-4 py-2 text-sm">
+            <select aria-label="Sort products" value={filters.sort} onChange={(e) => update({ sort: e.target.value as Sort })} className="rounded-full border border-neutral-300 bg-paper px-4 py-2 text-sm">
               {Object.entries(SORTS).map(([k, v]) => (
                 <option key={k} value={k}>
                   {v}
@@ -286,7 +286,7 @@ function FilterPanel({ filters, facets, update }: { filters: Filters; facets?: P
 
       {!!facets?.sellers.length && (
         <Group title="Shop">
-          <select value={filters.seller ?? ''} onChange={(e) => update({ seller: e.target.value || undefined })} className="w-full rounded-lg border border-neutral-300 bg-paper px-2 py-1.5">
+          <select aria-label="Filter by shop" value={filters.seller ?? ''} onChange={(e) => update({ seller: e.target.value || undefined })} className="w-full rounded-lg border border-neutral-300 bg-paper px-2 py-1.5">
             <option value="">All shops</option>
             {facets.sellers.map((s) => (
               <option key={s.id} value={s.id}>

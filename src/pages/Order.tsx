@@ -52,7 +52,10 @@ export function Order() {
       <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-sm text-neutral-500">Order {o.id}</p>
-          <h2 className="font-display text-4xl font-light">{STATUS_TEXT[o.status]}</h2>
+          {/* The page's main heading, unless the "order confirmed" banner above already is. */}
+          {placed
+            ? <h2 className="font-display text-4xl font-light">{STATUS_TEXT[o.status]}</h2>
+            : <h1 className="font-display text-4xl font-light">{STATUS_TEXT[o.status]}</h1>}
         </div>
         <div className="sm:text-right">
           <p className="text-sm text-neutral-500">Placed {time(o.placedAt)}</p>
@@ -76,7 +79,7 @@ export function Order() {
                 {i < o.timeline.length - 1 && <span className={`ml-2 hidden h-0.5 flex-1 sm:block ${o.timeline[i + 1].done ? 'bg-saffron' : 'bg-neutral-200'}`} aria-hidden />}
               </div>
               <div>
-                <p className={`text-sm font-medium sm:mt-3 ${t.done ? '' : 'text-neutral-400'}`}>{t.label}</p>
+                <p className={`text-sm font-medium sm:mt-3 ${t.done ? '' : 'text-neutral-500'}`}>{t.label}</p>
                 <p className="text-xs text-neutral-500">
                   {t.done ? time(t.at) : `Expected ${time(t.at)}`}
                   <span className="sr-only">{t.done ? ' (done)' : ' (not yet)'}</span>

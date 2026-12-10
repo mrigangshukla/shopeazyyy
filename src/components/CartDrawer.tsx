@@ -97,7 +97,7 @@ export function CartDrawer() {
                     ) : l.qty > l.stock ? (
                       <p className="mt-1 text-xs font-medium text-red-600">Only {l.stock} left. Lower the quantity.</p>
                     ) : l.stock <= 3 ? (
-                      <p className="mt-1 text-xs text-saffron-dark">Only {l.stock} left</p>
+                      <p className="mt-1 text-xs text-saffron-ink">Only {l.stock} left</p>
                     ) : null}
                     <div className="mt-2 flex items-center justify-between">
                       <div className="flex items-center rounded-lg border border-neutral-300">
