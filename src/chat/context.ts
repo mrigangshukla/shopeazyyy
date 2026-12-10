@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react'
-import type { Channel } from '../../shared/chat.ts'
+import type { Channel, ChatEvent } from '../../shared/chat.ts'
 import type { Reply } from './stream.ts'
 
 export interface Bubble {
@@ -18,8 +18,8 @@ export interface ChatState {
   /** Text waiting in the input box (set by "Ask about this" shortcuts). */
   draft: string
   setDraft: (text: string) => void
-  /** Opens the panel and sends a message. */
-  send: (text: string, channel?: Channel) => Promise<void>
+  /** Opens the panel and sends a message. `onEvent` also receives each streamed event. */
+  send: (text: string, channel?: Channel, opts?: { onEvent?: (e: ChatEvent) => void }) => Promise<void>
   /** Opens the panel with a message ready to edit and send. */
   compose: (text: string) => void
   newChat: () => void

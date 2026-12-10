@@ -5,6 +5,7 @@ import { MAX_MESSAGE_CHARS } from '../../shared/chat.ts'
 import { sized } from '../../shared/images.ts'
 import { useAuth } from '../auth/context.ts'
 import { Price, Stars } from '../components/shop.tsx'
+import { CallView } from '../voice/CallView.tsx'
 import { useChat, type Bubble } from './context.ts'
 import { blocks, type ChatProduct } from './stream.ts'
 
@@ -101,12 +102,13 @@ export function ChatWidget() {
   const { open, setOpen, bubbles, busy, draft, setDraft, send, newChat, restoring } = useChat()
   const { user } = useAuth()
   const [noticeSeen, setNoticeSeen] = useState(() => localStorage.getItem(NOTICE_KEY) === '1')
+  const [calling, setCalling] = useState(false)
   const list = useRef<HTMLDivElement>(null)
   const input = useRef<HTMLTextAreaElement>(null)
 
   useEffect(() => {
-    if (open) input.current?.focus()
-  }, [open])
+    if (open && !calling) input.current?.focus()
+  }, [open, calling])
 
   // Follow the newest reply, but never scroll the customer's latest question off the top:
   // a reply with product cards can be taller than the panel, and its text comes first.
@@ -117,11 +119,15 @@ export function ChatWidget() {
     const lastAsked = asked[asked.length - 1]
     const bottom = el.scrollHeight - el.clientHeight
     el.scrollTop = lastAsked ? Math.min(bottom, lastAsked.offsetTop - 12) : bottom
-  }, [bubbles, open])
+  }, [bubbles, open, calling])
 
   useEffect(() => {
     if (!open) return
-    const onKey = (e: globalThis.KeyboardEvent) => { if (e.key === 'Escape') setOpen(false) }
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      setCalling(false)
+      setOpen(false)
+    }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [open, setOpen])
@@ -165,14 +171,22 @@ export function ChatWidget() {
         <span className="grid h-9 w-9 place-items-center rounded-full bg-saffron font-display text-lg" aria-hidden>S</span>
         <div className="min-w-0 flex-1">
           <h2 className="font-medium leading-tight">Sylvie</h2>
-          <p className="text-xs text-neutral-500">Shopping help and order support</p>
+          <p className="text-xs text-neutral-500">{calling ? 'On a call' : 'Shopping help and order support'}</p>
         </div>
-        <button onClick={newChat} disabled={busy || !bubbles.length} className="rounded-full px-3 py-1.5 text-xs text-neutral-600 hover:bg-mist disabled:opacity-40">New chat</button>
-        <button onClick={() => setOpen(false)} className="rounded-full p-2 hover:bg-mist" aria-label="Close chat">
+        {!calling && (
+          <>
+            <button onClick={newChat} disabled={busy || !bubbles.length} className="rounded-full px-3 py-1.5 text-xs text-neutral-600 hover:bg-mist disabled:opacity-40">New chat</button>
+            <button onClick={() => setCalling(true)} disabled={busy} className="rounded-full p-2 hover:bg-mist disabled:opacity-40" aria-label="Call Sylvie" title="Call Sylvie">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z" /></svg>
+            </button>
+          </>
+        )}
+        <button onClick={() => { setCalling(false); setOpen(false) }} className="rounded-full p-2 hover:bg-mist" aria-label="Close chat">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><path d="M6 6l12 12M18 6L6 18" /></svg>
         </button>
       </header>
 
+      {calling ? <CallView onClose={() => setCalling(false)} /> : <>
       <div ref={list} className="relative flex-1 space-y-3 overflow-y-auto px-4 py-4" aria-live="polite">
         {!noticeSeen && (
           <div className="rounded-xl border border-neutral-200 bg-mist/60 p-3 text-xs text-neutral-600">
@@ -218,6 +232,7 @@ export function ChatWidget() {
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><path d="M5 12h14M13 6l6 6-6 6" /></svg>
         </button>
       </form>
+      </>}
     </section>
   )
 }

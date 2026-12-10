@@ -2,13 +2,18 @@
 // chat after a reload. The browser remembers which conversation it's in (plus, for guests, the
 // token that proves it's theirs) in localStorage; signing out forgets it.
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import type { Channel, ChatHistory } from '../../shared/chat.ts'
+import type { Channel, ChatEvent, ChatHistory } from '../../shared/chat.ts'
 import { useAuth } from '../auth/context.ts'
 import { useCart } from '../cart/context.ts'
 import { ChatContext, type Bubble, type ChatState } from './context.ts'
 import { applyEvent, emptyReply, readEvents, type Reply } from './stream.ts'
 
 const KEY = 'sylvie.conversation'
+
+export interface SendOptions {
+  /** Also receive each streamed event (the voice call speaks the text as it arrives). */
+  onEvent?: (e: ChatEvent) => void
+}
 interface Saved { userId: string | null; id: string | null; token?: string }
 
 function load(): Saved | null {
@@ -78,15 +83,22 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     return () => { cancelled = true }
   }, [authLoading, userId])
 
-  const send = useCallback(async (raw: string, channel: Channel = 'chat') => {
+  const send = useCallback(async (raw: string, channel: Channel = 'chat', opts: SendOptions = {}) => {
     const text = raw.trim()
-    if (!text || busy) return
+    if (!text || busy) {
+      opts.onEvent?.({ type: 'error', message: busy ? 'Sylvie is still answering.' : 'Nothing to send.' })
+      return
+    }
     setOpen(true)
     setBusy(true)
     setDraft('')
     const sylvieKey = nextKey()
     setBubbles((bs) => [...bs, { key: nextKey(), role: 'customer', text }, { key: sylvieKey, role: 'sylvie', text: '', reply: emptyReply() }])
     let reply: Reply = emptyReply()
+    const fail = (message: string) => {
+      update({ ...reply, status: null, done: true, error: message })
+      opts.onEvent?.({ type: 'error', message })
+    }
     const update = (r: Reply) => {
       reply = r
       setBubbles((bs) => bs.map((b) => (b.key === sylvieKey ? { ...b, text: r.text, reply: r } : b)))
@@ -100,7 +112,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
       })
       if (!res.ok) {
         const data = (await res.json().catch(() => ({}))) as { error?: string }
-        update({ ...reply, status: null, done: true, error: data.error ?? 'Sylvie could not answer right now. Please try again.' })
+        fail(data.error ?? 'Sylvie could not answer right now. Please try again.')
         return
       }
       await readEvents(res, (e) => {
@@ -111,11 +123,17 @@ export function ChatProvider({ children }: { children: ReactNode }) {
           return
         }
         update(applyEvent(reply, e))
+        opts.onEvent?.(e)
       })
-      if (!reply.done) update({ ...reply, status: null, done: true, error: reply.text ? null : 'The reply was cut off. Please try again.' })
+      if (!reply.done) {
+        if (reply.text) {
+          update({ ...reply, status: null, done: true })
+          opts.onEvent?.({ type: 'done', provider: null, model: null })
+        } else fail('The reply was cut off. Please try again.')
+      }
       if (reply.tools.includes('confirm_action')) void refreshCart()
     } catch {
-      update({ ...reply, status: null, done: true, error: 'Could not reach Sylvie. Check your connection and try again.' })
+      fail('Could not reach Sylvie. Check your connection and try again.')
     } finally {
       setBusy(false)
     }

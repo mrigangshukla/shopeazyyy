@@ -119,7 +119,7 @@ export function Home() {
             <p className="text-xs uppercase tracking-[0.3em] text-saffron">Meet Sylvie</p>
             <h2 className="mt-4 font-display text-5xl font-light leading-tight">Ask for what you want, the way you'd say it.</h2>
             <p className="mt-6 max-w-md text-neutral-400">Sylvie finds products by colour, budget and occasion, checks reviews for sizing, tracks your orders and sorts out returns. Chat with her or give her a call from your browser.</p>
-            <p className="mt-6 text-sm text-neutral-500">Tap a question to try it. Voice calls are coming soon.</p>
+            <p className="mt-6 text-sm text-neutral-500">Tap a question to try it, or tap the phone in the chat to talk to her (Chrome or Edge).</p>
           </div>
           <ul className="grid content-center gap-3">
             {SYLVIE_PROMPTS.map((p) => (
