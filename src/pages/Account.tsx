@@ -37,6 +37,17 @@ export function Account() {
         </p>
       )}
 
+      <nav className="mt-8 grid gap-3 sm:grid-cols-2" aria-label="Your orders and tickets">
+        <Link to="/orders" className="rounded-2xl border border-neutral-200 p-5 hover:border-ink">
+          <p className="font-medium">My orders</p>
+          <p className="mt-1 text-sm text-neutral-600">Track orders, see refunds and download invoices.</p>
+        </Link>
+        <Link to="/tickets" className="rounded-2xl border border-neutral-200 p-5 hover:border-ink">
+          <p className="font-medium">My tickets</p>
+          <p className="mt-1 text-sm text-neutral-600">Replies from our team when Sylvie handed something over.</p>
+        </Link>
+      </nav>
+
       <ProfilePicture />
 
       <section className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-mist p-6">

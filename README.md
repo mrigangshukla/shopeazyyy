@@ -48,6 +48,12 @@ In the browser (`src/chat/`), the "Ask Sylvie" panel streams her replies, shows 
 
 Voice calls (`src/voice/`) use the browser's own speech APIs (Chrome and Edge), so they need no extra service: speech recognition turns the customer's words into text, the message goes through the same chat with Sylvie's voice style (short, no lists), and speech synthesis reads her reply one sentence at a time as it streams in. The microphone is off while she speaks, so she doesn't hear herself; tapping the screen stops her. Captions show both sides, and the call stays in the chat afterwards.
 
+Reply language: the server reads the language of each customer message (`shared/language.ts`: English, Hinglish or Hindi) and tells the model which to use, because small models otherwise follow the language of the earlier conversation.
+
+## Orders and tickets
+
+Customers see their orders at `/orders` (with refunds and a printable invoice at `/orders/:id/invoice`; the browser's "Save as PDF" makes the file) and the tickets Sylvie opened for them at `/tickets`, where they can write to the team or close a ticket. Product pages estimate delivery from a PIN code (`shared/delivery.ts`: metros 2 working days, most places 4, remote areas 7; Sundays skipped; after 2 pm IST it ships next day). Sylvie uses the same estimate and reads the team's replies on tickets.
+
 For testing, `AI_FORCE_PROVIDER=groq` uses only one provider and `AI_SIMULATE_DOWN=gemini` pretends a provider is out of quota.
 
 See [PLAN.md](PLAN.md) for the full plan.

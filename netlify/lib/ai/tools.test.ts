@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { confirmBlocker } from './actions.ts'
-import { describeCustomer, toModelHistory, type StoredMessage } from './context.ts'
+import { describeCustomer, toModelHistory, withLanguageHint, type StoredMessage } from './context.ts'
 import { alternatives, wordWeight, loadOrder, normaliseOrderId, runTool, searchWords, toolSpecs, type ToolContext } from './tools.ts'
 import type { UserRow } from '../session.ts'
 
@@ -80,6 +80,18 @@ describe('searchWords', () => {
   it('drops filler words and matches singular and plural', () => {
     expect(searchWords('Show me some good running shoes for men!')).toEqual(['running', 'sho', 'men'])
     expect(searchWords('mujhe ek dresses chahiye')).toEqual(['ek', 'dress'])
+  })
+})
+
+describe('withLanguageHint', () => {
+  it('tells the model the language of the latest customer message only', () => {
+    const h = withLanguageHint([
+      { role: 'user', content: 'mera order kahan hai' },
+      { role: 'assistant', content: 'Aapka order kal aayega.' },
+      { role: 'user', content: 'Any update on my ticket?' },
+    ])
+    expect(h[0].content).toBe('mera order kahan hai')
+    expect(h[2].content).toBe('Any update on my ticket?\n\n[Reply in English.]')
   })
 })
 

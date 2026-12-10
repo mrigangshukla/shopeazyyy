@@ -108,6 +108,7 @@ async function execute(ctx: ToolContext, a: ActionRow): Promise<Record<string, u
       const [{ id }] = (await ctx.sql`INSERT INTO tickets (id, user_id, conversation_id, order_id, subject, summary, priority, source)
         VALUES ('T-' || nextval('ticket_number_seq'), ${userId}, ${ctx.conversation.id}, ${(args.order_id as string | null) ?? null},
                 ${String(args.subject)}, ${String(args.summary)}, ${String(args.priority)}, 'sylvie') RETURNING id`) as { id: string }[]
+      ctx.emit({ type: 'ticket', id })
       return { ticket_id: id, next: 'Our team replies in "My tickets" on their account, usually within a day. You can check its status later with list_tickets.' }
     }
   }

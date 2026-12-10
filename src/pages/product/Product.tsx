@@ -5,6 +5,7 @@ import { FREE_DELIVERY_THRESHOLD } from '../../../shared/orders.ts'
 import { discountPercent, MAX_QTY, type ProductDetail, type Review } from '../../../shared/shop.ts'
 import { useCart } from '../../cart/context.ts'
 import { AskSylvie } from '../../chat/AskSylvie.tsx'
+import { PinCheck } from '../../components/PinCheck.tsx'
 import { ReportButton } from '../../components/ReportButton.tsx'
 import { Price, Stars } from '../../components/shop.tsx'
 import { WriteReview } from './WriteReview.tsx'
@@ -198,7 +199,8 @@ function ProductView({ p }: { p: ProductDetail }) {
 
           <ul className="mt-8 space-y-3 rounded-2xl bg-mist p-5 text-sm">
             <li>
-              <strong>Delivery:</strong> {price * qty > FREE_DELIVERY_THRESHOLD ? 'Free delivery on this order.' : `₹49, or free on orders over ₹${FREE_DELIVERY_THRESHOLD}.`} Usually arrives in 2–4 days.
+              <strong>Delivery:</strong> {price * qty > FREE_DELIVERY_THRESHOLD ? 'Free delivery on this order.' : `₹49, or free on orders over ₹${FREE_DELIVERY_THRESHOLD}.`}
+              <PinCheck />
             </li>
             <li>
               <strong>Returns:</strong> {p.returnable ? '7-day returns and exchanges.' : `${p.categoryName} can't be returned once delivered, for hygiene and copyright reasons.`}
