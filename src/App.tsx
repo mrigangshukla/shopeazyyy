@@ -17,6 +17,7 @@ const AdminApp = lazy(() => import('./pages/admin/AdminApp.tsx'))
 const Account = page(() => import('./pages/Account.tsx'), 'Account')
 const Ask = page(() => import('./pages/Ask.tsx'), 'Ask')
 const Compare = page(() => import('./pages/Compare.tsx'), 'Compare')
+const Wishlist = page(() => import('./pages/Wishlist.tsx'), 'Wishlist')
 const Checkout = page(() => import('./pages/checkout/Checkout.tsx'), 'Checkout')
 const ForgotPassword = page(() => import('./pages/auth/ForgotPassword.tsx'), 'ForgotPassword')
 const Invoice = page(() => import('./pages/Invoice.tsx'), 'Invoice')
@@ -57,6 +58,7 @@ export default function App() {
               <Route path="shop/:category" element={<Shop />} />
               <Route path="p/:slug" element={<Product />} />
               <Route path="compare" element={<Compare />} />
+              <Route path="wishlist" element={<Wishlist />} />
               <Route path="checkout" element={<Checkout />} />
               <Route path="orders" element={<Orders />} />
               <Route path="orders/:id" element={<Order />} />

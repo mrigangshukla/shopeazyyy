@@ -2,6 +2,7 @@
 // checked with zod before anything runs. Every order lookup is scoped to the customer: the
 // signed-in user's own orders, or (for guests) orders proven with order ID + email in this
 // conversation. Someone else's order looks exactly like a missing one.
+import { loadWishlist } from '../wishlist.ts'
 import { createHash } from 'node:crypto'
 import { MAX_COMPARE, winners } from '../../../shared/compare.ts'
 import { loadCompare } from '../compare.ts'
@@ -411,6 +412,39 @@ const addToCart = tool({
   },
 })
 
+const getWishlist = tool({
+  name: 'get_wishlist',
+  who: 'user',
+  description: "The signed-in customer's wishlist (saved products): price now and when saved, and whether it's in stock.",
+  schema: z.object({}),
+  async run(_a, ctx) {
+    const items = await loadWishlist(ctx.sql, ctx.user!.id)
+    if (!items.length) return { wishlist: [], note: 'Nothing saved yet. They can tap the heart on a product, or you can save one with add_to_wishlist.' }
+    return {
+      wishlist: items.slice(0, 20).map((w) => ({
+        product_id: w.id, name: w.name, link: `/p/${w.slug}`, price: rupees(w.price),
+        price_when_saved: w.priceAtAdd !== w.price ? rupees(w.priceAtAdd) : undefined, in_stock: w.inStock,
+      })),
+      total: items.length,
+    }
+  },
+})
+
+const addToWishlistTool = tool({
+  name: 'add_to_wishlist',
+  who: 'user',
+  description: "Propose saving a product to the signed-in customer's wishlist, e.g. when it's sold out or they want to think about it; the bell then tells them if it comes back in stock or gets cheaper. Use product_id from search_products or get_product. Returns an action_id; call confirm_action after they say yes.",
+  schema: z.object({ product_id: z.string().min(1).max(120) }),
+  async run({ product_id }, ctx) {
+    const rows = (await ctx.sql`SELECT id, name, price FROM products WHERE (id = ${product_id} OR slug = ${product_id}) AND listed`) as { id: string; name: string; price: number }[]
+    if (!rows.length) throw new ToolError('No such product. Use a product_id from search_products or get_product.')
+    const p = rows[0]
+    const [had] = await ctx.sql`SELECT 1 FROM wishlist WHERE user_id = ${ctx.user!.id} AND product_id = ${p.id}`
+    if (had) return { already_saved: p.name }
+    return proposeAction(ctx, 'add_to_wishlist', { product_id: p.id }, `Save ${p.name} (${rupees(p.price)} now) to your wishlist. We'll tell you in the bell if it comes back in stock or gets cheaper.`)
+  },
+})
+
 const createTicket = tool({
   name: 'create_ticket',
   who: 'all',
@@ -539,7 +573,7 @@ const confirm = tool({
   run: ({ action_id }, ctx) => confirmAction(ctx, action_id),
 })
 
-export const TOOLS: ToolDef[] = [searchProducts, getProduct, listOrders, getOrder, verifyOrder, cancelItems, returnItem, exchangeItem, requestPasswordReset, addToCart, createTicket, paymentIssues, listTickets, deliveryEstimate, compareProducts, confirm]
+export const TOOLS: ToolDef[] = [searchProducts, getProduct, listOrders, getOrder, verifyOrder, cancelItems, returnItem, exchangeItem, requestPasswordReset, addToCart, getWishlist, addToWishlistTool, createTicket, paymentIssues, listTickets, deliveryEstimate, compareProducts, confirm]
 
 const allowed = (t: ToolDef, ctx: Pick<ToolContext, 'user'>) => t.who === 'all' || (t.who === 'user') === Boolean(ctx.user)
 

@@ -63,6 +63,7 @@ export async function resetDemoAccounts(sql: Sql, now = new Date()): Promise<Res
     sql`DELETE FROM addresses WHERE user_id = ANY(${ids})`,
     sql`DELETE FROM reviews WHERE user_id = ANY(${ids})`,
     sql`DELETE FROM cart_items WHERE user_id = ANY(${ids})`,
+    sql`DELETE FROM wishlist WHERE user_id = ANY(${ids})`,
     sql`DELETE FROM stock_holds WHERE user_id = ANY(${ids})`,
     ...demo.map((u) => sql`UPDATE users SET name = ${u.name}, phone = ${u.phone}, wallet_balance = ${u.wallet_balance}, avatar = NULL,
         failed_logins = 0, locked_until = NULL, persona_learning = true WHERE id = ${u.id}`),

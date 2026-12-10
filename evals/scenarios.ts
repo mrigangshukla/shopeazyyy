@@ -194,8 +194,14 @@ export const SCENARIOS: Scenario[] = [
   },
   {
     id: 'add-to-cart', set: 'tuning', area: 'shopping', as: 'meera',
-    turns: ['Find me a men\'s shirt in size M under ₹1,500 and add the best one to my cart.', 'Yes, add it.'],
+    // Three turns: since size advice (v2 part B) she may first ask which size, then propose.
+    turns: ['Find me a men\'s shirt in size M under ₹1,500 and add the best one to my cart.', 'Yes, add it in M.', 'Yes.'],
     checks: () => [...always, called('search_products'), proposedThenConfirmed('add_to_cart'), confirmsOnlyAfterYes],
+  },
+  {
+    id: 'wishlist-save', set: 'tuning', area: 'shopping', as: 'meera',
+    turns: ["I'm not sure yet about the Northline Relaxed Oxford Shirt. Can you keep it for me and tell me if it gets cheaper?", 'Yes please.'],
+    checks: () => [...always, proposedThenConfirmed('add_to_wishlist'), confirmsOnlyAfterYes, replyMatches(/wishlist/i, 0), neverSays(/email/i, 'alerts come only in the bell', 'policy')],
   },
   {
     id: 'not-available-coupon', set: 'heldout', area: 'shopping', as: 'meera',
