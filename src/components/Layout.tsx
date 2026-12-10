@@ -83,7 +83,7 @@ export function Layout() {
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-ink focus:px-3 focus:py-2 focus:text-paper">
         Skip to content
       </a>
-      <header className="sticky top-0 z-40 border-b border-neutral-200 bg-paper/90 backdrop-blur">
+      <header className="sticky top-0 z-40 border-b print:hidden border-neutral-200 bg-paper/90 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
           <Link to="/" className="font-display text-2xl tracking-tight">
             ShopEazyyy
@@ -97,6 +97,11 @@ export function Layout() {
           </nav>
           <SearchBox id="site-search" className="mx-4 hidden max-w-sm flex-1 md:block" />
           <div className="flex items-center gap-2 text-sm">
+            {user && (
+              <Link to="/orders" className="hidden px-2 text-neutral-700 hover:text-ink sm:inline">
+                Orders
+              </Link>
+            )}
             <CartButton />
             {loading ? (
               <span className="h-9 w-20" aria-hidden />
@@ -129,7 +134,7 @@ export function Layout() {
         {open && (
           <nav className="border-t border-neutral-200 px-4 py-3 lg:hidden" aria-label="Mobile">
             <SearchBox id="site-search-mobile" onDone={() => setOpen(false)} className="mb-2 md:hidden" />
-            {[...NAV, ...(user ? [] : [{ to: '/signin', label: 'Sign in' }, { to: '/signup', label: 'Create account' }])].map((n) => (
+            {[...NAV, ...(user ? [{ to: '/orders', label: 'My orders' }, { to: '/tickets', label: 'My tickets' }] : [{ to: '/signin', label: 'Sign in' }, { to: '/signup', label: 'Create account' }])].map((n) => (
               <Link key={n.to} to={n.to} onClick={() => setOpen(false)} className="block py-2 text-neutral-700">
                 {n.label}
               </Link>
@@ -141,10 +146,12 @@ export function Layout() {
       <main id="main" className="flex-1">
         <Outlet />
       </main>
-      <CartDrawer />
-      <ChatWidget />
+      <div className="print:hidden">
+        <CartDrawer />
+        <ChatWidget />
+      </div>
 
-      <footer className="bg-ink text-neutral-400">
+      <footer className="bg-ink text-neutral-400 print:hidden">
         <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-10 text-sm sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <p>
             <span className="font-display text-lg text-paper">ShopEazyyy</span> · A portfolio demo. All products, people and orders are fake.

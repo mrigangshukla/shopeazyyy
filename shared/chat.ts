@@ -27,6 +27,7 @@ export type ChatEvent =
   | { type: 'products'; items: (ProductCard & { why: string[]; badges: Badge[] })[] }
   /** Sylvie proposed an action and is waiting for the customer's yes. */
   | { type: 'action'; id: string; summary: string }
+  | { type: 'ticket'; id: string }
   | { type: 'done'; provider: string | null; model: string | null; ticketId?: string }
   | { type: 'error'; message: string }
 

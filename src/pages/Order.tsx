@@ -1,29 +1,13 @@
 import { useEffect } from 'react'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router'
 import { sized } from '../../shared/images.ts'
-import { PAYMENT_METHODS, type PaymentMethod } from '../../shared/shop.ts'
+import { PAYMENT_METHODS } from '../../shared/shop.ts'
 import { useAuth } from '../auth/context.ts'
 import { formatINR } from '../lib/format.ts'
+import { ITEM_STATUS_TEXT, STATUS_TEXT, time, type OrderData } from '../lib/orders.ts'
 import { useApi } from '../lib/useApi.ts'
 import { NotFound } from './NotFound.tsx'
 import { AskSylvie } from '../chat/AskSylvie.tsx'
-
-interface OrderData {
-  id: string; status: 'placed' | 'shipped' | 'out_for_delivery' | 'delivered' | 'cancelled'; total: number; subtotal: number; deliveryFee: number
-  paymentMethod: PaymentMethod; paymentStatus: string; courier: string; trackingNumber: string; address: Record<string, string>; placedAt: string; cancelledAt: string | null
-  timeline: { step: string; label: string; at: string; done: boolean }[]
-  items: { id: string; name: string; variantLabel: string; qty: number; unitPrice: number; status: string; slug: string; image: string; sellerName: string }[]
-}
-
-const STATUS_TEXT: Record<OrderData['status'], string> = {
-  placed: 'Order placed',
-  shipped: 'On its way',
-  out_for_delivery: 'Out for delivery today',
-  delivered: 'Delivered',
-  cancelled: 'Cancelled',
-}
-
-const time = (iso: string) => new Date(iso).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })
 
 export function Order() {
   const { user, loading: authLoading } = useAuth()
@@ -59,14 +43,18 @@ export function Order() {
         </div>
       )}
 
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      <Link to="/orders" className="text-sm text-neutral-600 hover:underline">← My orders</Link>
+      <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-sm text-neutral-500">Order {o.id}</p>
           <h2 className="font-display text-4xl font-light">{STATUS_TEXT[o.status]}</h2>
         </div>
         <div className="text-right">
           <p className="text-sm text-neutral-500">Placed {time(o.placedAt)}</p>
-          <AskSylvie text={`I need help with order ${o.id}: `} label="Help with this order" />
+          <div className="mt-1 flex flex-wrap justify-end gap-x-4 gap-y-1">
+            <Link to={`/orders/${o.id}/invoice`} className="text-sm underline underline-offset-4">Invoice</Link>
+            <AskSylvie text={`I need help with order ${o.id}: `} label="Help with this order" />
+          </div>
         </div>
       </div>
 
@@ -128,6 +116,11 @@ export function Order() {
                 <p className="text-neutral-500">
                   {i.variantLabel} · Qty {i.qty} · Sold by {i.sellerName}
                 </p>
+                {ITEM_STATUS_TEXT[i.status] && (
+                  <span className={`mt-1 inline-block rounded-full px-2.5 py-0.5 text-xs font-medium ${i.status === 'cancelled' ? 'bg-red-50 text-red-800' : 'bg-mist text-ink'}`}>
+                    {ITEM_STATUS_TEXT[i.status]}
+                  </span>
+                )}
               </div>
               <p className="text-sm font-medium">{formatINR(i.unitPrice * i.qty)}</p>
             </li>
@@ -149,7 +142,24 @@ export function Order() {
         </dl>
       </section>
 
-      <p className="mt-10 text-sm text-neutral-500">Need help with this order? Sylvie will be able to track, cancel or return it for you once she arrives in this demo.</p>
+      {o.refunds.length > 0 && (
+        <section className="mt-10" aria-labelledby="rf-h">
+          <h3 id="rf-h" className="text-lg font-medium">Refunds</h3>
+          <ul className="mt-3 space-y-2 text-sm">
+            {o.refunds.map((r) => (
+              <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-mist px-4 py-3">
+                <span>
+                  {formatINR(r.amount)} {r.method === 'wallet' ? 'to your ShopEazyyy wallet' : `to your ${PAYMENT_METHODS[o.paymentMethod]}`}
+                  <span className="text-neutral-500"> · {r.reason}</span>
+                </span>
+                <span className={r.status === 'processed' ? 'font-medium text-green-800' : 'text-neutral-600'}>{r.status === 'processed' ? 'Refunded' : 'On its way'}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <p className="mt-10 text-sm text-neutral-500">Need to cancel, return or ask about this order? Sylvie can do it for you: tap "Help with this order".</p>
     </div>
   )
 }

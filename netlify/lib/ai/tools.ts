@@ -6,6 +6,7 @@ import { createHash } from 'node:crypto'
 import type { NeonQueryFunction } from '@neondatabase/serverless'
 import { z } from 'zod'
 import type { ChatEvent } from '../../../shared/chat.ts'
+import { deliveryDay, estimateDelivery } from '../../../shared/delivery.ts'
 import { orderStatus, type OrderTimes } from '../../../shared/orders.ts'
 import { canCancel, canReturn, refundRoute, returnDeadline } from '../../../shared/policy.ts'
 import { badges, rank, type Taste } from '../../../shared/recommend.ts'
@@ -411,13 +412,39 @@ const paymentIssues = tool({
 const listTickets = tool({
   name: 'list_tickets',
   who: 'all',
-  description: "The customer's support tickets and their status.",
+  description: "The customer's support tickets, their status and the team's latest reply. Signed-in customers can read and answer them at /tickets.",
   schema: z.object({}),
   async run(_a, ctx) {
     const rows = (ctx.user
-      ? await ctx.sql`SELECT id, subject, status, created_at FROM tickets WHERE user_id = ${ctx.user.id} ORDER BY created_at DESC LIMIT 10`
-      : await ctx.sql`SELECT id, subject, status, created_at FROM tickets WHERE order_id = ANY(${ctx.conversation.verifiedOrders}) ORDER BY created_at DESC LIMIT 10`) as { id: string; subject: string; status: string; created_at: string }[]
-    return { tickets: rows.map((t) => ({ ticket_id: t.id, subject: t.subject, status: t.status, opened: ist(t.created_at) })) }
+      ? await ctx.sql`SELECT t.id, t.subject, t.status, t.created_at, r.body AS reply, r.created_at AS replied_at FROM tickets t
+          LEFT JOIN LATERAL (SELECT body, created_at FROM ticket_messages m WHERE m.ticket_id = t.id AND m.author = 'team' ORDER BY m.created_at DESC LIMIT 1) r ON true
+          WHERE t.user_id = ${ctx.user.id} ORDER BY t.updated_at DESC LIMIT 10`
+      : await ctx.sql`SELECT t.id, t.subject, t.status, t.created_at, r.body AS reply, r.created_at AS replied_at FROM tickets t
+          LEFT JOIN LATERAL (SELECT body, created_at FROM ticket_messages m WHERE m.ticket_id = t.id AND m.author = 'team' ORDER BY m.created_at DESC LIMIT 1) r ON true
+          WHERE t.order_id = ANY(${ctx.conversation.verifiedOrders}) ORDER BY t.updated_at DESC LIMIT 10`) as
+      { id: string; subject: string; status: string; created_at: string; reply: string | null; replied_at: string | null }[]
+    return {
+      tickets: rows.map((t) => ({
+        ticket_id: t.id, subject: t.subject, status: t.status, opened: ist(t.created_at),
+        ...(t.reply ? { team_reply: t.reply.slice(0, 600), replied: ist(t.replied_at!) } : { team_reply: 'none yet' }),
+        ...(ctx.user ? { link: `/tickets/${t.id}` } : {}),
+      })),
+    }
+  },
+})
+
+const deliveryEstimate = tool({
+  name: 'delivery_estimate',
+  who: 'all',
+  description: 'When an order would usually arrive at a PIN code, if placed now (couriers skip Sundays; after 2 pm it ships next day). Demo orders on this site actually arrive in about 10 minutes: mention that too.',
+  schema: z.object({ pincode: z.string().max(10).describe('6-digit Indian PIN code') }),
+  async run({ pincode }) {
+    const e = estimateDelivery(pincode)
+    if (!e) throw new ToolError('That is not a valid PIN code: it has 6 digits and does not start with 0.')
+    return {
+      usually_by: deliveryDay(e.by), working_days: e.days, area: e.city ?? (e.zone === 'remote' ? 'remote area' : 'standard area'),
+      free_delivery: 'on orders of ₹499 or more, otherwise ₹49', demo_note: 'Orders in this demo arrive in about 10 minutes.',
+    }
   },
 })
 
@@ -429,7 +456,7 @@ const confirm = tool({
   run: ({ action_id }, ctx) => confirmAction(ctx, action_id),
 })
 
-export const TOOLS: ToolDef[] = [searchProducts, getProduct, listOrders, getOrder, verifyOrder, cancelItems, returnItem, addToCart, createTicket, paymentIssues, listTickets, confirm]
+export const TOOLS: ToolDef[] = [searchProducts, getProduct, listOrders, getOrder, verifyOrder, cancelItems, returnItem, addToCart, createTicket, paymentIssues, listTickets, deliveryEstimate, confirm]
 
 const allowed = (t: ToolDef, ctx: Pick<ToolContext, 'user'>) => t.who === 'all' || (t.who === 'user') === Boolean(ctx.user)
 

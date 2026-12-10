@@ -9,7 +9,7 @@ import { chatSchema, type ChatEvent, type ChatHistory, type Channel } from '../.
 import type { PersonaData } from '../../shared/seed/generate.ts'
 import { runTurn, type TurnResult } from '../lib/ai/agent.ts'
 import type { Message } from '../lib/ai/client.ts'
-import { systemPrompt, toModelHistory, type CustomerContext, type StoredMessage } from '../lib/ai/context.ts'
+import { systemPrompt, toModelHistory, withLanguageHint, type CustomerContext, type StoredMessage } from '../lib/ai/context.ts'
 import { buildChain, chainOptionsFromEnv } from '../lib/ai/providers.ts'
 import { hashIp, ist, runTool, toolSpecs, type ToolContext } from '../lib/ai/tools.ts'
 import { db } from '../lib/db.ts'
@@ -138,8 +138,8 @@ async function chat(req: Request): Promise<Response> {
         }
         const result: TurnResult = await runTurn({
           chain, simulateDown: opts.simulateDown,
-          systemFor: (p) => systemPrompt(p, input.channel, { ...customer, verifiedOrders: ctx.conversation.verifiedOrders }),
-          history: toModelHistory(rows),
+          systemFor: (p) => systemPrompt(p, input.channel, { ...customer, verifiedOrders: ctx.conversation.verifiedOrders }, new Date(), input.message),
+          history: withLanguageHint(toModelHistory(rows)),
           tools: toolSpecs(ctx),
           runTool: (call) => runTool(ctx, call),
           onEvent: send,

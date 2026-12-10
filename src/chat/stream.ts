@@ -34,6 +34,7 @@ const TOOL_STATUS: Record<string, string> = {
   confirm_action: 'On it…',
   payment_issues: 'Checking your payments…',
   list_tickets: 'Checking your tickets…',
+  delivery_estimate: 'Checking delivery times…',
 }
 
 /**
@@ -64,8 +65,10 @@ export function applyEvent(r: Reply, e: ChatEvent): Reply {
       return { ...r, products: mergeProducts(r.products, e.items) }
     case 'action':
       return { ...r, action: { id: e.id, summary: e.summary } }
+    case 'ticket':
+      return { ...r, ticketId: e.id }
     case 'done':
-      return { ...r, status: null, done: true, ticketId: e.ticketId ?? null }
+      return { ...r, status: null, done: true, ticketId: e.ticketId ?? r.ticketId }
     case 'error':
       return { ...r, status: null, done: true, error: e.message }
     default:

@@ -49,18 +49,21 @@ export default async (req: Request): Promise<Response> =>
       return json({ orders: rows.map((o) => ({ ...summary(o, now), items: o.items })) })
     }
 
-    const [orders, items] = (await sql.transaction([
+    const [orders, items, refunds] = (await sql.transaction([
       sql`SELECT * FROM orders WHERE id = ${id} AND user_id = ${user.id}`,
       sql`SELECT i.id, i.name, i.variant_label, i.qty, i.unit_price, i.status, p.slug, p.image, s.name AS seller_name
           FROM order_items i JOIN orders o ON o.id = i.order_id JOIN products p ON p.id = i.product_id JOIN sellers s ON s.id = p.seller_id
           WHERE i.order_id = ${id} AND o.user_id = ${user.id} ORDER BY i.id`,
-    ])) as [OrderRow[], Record<string, unknown>[]]
+      sql`SELECT r.id, r.item_id, r.amount, r.method, r.status, r.reason, r.created_at FROM refunds r JOIN orders o ON o.id = r.order_id
+          WHERE r.order_id = ${id} AND o.user_id = ${user.id} ORDER BY r.created_at, r.id`,
+    ])) as [OrderRow[], Record<string, unknown>[], Record<string, unknown>[]]
     // Someone else's order looks exactly like a missing one.
     if (!orders.length) throw new HttpError(404, 'Order not found')
     return json({
       order: {
         ...summary(orders[0], now),
         items: items.map((i) => ({ id: i.id, name: i.name, variantLabel: i.variant_label, qty: i.qty, unitPrice: i.unit_price, status: i.status, slug: i.slug, image: i.image, sellerName: i.seller_name })),
+        refunds: refunds.map((r) => ({ id: r.id, itemId: r.item_id, amount: r.amount, method: r.method, status: r.status, reason: r.reason, createdAt: r.created_at })),
       },
     })
   })

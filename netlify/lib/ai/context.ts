@@ -1,6 +1,7 @@
 // What Sylvie knows at the start of a reply: the shared prompt, the provider's overlay, and a
 // "This conversation" section with the customer's profile, recent conversations and open tickets.
 import type { Channel } from '../../../shared/chat.ts'
+import { detectLanguage, LANGUAGE_RULE, type Language } from '../../../shared/language.ts'
 import type { PersonaData } from '../../../shared/seed/generate.ts'
 import type { Message, ToolCall } from './client.ts'
 import { PROMPTS } from './prompts.gen.ts'
@@ -52,12 +53,14 @@ export function describeCustomer(c: CustomerContext): string {
   return lines.join('\n')
 }
 
-export function systemPrompt(provider: ProviderId, channel: Channel, customer: CustomerContext, now = new Date()): string {
+/** `latest` is the customer's newest message: its language decides the reply's (see shared/language.ts). */
+export function systemPrompt(provider: ProviderId, channel: Channel, customer: CustomerContext, now = new Date(), latest?: string): string {
   const time = now.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: 'numeric', minute: '2-digit' })
   return [
     PROMPTS.base,
     PROMPTS[provider] ?? '',
     `## This conversation\nNow: ${time} (India).\n${CHANNEL_NOTES[channel]}\n${describeCustomer(customer)}`,
+    latest === undefined ? '' : `## Language for this reply\n${LANGUAGE_RULE[detectLanguage(latest)]}`,
   ].filter(Boolean).join('\n\n')
 }
 
@@ -78,4 +81,18 @@ export function toModelHistory(rows: StoredMessage[], limit = 40): Message[] {
     else if (r.role === 'admin') out.push({ role: 'assistant', content: `(A ShopEazyyy team member wrote:) ${r.content}` })
   }
   return out
+}
+
+const HINT: Record<Language, string> = { english: 'Reply in English.', hinglish: 'Reply in Hinglish.', hindi: 'Reply in Hindi (Devanagari).' }
+
+/**
+ * Adds a short language hint to the latest customer message, in the copy sent to the model only.
+ * Small models follow the language of a long conversation over a rule at the top of the prompt.
+ */
+export function withLanguageHint(history: Message[]): Message[] {
+  const i = history.findLastIndex((m) => m.role === 'user')
+  if (i < 0) return history
+  const text = history[i].content
+  if (typeof text !== 'string') return history
+  return history.map((x, j) => (j === i ? { ...x, content: `${text}\n\n[${HINT[detectLanguage(text)]}]` } : x))
 }

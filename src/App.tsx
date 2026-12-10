@@ -6,6 +6,9 @@ import { ChatProvider } from './chat/ChatProvider.tsx'
 import { Layout } from './components/Layout.tsx'
 import { Account } from './pages/Account.tsx'
 import { Ask } from './pages/Ask.tsx'
+import { Invoice } from './pages/Invoice.tsx'
+import { Orders } from './pages/Orders.tsx'
+import { Ticket, Tickets } from './pages/Tickets.tsx'
 import { ForgotPassword } from './pages/auth/ForgotPassword.tsx'
 import { SignIn } from './pages/auth/SignIn.tsx'
 import { SignUp } from './pages/auth/SignUp.tsx'
@@ -44,7 +47,11 @@ export default function App() {
               <Route path="shop/:category" element={<Shop />} />
               <Route path="p/:slug" element={<Product />} />
               <Route path="checkout" element={<Checkout />} />
+              <Route path="orders" element={<Orders />} />
               <Route path="orders/:id" element={<Order />} />
+              <Route path="orders/:id/invoice" element={<Invoice />} />
+              <Route path="tickets" element={<Tickets />} />
+              <Route path="tickets/:id" element={<Ticket />} />
               <Route path="shops/:slug" element={<ShopPage />} />
               <Route path="sell" element={<SellerDashboard />} />
               <Route path="sell/listings/new" element={<ListingForm />} />

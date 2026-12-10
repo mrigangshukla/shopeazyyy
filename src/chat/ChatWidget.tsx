@@ -59,7 +59,7 @@ function ProductCard({ p, onOpen }: { p: ChatProduct; onOpen: () => void }) {
   )
 }
 
-function Message({ b, last, busy, onAnswer, onOpenProduct }: { b: Bubble; last: boolean; busy: boolean; onAnswer: (yes: boolean) => void; onOpenProduct: () => void }) {
+function Message({ b, last, busy, signedIn, onAnswer, onOpenProduct }: { b: Bubble; last: boolean; busy: boolean; signedIn: boolean; onAnswer: (yes: boolean) => void; onOpenProduct: () => void }) {
   if (b.role === 'customer') {
     return <div data-role="customer" className="ml-auto w-fit max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-md bg-ink px-3.5 py-2 text-sm text-paper">{b.text}</div>
   }
@@ -86,7 +86,12 @@ function Message({ b, last, busy, onAnswer, onOpenProduct }: { b: Bubble; last: 
           {r.products.map((p) => <ProductCard key={p.id} p={p} onOpen={onOpenProduct} />)}
         </div>
       )}
-      {r?.ticketId && <p className="text-xs text-neutral-600">Ticket <strong>{r.ticketId}</strong>: our team will reply in your account.</p>}
+      {r?.ticketId && (
+        <p className="text-xs text-neutral-600">
+          Ticket <strong>{r.ticketId}</strong>:{' '}
+          {signedIn ? <Link to={`/tickets/${r.ticketId}`} onClick={onOpenProduct} className="underline">our team will reply here</Link> : 'our team will look into it.'}
+        </p>
+      )}
       {r?.action && r.done && last && (
         <div className="flex gap-2">
           <button disabled={busy} onClick={() => onAnswer(true)} className="rounded-full bg-ink px-4 py-1.5 text-sm font-medium text-paper hover:bg-charcoal disabled:opacity-50">Yes, go ahead</button>
@@ -208,7 +213,7 @@ export function ChatWidget() {
         )}
         {bubbles.map((b, i) => (
           <Message
-            key={b.key} b={b} last={i === bubbles.length - 1} busy={busy} onOpenProduct={closeOnPhone}
+            key={b.key} b={b} last={i === bubbles.length - 1} busy={busy} signedIn={Boolean(user)} onOpenProduct={closeOnPhone}
             onAnswer={(yes) => void send(yes ? 'Yes, go ahead.' : "No, don't do that.")}
           />
         ))}
