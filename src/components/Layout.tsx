@@ -3,7 +3,6 @@ import { sized } from '../../shared/images.ts'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router'
 import { useAuth } from '../auth/context.ts'
 import { useCart } from '../cart/context.ts'
-import { useChat } from '../chat/context.ts'
 import { ChatWidget } from '../chat/ChatWidget.tsx'
 import { CartDrawer } from './CartDrawer.tsx'
 
@@ -15,16 +14,15 @@ const NAV = [
   { to: '/shop/home', label: 'Home' },
 ]
 
-/** Header search. "Ask AI" mode sends the question to Sylvie instead of the keyword search. */
+/** Header search. "Ask AI" mode opens Sylvie's results page instead of the keyword search. */
 function SearchBox({ onDone, className = '', id }: { onDone?: () => void; className?: string; id: string }) {
   const navigate = useNavigate()
-  const { send } = useChat()
   const [q, setQ] = useState('')
   const [ai, setAi] = useState(false)
   const submit = (e: FormEvent) => {
     e.preventDefault()
     if (!q.trim()) return
-    if (ai) void send(q.trim(), 'search')
+    if (ai) navigate(`/ask?q=${encodeURIComponent(q.trim())}`)
     else navigate(`/shop?q=${encodeURIComponent(q.trim())}`)
     setQ('')
     onDone?.()

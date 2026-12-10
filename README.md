@@ -46,6 +46,8 @@ Anyone signed in can open a shop at `/sell`, add listings (live immediately) and
 
 In the browser (`src/chat/`), the "Ask Sylvie" panel streams her replies, shows product cards with their badges, and turns a proposal into Yes/No buttons (they just send "yes"/"no", so the server's rule still applies). The header search has an "Ask AI" mode, and product and order pages have shortcuts that open the chat with a question started. The chat comes back after a reload; signing out forgets it.
 
+Voice calls (`src/voice/`) use the browser's own speech APIs (Chrome and Edge), so they need no extra service: speech recognition turns the customer's words into text, the message goes through the same chat with Sylvie's voice style (short, no lists), and speech synthesis reads her reply one sentence at a time as it streams in. The microphone is off while she speaks, so she doesn't hear herself; tapping the screen stops her. Captions show both sides, and the call stays in the chat afterwards.
+
 For testing, `AI_FORCE_PROVIDER=groq` uses only one provider and `AI_SIMULATE_DOWN=gemini` pretends a provider is out of quota.
 
 See [PLAN.md](PLAN.md) for the full plan.

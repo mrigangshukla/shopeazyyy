@@ -5,6 +5,7 @@ import { CartProvider } from './cart/CartProvider.tsx'
 import { ChatProvider } from './chat/ChatProvider.tsx'
 import { Layout } from './components/Layout.tsx'
 import { Account } from './pages/Account.tsx'
+import { Ask } from './pages/Ask.tsx'
 import { ForgotPassword } from './pages/auth/ForgotPassword.tsx'
 import { SignIn } from './pages/auth/SignIn.tsx'
 import { SignUp } from './pages/auth/SignUp.tsx'
@@ -39,6 +40,7 @@ export default function App() {
             <Route element={<Layout />}>
               <Route index element={<Home />} />
               <Route path="shop" element={<Shop />} />
+              <Route path="ask" element={<Ask />} />
               <Route path="shop/:category" element={<Shop />} />
               <Route path="p/:slug" element={<Product />} />
               <Route path="checkout" element={<Checkout />} />

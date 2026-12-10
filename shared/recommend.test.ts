@@ -20,7 +20,7 @@ describe('rank', () => {
   it('prefers the cheaper of two otherwise equal products and says why', () => {
     const [first] = rank([{ ...base, id: 'A' }, { ...base, id: 'B', price: 700 }])
     expect(first.id).toBe('B')
-    expect(first.why).toContain('₹300 below similar hoodies')
+    expect(first.why).toContain('₹300 below the typical hoodie price')
   })
   it('puts sold-out products last', () => {
     const r = rank([{ ...base, id: 'A', inStock: false, rating: 5, reviewCount: 500 }, { ...base, id: 'B' }])

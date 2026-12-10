@@ -19,7 +19,7 @@ export interface CustomerContext {
 const CHANNEL_NOTES: Record<Channel, string> = {
   chat: 'Channel: the chat window. Light formatting is fine.',
   voice: 'Channel: a voice call. Your words are spoken aloud: no markdown, lists, links or emojis (prices like ₹1,299 are read out fine); keep each reply to one or two short sentences.',
-  search: 'Channel: the "Ask AI" search bar. The customer wants products: search right away, then answer in one or two lines: the Best pick and why, and the Picked-for-you product if there is one. The cards show the details.',
+  search: 'Channel: the "Ask AI" search bar, shown on a results page with large product cards. The customer wants products: search right away (limit 6), then answer in one or two lines: the Best pick and why, and the Picked-for-you product if there is one. The cards show the details.',
 }
 
 export function describeCustomer(c: CustomerContext): string {
@@ -44,7 +44,7 @@ export function describeCustomer(c: CustomerContext): string {
       s.gifting ? 'often buys gifts' : '',
     ].filter(Boolean)
     if (bits.length) lines.push(`Shopping profile: ${bits.join('; ')}.`)
-    lines.push(`Prefers ${p.communication.language === 'hinglish' ? 'Hinglish' : 'English'} and ${p.communication.reply_length} replies.`)
+    lines.push(`Often writes in ${p.communication.language === 'hinglish' ? 'Hinglish' : 'English'} (reply in the language of their latest message, not this). Likes ${p.communication.reply_length} replies.`)
     if (p.support.frustration_flags.length) lines.push(`Be extra careful: ${p.support.frustration_flags.join('; ')}.`)
   }
   if (c.recent.length) lines.push(`Recent conversations:\n${c.recent.map((r) => `- ${r.when} (${r.channel}): ${r.summary}`).join('\n')}`)

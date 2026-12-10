@@ -93,12 +93,40 @@ function wordsForCard(c: CardRow & { why?: string[] }) {
   }
 }
 
-const STOP = new Set(['a', 'an', 'the', 'for', 'and', 'or', 'with', 'of', 'in', 'to', 'me', 'my', 'some', 'good', 'best', 'cheap', 'under', 'below', 'above', 'show', 'find', 'want', 'need', 'buy', 'chahiye', 'mujhe', 'koi', 'acha', 'accha', 'wala', 'wali'])
+const STOP = new Set(['a', 'an', 'the', 'for', 'and', 'or', 'with', 'of', 'in', 'to', 'me', 'my', 'some', 'good', 'best', 'cheap', 'under', 'below', 'above', 'show', 'find', 'want', 'need', 'buy', 'chahiye', 'mujhe', 'koi', 'acha', 'accha', 'wala', 'wali', 'wale', 'achhe', 'achha', 'acche', 'dikhao', 'dikha', 'batao', 'sasta', 'sasti', 'saste'])
 /** Search words, roughly singular ("shoes" → "sho", "dresses" → "dress") so ILIKE matches both. */
 export function searchWords(q: string): string[] {
   return [...new Set(q.toLowerCase().replace(/[^\p{L}\p{N}\s-]/gu, ' ').split(/\s+/)
     .filter((w) => w.length > 1 && !STOP.has(w))
     .map((w) => (w.length > 4 ? w.replace(/(es|s)$/, '') : w)))].slice(0, 6)
+}
+
+// Words shoppers use for the same kind of product (as stems: searchWords cuts a plural "s"/"es").
+const SAME_THING = [
+  ['earbud', 'earphon', 'headphon', 'neckband', 'headset', 'tws'],
+  ['sho', 'shoe', 'sneaker', 'trainer'],
+  ['t-shirt', 'tshirt', 'tee'],
+  ['sandal', 'chappal', 'slipper', 'flip-flop'],
+  ['trouser', 'pant', 'chino'],
+  ['saree', 'sari'],
+  ['perfume', 'parfum', 'fragrance', 'scent'],
+  ['kurta', 'kurti'],
+  ['jean', 'denim'],
+  ['watch', 'smartwatch'],
+]
+
+/** A search word and the other words that mean the same kind of product. */
+export function alternatives(word: string): string[] {
+  return SAME_THING.find((g) => g.includes(word)) ?? [word]
+}
+
+/**
+ * How much a matched word counts when nothing matches every word: a product word (one with
+ * other names, like earbuds or shoes) counts double, so "wireless earbuds" prefers earphones over a
+ * wireless mouse, and "running shoes for a beginner" prefers running shoes over any shoe.
+ */
+export function wordWeight(word: string): number {
+  return alternatives(word).length > 1 ? 2 : 1
 }
 
 const tasteOf = (p: PersonaData | null): Taste | undefined =>
@@ -130,23 +158,33 @@ const searchProducts = tool({
     const p = (v: unknown) => { params.push(v); return `$${params.length}` }
     if (a.color) conds.push(`EXISTS (SELECT 1 FROM variants x WHERE x.product_id = p.id AND NOT x.retired AND lower(x.color) = lower(${p(a.color.trim())}))`)
     if (a.size) conds.push(`EXISTS (SELECT 1 FROM variants x WHERE x.product_id = p.id AND NOT x.retired AND lower(coalesce(x.size, x.option)) = lower(${p(a.size.trim())}))`)
+    // One condition per word, matching the word or another word for the same kind of product.
     const words = searchWords(a.query ?? '')
-    const wordConds = words.map((w) => {
-      const n = p(`%${w.replace(/[\\%_]/g, (c) => `\\${c}`)}%`)
-      return `(p.name ILIKE ${n} OR p.brand ILIKE ${n} OR p.type ILIKE ${n} OR array_to_string(p.tags, ' ') ILIKE ${n} OR cat.name ILIKE ${n})`
-    })
-    const query = (joiner: string) => ctx.sql.query(
+    const wordConds = words.map((w) => `(${alternatives(w).map((alt) => {
+      const n = p(`%${alt.replace(/[\\%_]/g, (c) => `\\${c}`)}%`)
+      return `p.name ILIKE ${n} OR p.brand ILIKE ${n} OR p.type ILIKE ${n} OR array_to_string(p.tags, ' ') ILIKE ${n} OR cat.name ILIKE ${n}`
+    }).join(' OR ')})`)
+    // Weighted count of the words a product matches (all of them, or the best partial match).
+    const hits = wordConds.length ? wordConds.map((c, i) => `(CASE WHEN ${c} THEN ${wordWeight(words[i])} ELSE 0 END)`).join(' + ') : '0'
+    const query = (all: boolean) => ctx.sql.query(
       `WITH ${CARD_CTES},
          pm AS (SELECT type, percentile_cont(0.5) WITHIN GROUP (ORDER BY price)::int AS median FROM products WHERE listed GROUP BY type)
-       SELECT ${CARD_COLUMNS}, p.sales_count, coalesce(pm.median, p.price) AS peer_median
+       SELECT ${CARD_COLUMNS}, p.sales_count, coalesce(pm.median, p.price) AS peer_median, ${hits} AS hits
        ${CARD_JOINS} JOIN categories cat ON cat.id = p.category_id LEFT JOIN pm ON pm.type = p.type
-       WHERE ${[...conds, ...(wordConds.length ? [`(${wordConds.join(joiner)})`] : [])].join(' AND ')}
-       ORDER BY ${WEIGHTED_RATING} DESC, p.id LIMIT 60`,
+       WHERE ${[...conds, ...(wordConds.length ? [all ? wordConds.join(' AND ') : `(${hits}) > 0`] : [])].join(' AND ')}
+       ORDER BY hits DESC, ${WEIGHTED_RATING} DESC, p.id LIMIT 60`,
       params,
-    ) as unknown as Promise<(CardRow & { sales_count: number; peer_median: number })[]>
-    let rows = await query(' AND ')
+    ) as unknown as Promise<(CardRow & { sales_count: number; peer_median: number; hits: number })[]>
+    let rows = await query(true)
     let loose = false
-    if (!rows.length && wordConds.length > 1) { rows = await query(' OR '); loose = true }
+    if (rows.length < 3 && wordConds.length > 1) {
+      // Few or no products match every word: add those that match the most of them (weighted).
+      const exact = new Set(rows.map((r) => r.id))
+      const partial = (await query(false)).filter((r) => !exact.has(r.id))
+      const best = Number(partial[0]?.hits)
+      rows = [...rows, ...partial.filter((r) => Number(r.hits) === best)]
+      loose = exact.size === 0
+    }
     if (!rows.length) return { results: [], note: 'Nothing matched. Try fewer filters or other words, or suggest a nearby category.' }
 
     const taste = tasteOf(ctx.persona)
@@ -161,7 +199,7 @@ const searchProducts = tool({
     ctx.emit({ type: 'products', items: ranked.map((r) => ({ ...toCard(r), why: r.why, badges: marks.get(r.id) ?? [] })) })
     return {
       results: ranked.map((r) => ({ ...wordsForCard(r), ...(marks.has(r.id) ? { badge: marks.get(r.id)!.map((b) => (b === 'best_pick' ? 'Best pick' : 'Picked for you')).join(' + ') } : {}) })),
-      ...(loose ? { note: 'No product matched every word, so these match some of them. Say so.' } : {}),
+      ...(loose ? { note: `No product matched every word of "${a.query}", so these are the closest. Say so plainly, then offer these.` } : {}),
       shown_to_customer: 'These appear as product cards under your message, so keep your text short. Lead with the "Best pick" and why; if one is marked "Picked for you", mention it too, saying it suits their taste (without listing their profile).',
     }
   },
