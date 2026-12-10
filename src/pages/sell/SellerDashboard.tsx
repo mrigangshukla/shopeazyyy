@@ -8,6 +8,7 @@ import { api } from '../../lib/api.ts'
 import { formatINR } from '../../lib/format.ts'
 import { useApi } from '../../lib/useApi.ts'
 import { ShopForm } from './ShopForm.tsx'
+import { useTitle } from '../../lib/title.ts'
 
 interface Dashboard { shop: SellerShop | null; listings: SellerListing[]; orders: SellerOrderLine[]; earnings: Earnings }
 
@@ -22,6 +23,7 @@ type Tab = (typeof TABS)[number]['id']
 const STATUS: Record<string, string> = { placed: 'Placed', shipped: 'Shipped', out_for_delivery: 'Out for delivery', delivered: 'Delivered', cancelled: 'Cancelled' }
 
 export function SellerDashboard() {
+  useTitle('Seller dashboard')
   const { user, loading } = useAuth()
   if (loading) return <div className="mx-auto max-w-6xl px-4 py-16 text-neutral-500">Loading…</div>
   if (!user) return <Navigate to="/signin?next=/sell" replace />

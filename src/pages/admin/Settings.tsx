@@ -4,11 +4,13 @@ import { api, ApiError } from '../../lib/api.ts'
 import { useApi } from '../../lib/useApi.ts'
 import { btn, btnDark, when } from './format.ts'
 import { Card } from './ui.tsx'
+import { useTitle } from '../../lib/title.ts'
 
 interface Ai { force: string | null; simulateDown: string[] }
 interface Data { ai: Ai; updatedAt: string | null; cooling: { provider: string; model: string; until: string }[]; providers: { id: string; label: string; models: string[]; hasKey: boolean }[] }
 
 export function Settings() {
+  useTitle('Settings · Admin')
   const { data, error, refetch } = useApi<Data>('admin/settings')
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)

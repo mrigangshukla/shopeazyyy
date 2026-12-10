@@ -6,6 +6,7 @@ import { useAuth } from '../auth/context.ts'
 import { formatINR } from '../lib/format.ts'
 import { date, STATUS_TEXT, type OrderStatus, type OrderSummary } from '../lib/orders.ts'
 import { useApi } from '../lib/useApi.ts'
+import { useTitle } from '../lib/title.ts'
 
 const FILTERS = [
   { id: 'all', label: 'All' },
@@ -26,6 +27,7 @@ const CHIP: Record<OrderStatus, string> = {
 }
 
 export function Orders() {
+  useTitle('My orders')
   const { user, loading: authLoading } = useAuth()
   const { data, error, loading } = useApi<{ orders: OrderSummary[] }>(user ? 'orders' : null)
   const [filter, setFilter] = useState<Filter>('all')

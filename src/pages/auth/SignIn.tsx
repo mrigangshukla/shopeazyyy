@@ -5,6 +5,7 @@ import { Button, Field, FormError } from '../../components/Field.tsx'
 import { ApiError } from '../../lib/api.ts'
 import { AuthShell } from './AuthShell.tsx'
 import { safeNext } from './next.ts'
+import { useTitle } from '../../lib/title.ts'
 
 // Shared demo logins; their data resets every night at 03:00 IST.
 const DEMO = [
@@ -15,6 +16,7 @@ const DEMO = [
 const DEMO_PASSWORD = 'demo1234'
 
 export function SignIn() {
+  useTitle('Sign in')
   const { signIn } = useAuth()
   const navigate = useNavigate()
   const [params] = useSearchParams()

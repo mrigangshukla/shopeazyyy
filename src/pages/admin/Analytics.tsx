@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useApi } from '../../lib/useApi.ts'
 import { Card } from './ui.tsx'
+import { useTitle } from '../../lib/title.ts'
 
 interface Data {
   days: number
@@ -36,6 +37,7 @@ function Stat({ label, value, note }: { label: string; value: string; note?: str
 }
 
 export function Analytics() {
+  useTitle('Analytics · Admin')
   const [days, setDays] = useState(30)
   const { data, error } = useApi<Data>(`admin/analytics?days=${days}`)
   const [table, setTable] = useState(false)

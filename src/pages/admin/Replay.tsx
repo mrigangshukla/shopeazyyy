@@ -7,6 +7,7 @@ import { useApi } from '../../lib/useApi.ts'
 import { Attempts, type Attempt } from './Calls.tsx'
 import { outcomeTone, when } from './format.ts'
 import { Card, Chip } from './ui.tsx'
+import { useTitle } from '../../lib/title.ts'
 
 interface Msg { id: number; role: string; content: string; tool_calls: { id: string; function: { name: string; arguments: string } }[] | null; tool_call_id: string | null; provider: string | null; model: string | null; turn_id: number | null; created_at: string }
 interface TurnRow { id: number; created_at: string; provider: string | null; model: string | null; fallback_reason: string | null; tools: string[]; latency_ms: number | null; outcome: string; attempts: Attempt[] }
@@ -22,6 +23,7 @@ const pretty = (s: string) => {
 
 export function Replay() {
   const { id } = useParams()
+  useTitle('Conversation replay · Admin')
   const { data, error } = useApi<Data>(`admin/conversations/${id}`)
   if (error) return <p className="text-red-700">{error.message}</p>
   if (!data) return <p className="text-neutral-500">Loading…</p>

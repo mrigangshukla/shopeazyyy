@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { sized } from '../../../shared/images.ts'
 import { FREE_DELIVERY_THRESHOLD } from '../../../shared/orders.ts'
@@ -12,6 +12,7 @@ import { WriteReview } from './WriteReview.tsx'
 import { api } from '../../lib/api.ts'
 import { formatINR } from '../../lib/format.ts'
 import { useApi } from '../../lib/useApi.ts'
+import { useTitle } from '../../lib/title.ts'
 import { NotFound } from '../NotFound.tsx'
 import { dimensions, findVariant, initialSelection, isAvailable, type Dim, type Selection } from './variants.ts'
 
@@ -45,12 +46,7 @@ function ProductView({ p }: { p: ProductDetail }) {
   const [params] = useSearchParams()
   const justListed = params.get('listed') === '1'
 
-  useEffect(() => {
-    document.title = `${p.name} · ShopEazyyy`
-    return () => {
-      document.title = 'ShopEazyyy'
-    }
-  }, [p.name])
+  useTitle(p.name)
 
   const go = async (mode: 'add' | 'buy') => {
     if (!variant) return setMsg(`Choose a ${DIM_LABEL[missing?.dim ?? 'size'].toLowerCase()} first.`)

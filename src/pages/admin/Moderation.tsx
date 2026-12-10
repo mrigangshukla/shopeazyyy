@@ -5,6 +5,7 @@ import { api, ApiError } from '../../lib/api.ts'
 import { useApi } from '../../lib/useApi.ts'
 import { btn, btnDark, when } from './format.ts'
 import { Card, Chip } from './ui.tsx'
+import { useTitle } from '../../lib/title.ts'
 
 interface Photo { id: string; kind: string; url: string; reports: number; hidden: boolean; created_at: string; username: string | null; reasons: string[] | null }
 interface Listing { id: string; name: string; slug: string; image: string; price: number; hidden: boolean; paused: boolean; seller: string; is_seed: boolean }
@@ -94,6 +95,7 @@ function Listings() {
 }
 
 export function Moderation() {
+  useTitle('Moderation · Admin')
   return (
     <div className="space-y-6">
       <h1 className="font-serif text-2xl">Moderation</h1>

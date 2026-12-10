@@ -1,8 +1,10 @@
 import { Link } from 'react-router'
 import { AuthShell } from './AuthShell.tsx'
+import { useTitle } from '../../lib/title.ts'
 
 /** No emails are sent, so forgotten passwords are reset by the store admin. */
 export function ForgotPassword() {
+  useTitle('Forgot password')
   return (
     <AuthShell
       title="Forgot your password?"

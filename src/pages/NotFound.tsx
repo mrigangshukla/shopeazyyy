@@ -1,6 +1,8 @@
 import { Link } from 'react-router'
+import { useTitle } from '../lib/title.ts'
 
 export function NotFound() {
+  useTitle('Page not found')
   return (
     <div className="mx-auto flex max-w-xl flex-col items-start px-4 py-24 sm:px-6">
       <p className="text-xs uppercase tracking-[0.3em] text-saffron">404</p>

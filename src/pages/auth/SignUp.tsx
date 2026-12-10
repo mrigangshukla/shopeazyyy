@@ -6,8 +6,10 @@ import { Button, Field, FormError } from '../../components/Field.tsx'
 import { ApiError } from '../../lib/api.ts'
 import { AuthShell } from './AuthShell.tsx'
 import { safeNext } from './next.ts'
+import { useTitle } from '../../lib/title.ts'
 
 export function SignUp() {
+  useTitle('Create an account')
   const { signUp } = useAuth()
   const navigate = useNavigate()
   const [params] = useSearchParams()

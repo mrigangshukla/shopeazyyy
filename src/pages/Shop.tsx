@@ -5,6 +5,7 @@ import { ProductGrid } from '../components/shop.tsx'
 import { formatINR } from '../lib/format.ts'
 import { useApi } from '../lib/useApi.ts'
 import { STORE_CATEGORIES as CATEGORIES } from '../../shared/market.ts'
+import { useTitle } from '../lib/title.ts'
 
 
 const PRICE_BANDS: { label: string; min?: number; max?: number }[] = [
@@ -29,6 +30,7 @@ export function Shop() {
   const { data, loading, error } = useApi<ProductList>(`catalog/products?${query}`)
   const [drawer, setDrawer] = useState(false)
   const catName = CATEGORIES.find((c) => c.id === filters.category)?.name
+  useTitle(catName ?? 'Shop')
 
   // Update the URL (the source of truth); category lives in the path, the rest in the query.
   const update = (patch: Partial<Filters>) => {

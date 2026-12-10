@@ -8,6 +8,7 @@ import { ReplyText } from '../chat/ChatWidget.tsx'
 import { useChat } from '../chat/context.ts'
 import { applyEvent, BADGE_TEXT, emptyReply, type ChatProduct, type Reply } from '../chat/stream.ts'
 import { CardSkeleton, Price, ProductCard, Stars } from '../components/shop.tsx'
+import { useTitle } from '../lib/title.ts'
 
 /** Finished answers, so going back to a results page doesn't ask Sylvie again. */
 const answered = new Map<string, Reply>()
@@ -44,6 +45,7 @@ function Feature({ p }: { p: ChatProduct }) {
 }
 
 export function Ask() {
+  useTitle('Ask Sylvie')
   const [params] = useSearchParams()
   const q = (params.get('q') ?? '').trim()
   const navigate = useNavigate()

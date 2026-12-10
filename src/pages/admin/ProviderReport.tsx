@@ -3,6 +3,7 @@
 import report from './provider-report.json'
 import { Card, Chip } from './ui.tsx'
 import { when } from './format.ts'
+import { useTitle } from '../../lib/title.ts'
 
 interface Tally { pass: number; total: number }
 interface Model {
@@ -16,6 +17,7 @@ const pct = (t?: Tally) => (t && t.total ? `${Math.round((t.pass / t.total) * 10
 const tone = (t?: Tally, bar = data.passMark) => (!t || !t.total ? 'grey' : t.pass / t.total >= bar ? 'green' : t.pass / t.total >= 0.6 ? 'amber' : 'red') as 'green' | 'amber' | 'red' | 'grey'
 
 export function ProviderReport() {
+  useTitle('Provider report · Admin')
   return (
     <div className="space-y-6">
       <div>

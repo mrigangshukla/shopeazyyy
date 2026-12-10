@@ -1,4 +1,7 @@
+import { useTitle } from '../lib/title.ts'
+
 export function Privacy() {
+  useTitle('Privacy')
   return (
     <article className="mx-auto max-w-2xl px-4 py-14 sm:px-6">
       <p className="text-xs uppercase tracking-[0.3em] text-saffron">Privacy</p>

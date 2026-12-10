@@ -6,8 +6,10 @@ import { Button, Field, FormError } from '../components/Field.tsx'
 import { ImagePicker } from '../components/ImagePicker.tsx'
 import { api, ApiError } from '../lib/api.ts'
 import { formatINR } from '../lib/format.ts'
+import { useTitle } from '../lib/title.ts'
 
 export function Account() {
+  useTitle('Your account')
   const { user, loading, signOut } = useAuth()
   const navigate = useNavigate()
   if (loading) return <div className="mx-auto max-w-3xl px-4 py-16 text-neutral-500">Loading…</div>

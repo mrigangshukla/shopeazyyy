@@ -9,10 +9,12 @@ import { useApi } from '../lib/useApi.ts'
 import { NotFound } from './NotFound.tsx'
 import { AskSylvie } from '../chat/AskSylvie.tsx'
 import { ExchangeForm } from '../components/ExchangeForm.tsx'
+import { useTitle } from '../lib/title.ts'
 
 export function Order() {
   const { user, loading: authLoading } = useAuth()
   const { id } = useParams()
+  useTitle(id ? `Order ${id}` : 'Order')
   const [params] = useSearchParams()
   const { data, error, loading, refetch } = useApi<{ order: OrderData }>(user ? `orders/${id}` : null)
   const o = data?.order

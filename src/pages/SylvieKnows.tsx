@@ -8,12 +8,14 @@ import { api, ApiError } from '../lib/api.ts'
 import { formatINR } from '../lib/format.ts'
 import { date } from '../lib/orders.ts'
 import { useApi } from '../lib/useApi.ts'
+import { useTitle } from '../lib/title.ts'
 
 interface PersonaResponse { persona: PersonaData | null; updatedAt: string | null; learning: boolean; recent: { channel: string; summary: string; at: string }[] }
 
 const input = 'rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm'
 
 export function SylvieKnows() {
+  useTitle('What Sylvie knows about you')
   const { user, loading: authLoading } = useAuth()
   const { data, error, refetch } = useApi<PersonaResponse>(user ? 'persona' : null)
   // Kept here: the editor below starts afresh after each save, and the note must survive that.

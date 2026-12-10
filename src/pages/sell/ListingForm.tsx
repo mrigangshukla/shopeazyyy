@@ -7,6 +7,7 @@ import { ImagePicker } from '../../components/ImagePicker.tsx'
 import { api, ApiError } from '../../lib/api.ts'
 import { formatINR } from '../../lib/format.ts'
 import { useApi } from '../../lib/useApi.ts'
+import { useTitle } from '../../lib/title.ts'
 
 interface VariantRow { key: string; id?: string; color: string; size: string; option: string; priceDelta: string; stock: string }
 interface Loaded {
@@ -21,6 +22,7 @@ const blankVariant = (): VariantRow => ({ key: `n${++keySeq}`, color: '', size: 
 export function ListingForm() {
   const { user, loading } = useAuth()
   const { id } = useParams()
+  useTitle(id ? 'Edit listing' : 'New listing')
   const existing = useApi<{ listing: Loaded }>(user && id ? `seller/listings/${id}` : null)
   if (loading) return null
   if (!user) return <Navigate to="/signin?next=/sell" replace />

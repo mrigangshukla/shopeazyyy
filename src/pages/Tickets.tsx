@@ -6,6 +6,7 @@ import { api, ApiError } from '../lib/api.ts'
 import { time } from '../lib/orders.ts'
 import { useApi } from '../lib/useApi.ts'
 import { NotFound } from './NotFound.tsx'
+import { useTitle } from '../lib/title.ts'
 
 type Status = 'open' | 'answered' | 'closed'
 interface TicketSummary { id: string; subject: string; status: Status; priority: string; orderId: string | null; createdAt: string; updatedAt: string; lastFrom: 'sylvie' | 'customer' | 'team' }
@@ -26,6 +27,7 @@ function useSignedIn(next: string) {
 }
 
 export function Tickets() {
+  useTitle('My tickets')
   const { user, loading, redirect } = useSignedIn('/tickets')
   const { data, error } = useApi<{ tickets: TicketSummary[] }>(user ? 'tickets' : null)
   if (loading) return null
@@ -65,6 +67,7 @@ const AUTHOR = { sylvie: 'Sylvie (summary)', customer: 'You', team: 'ShopEazyyy 
 
 export function Ticket() {
   const { id } = useParams()
+  useTitle(id ? `Ticket ${id}` : 'Ticket')
   const { user, loading, redirect } = useSignedIn(`/tickets/${id}`)
   const { data, error } = useApi<{ ticket: TicketData }>(user ? `tickets/${id}` : null)
   const [ticket, setTicket] = useState<TicketData | null>(null)
@@ -143,6 +146,7 @@ export function Ticket() {
 
 /** /tickets/lookup: someone who can't sign in opens their password-reset ticket with its number and PIN. */
 export function TicketLookup() {
+  useTitle('Look up a ticket')
   const [id, setId] = useState('')
   const [pin, setPin] = useState('')
   const [ticket, setTicket] = useState<Omit<TicketData, 'conversationId'> | null>(null)
