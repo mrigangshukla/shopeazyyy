@@ -56,10 +56,20 @@ Customers see their orders at `/orders` (with refunds and a printable invoice at
 
 Delivered items can be exchanged for another size or colour of the same product at the same price, on the order page or through Sylvie (same 7-day rule as returns; `netlify/lib/exchange.ts`). The new one is reserved straight away; in the demo the old one counts as collected 3 minutes later and goes back into stock.
 
+## Admin
+
+`/admin` is behind one shared password (`ADMIN_PASSWORD`, 12+ characters; 5 wrong tries lock that IP out for 15 minutes) and opens a 12-hour session. It has:
+
+- **Calls**: the last 24 hours (replies, how many fell back, failures, average reply time, who answered) and the call log: every Sylvie reply with each AI tried, why it fell back, the tools used and the time taken.
+- **Replay** of any conversation: messages, each tool call with its arguments and result, the AIs tried for each reply, and the actions Sylvie proposed.
+- **Tickets**: reply as the team (the customer sees it under My tickets and Sylvie can read it), or reply and close.
+- **Customers**: what Sylvie knows about them, their orders (with "Next step now" to move an order along), tickets and chats. Emails are always masked.
+- **Switches & stock**: force one AI provider, pretend providers are out of quota, restock everything.
+
 ## What Sylvie knows about a customer
 
 Each signed-in customer has a persona (sizes, taste, budget, how they like replies, past issues) that Sylvie reads at the start of every chat. Every 15 minutes a scheduled function (`netlify/functions/persona-update.ts`) reads chats that have been quiet for 10 minutes, asks a model (Groq first, so it doesn't use the chat's Gemini quota) for new facts and a one-line summary, and merges them (`shared/persona.ts`: short lists, no facts about health, religion, caste, politics, money troubles or ID details; the language comes from what the customer actually wrote). Customers see and edit it at `/account/sylvie`, can pause learning, or clear it. To run the job once against the dev database: `npm run dev:persona -- --now`.
 
-For testing, `AI_FORCE_PROVIDER=groq` uses only one provider and `AI_SIMULATE_DOWN=gemini` pretends a provider is out of quota.
+The admin page's switches use only one provider or pretend one is out of quota, to show the fallback working; `AI_FORCE_PROVIDER=groq` and `AI_SIMULATE_DOWN=gemini` do the same from env vars.
 
 See [PLAN.md](PLAN.md) for the full plan.

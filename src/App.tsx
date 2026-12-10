@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router'
 import { AuthProvider } from './auth/AuthContext.tsx'
 import { CartProvider } from './cart/CartProvider.tsx'
@@ -10,6 +10,9 @@ import { Invoice } from './pages/Invoice.tsx'
 import { Orders } from './pages/Orders.tsx'
 import { Ticket, Tickets } from './pages/Tickets.tsx'
 import { SylvieKnows } from './pages/SylvieKnows.tsx'
+
+// Admin pages load only when /admin is opened, so shoppers never download them.
+const AdminApp = lazy(() => import('./pages/admin/AdminApp.tsx'))
 import { ForgotPassword } from './pages/auth/ForgotPassword.tsx'
 import { SignIn } from './pages/auth/SignIn.tsx'
 import { SignUp } from './pages/auth/SignUp.tsx'
@@ -41,6 +44,7 @@ export default function App() {
         <CartProvider>
           <ChatProvider>
           <Routes>
+            <Route path="admin/*" element={<Suspense fallback={null}><AdminApp /></Suspense>} />
             <Route element={<Layout />}>
               <Route index element={<Home />} />
               <Route path="shop" element={<Shop />} />
