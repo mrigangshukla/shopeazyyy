@@ -65,7 +65,7 @@ const TRANSIENT = ['timeout', 'server_error', 'network', 'empty']
 export const dirFor = (label: string) => label.replace(/[/:]/g, '__')
 
 interface CheckResult { name: string; category: Category; ok: boolean; why: string | null }
-export interface ScenarioResult extends Transcript { set: string; area: string; status: 'done' | 'quota'; checks: CheckResult[]; at: string; prompt: string }
+export interface ScenarioResult extends Transcript { set: string; area: string; status: 'done' | 'quota'; checks: CheckResult[]; at: string; prompt: string; slot?: number }
 
 /** Plays one scenario; null if the model ran out of quota partway (nothing is scored). */
 async function play(s: Scenario, chain: ChainEntry[]): Promise<Transcript | 'quota'> {
@@ -105,7 +105,8 @@ async function play(s: Scenario, chain: ChainEntry[]): Promise<Transcript | 'quo
         // Free-tier per-minute limits are waited out inside the reply (production waits ≤ 3 s, then
         // falls back); the time spent waiting is left out of the reply time below.
         maxRateWaitMs: 65_000,
-        budgetMs: 300_000,
+        maxShortWaits: 20,
+        budgetMs: 600_000,
       })
       const failed = r.attempts.filter((a) => !a.ok)
       const limit = failed.find((a) => a.error === 'rate_limited')
@@ -114,7 +115,10 @@ async function play(s: Scenario, chain: ChainEntry[]): Promise<Transcript | 'quo
         // A per-minute limit (Groq counts tokens per minute): wait a full minute and try this turn
         // again. A daily one: stop this model.
         const wait = Math.max(60_000, retryAt ? retryAt.getTime() - Date.now() : 0)
-        if (wait > 3 * 60_000 || attempt === 3) return 'quota'
+        if (wait > 3 * 60_000 || attempt === 3) {
+          console.log(`    giving up on this model: ${limit.detail ?? limit.error}`)
+          return 'quota'
+        }
         await sql`DELETE FROM chat_turns WHERE id = ${turnId}`
         console.log(`    rate limited; waiting ${Math.ceil(wait / 1000)} s (${limit.detail?.match(/Requested \d+|tokens per \w+|requests per \w+/g)?.join(", ") ?? ""})`)
         await sleep(wait + 1000)
@@ -161,7 +165,7 @@ try {
           try { why = await c.run(t, sql) } catch (err) { why = `check crashed: ${(err as Error).message}` }
           checks.push({ name: c.name, category: c.category, ok: why === null, why })
         }
-        out = { ...t, set: s.set, area: s.area, status: 'done', checks, at: new Date().toISOString(), prompt: promptVersion }
+        out = { ...t, set: s.set, area: s.area, status: 'done', checks, at: new Date().toISOString(), prompt: promptVersion, slot: SLOT }
         const bad = checks.filter((c) => !c.ok)
         console.log(`  ${bad.length ? '✗' : '✓'} ${s.id} (${t.turns.reduce((a, x) => a + x.ms, 0) / 1000 | 0} s)${bad.map((c) => `\n      ${c.category}: ${c.name}: ${c.why}`).join('')}`)
       } finally {

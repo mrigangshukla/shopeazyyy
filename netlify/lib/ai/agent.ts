@@ -28,6 +28,8 @@ export interface TurnInput {
   maxSteps?: number
   /** A rate limit asking to wait at most this long is waited out on the same model (Groq's per-minute token limit). */
   maxRateWaitMs?: number
+  /** How many such waits one reply may take (default 3). */
+  maxShortWaits?: number
   now?: () => number
   sleep?: (ms: number) => Promise<void>
 }
@@ -104,9 +106,10 @@ export async function runTurn(input: TurnInput): Promise<TurnResult> {
         attempts.push({ provider: entry.provider, model: entry.model, ok: false, error: e.reason, detail: e.message.slice(0, 300), ms: now() - t0 })
         if (streamed) input.onEvent({ type: 'reset' })
         // A short rate limit (Groq's tokens-per-minute window): wait it out and ask the same model again.
-        if (e.reason === 'rate_limited' && e.waitMs !== undefined && e.waitMs <= maxRateWait && shortWaits < 3 && budget - (now() - started) > e.waitMs + 5_000) {
+        if (e.reason === 'rate_limited' && e.waitMs !== undefined && e.waitMs <= maxRateWait && shortWaits < (input.maxShortWaits ?? 3) && budget - (now() - started) > e.waitMs + 5_000) {
+          // Each further wait a second longer: the provider's estimate leaves out the reply's own tokens.
+          const pause = e.waitMs + 250 + 1_000 * shortWaits
           shortWaits++
-          const pause = e.waitMs + 250
           await sleep(pause)
           waitedMs += pause
           continue

@@ -32,7 +32,7 @@ if (process.env.EVAL_SLOT === undefined) {
         const path = `${ROOT}/${run.name}/${m.name}/${f}`
         const r = JSON.parse(readFileSync(path, 'utf8')) as ScenarioResult
         const s = SCENARIOS.find((x) => x.id === r.scenario)
-        if (!s || r.status !== 'done' || (SLOT_OF[r.provider] ?? '0') !== slot) continue
+        if (!s || r.status !== 'done' || String(r.slot ?? SLOT_OF[r.provider] ?? '0') !== slot) continue
         const checks = []
         for (const c of s.checks(fx)) {
           const saved = r.checks.find((x) => x.name === c.name)
