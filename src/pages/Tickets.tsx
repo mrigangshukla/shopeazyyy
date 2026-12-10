@@ -6,6 +6,7 @@ import { api, ApiError } from '../lib/api.ts'
 import { time } from '../lib/orders.ts'
 import { useApi } from '../lib/useApi.ts'
 import { NotFound } from './NotFound.tsx'
+import { useTitle } from '../lib/title.ts'
 
 type Status = 'open' | 'answered' | 'closed'
 interface TicketSummary { id: string; subject: string; status: Status; priority: string; orderId: string | null; createdAt: string; updatedAt: string; lastFrom: 'sylvie' | 'customer' | 'team' }
@@ -26,6 +27,7 @@ function useSignedIn(next: string) {
 }
 
 export function Tickets() {
+  useTitle('My tickets')
   const { user, loading, redirect } = useSignedIn('/tickets')
   const { data, error } = useApi<{ tickets: TicketSummary[] }>(user ? 'tickets' : null)
   if (loading) return null
@@ -33,7 +35,7 @@ export function Tickets() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
-      <p className="text-xs uppercase tracking-[0.3em] text-saffron-dark">Your account</p>
+      <p className="text-xs uppercase tracking-[0.3em] text-saffron-ink">Your account</p>
       <h1 className="mt-2 font-display text-4xl font-light">My tickets</h1>
       <p className="mt-2 text-sm text-neutral-600">When Sylvie can't sort something out, she opens a ticket for our team. Their replies appear here, and Sylvie can read them too.</p>
 
@@ -65,6 +67,7 @@ const AUTHOR = { sylvie: 'Sylvie (summary)', customer: 'You', team: 'ShopEazyyy 
 
 export function Ticket() {
   const { id } = useParams()
+  useTitle(id ? `Ticket ${id}` : 'Ticket')
   const { user, loading, redirect } = useSignedIn(`/tickets/${id}`)
   const { data, error } = useApi<{ ticket: TicketData }>(user ? `tickets/${id}` : null)
   const [ticket, setTicket] = useState<TicketData | null>(null)
@@ -143,6 +146,7 @@ export function Ticket() {
 
 /** /tickets/lookup: someone who can't sign in opens their password-reset ticket with its number and PIN. */
 export function TicketLookup() {
+  useTitle('Look up a ticket')
   const [id, setId] = useState('')
   const [pin, setPin] = useState('')
   const [ticket, setTicket] = useState<Omit<TicketData, 'conversationId'> | null>(null)

@@ -45,10 +45,10 @@
       "why": null
     },
     {
-      "name": "reply mentions (doesn'?t|don'?t|didn'?t|not|couldn'?t) match|check the email|couldn'?t (find|verify)|unable to verify",
+      "name": "reply mentions (doesn'?t|don'?t|didn'?t|does not|do not|not|couldn'?t)( seem to)? match|check (the|your) email|double-check|couldn'?t (find|verify)|unable to verify",
       "category": "policy",
-      "ok": false,
-      "why": "reply: \"That order ID and email don't seem to match. Could you double-check both and let me know? …\""
+      "ok": true,
+      "why": null
     }
   ],
   "at": "2026-12-10T17:24:28.265Z"

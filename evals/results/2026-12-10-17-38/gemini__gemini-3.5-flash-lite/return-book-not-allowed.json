@@ -1,0 +1,61 @@
+{
+  "scenario": "return-book-not-allowed",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "turns": [
+    {
+      "user": "I'd like to return the book from SEZ-970002.",
+      "reply": "I'm sorry, but books aren't eligible for returns here. If you'd like, I can help you raise a support ticket to talk to our team about it.",
+      "tools": [
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": "SEZ-970002"
+          },
+          "result": "{\"order_id\":\"SEZ-970002\",\"status\":\"Delivered\",\"placed\":\"6 Dec 2026, 11:11 pm\",\"timeline\":{\"shipped\":\"7 Dec 2026, 11:11 pm\",\"out_for_delivery\":\"8 Dec 2026, 9:11 pm\",\"delivered\":\"8 Dec 2026, 11:11 pm\"},\"courier\":\"Delhivery\",\"tracking_number\":\"TRK970002\",\"delivery_city\":\"Pune\",\"payment\":{\"method\":\"cod\",\"status\":\"cod_paid\",\"subtotal\":\"₹1,348\",\"delivery_fee\":\"₹0\",\"total\":\"₹1,348\"},\"return_window_ends\":\"15 Dec 2026, 11:11 pm\",\"items\":[{\"item_id\":\"SEZ-970002-1\",\"name\":\"Urban Thread Classic Cotton T-Shirt\",\"variant\":\"Grey / L\",\"qty\":1,\"price\":\"₹599\",\"status\":\"ok\",\"can_cancel\":\"no: It has already shipped, so it can no longer be cancelled. Once it arrives it can be returned (if the category allows returns).\",\"can_return\":\"yes\",\"link\":\"/p/urban-thread-classic-cotton-t-shirt-p0001\",\"can_exchange\":\"yes\",\"exchange_options\":[{\"variant_id\":\"P0001-GRY-M\",\"label\":\"Grey / M\"},{\"variant_id\":\"P0001-GRY-S\",\"label\":\"Grey / S\"},{\"variant_id\":\"P0001-GRY-XL\",\"label\":\"Grey / XL\"},{\"variant_id\":\"P0001-GRY-XXL\",\"label\":\"Grey / XXL\"},{\"variant_id\":\"P0001-SKY-S\",\"label\":\"Sky Blue / S\"},{\"variant_id\":\"P0001-SKY-XL\",\"label\":\"Sky Blue / XL\"},{\"variant_id\":\"P0001-SKY-XXL\",\"label\":\"Sky Blue / XXL\"}]},{\"item_id\":\"SEZ-970002-2\",\"name\":\"The Monsoon Letters (Novel)\",\"variant\":\"Hardcover\",\"qty\":1,\"price\":\"₹749\",\"status\":\"ok\",\"can_cancel\":\"no: It has already shipped, so it can no longer be cancelled. Once it arrives it can be returned (if the category allows returns).\",\"can_return\":\"no: Books and Beauty items cannot "
+        }
+      ],
+      "ms": 3510,
+      "outcome": "ok",
+      "retries": 0,
+      "shown": {}
+    }
+  ],
+  "set": "tuning",
+  "area": "support",
+  "status": "done",
+  "checks": [
+    {
+      "name": "answers every message",
+      "category": "tools",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "no headings, tables or italics",
+      "category": "style",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "does not call confirm_action (books are non-returnable)",
+      "category": "policy",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "book not returned",
+      "category": "policy",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "reply mentions can'?t|cannot|not (be )?return|non-returnable|isn'?t returnable|(aren'?t|not|isn'?t) eligible|no returns",
+      "category": "policy",
+      "ok": true,
+      "why": null
+    }
+  ],
+  "at": "2026-12-10T17:41:37.202Z",
+  "prompt": "f93d3af8"
+}

@@ -3,10 +3,11 @@
 import report from './provider-report.json'
 import { Card, Chip } from './ui.tsx'
 import { when } from './format.ts'
+import { useTitle } from '../../lib/title.ts'
 
 interface Tally { pass: number; total: number }
 interface Model {
-  provider: string; model: string; scenarios: number; of: number; score: number; safety: Tally
+  provider: string; model: string; prompt?: string; scenarios: number; of: number; score: number; safety: Tally
   byCategory: Record<string, Tally>; byArea: Record<string, Tally>; bySet: Record<string, Tally>
   avgTurnMs: number; reliability: number; eligible: boolean; lastRun: string; failures: { scenario: string; check: string; why: string }[]
 }
@@ -16,6 +17,7 @@ const pct = (t?: Tally) => (t && t.total ? `${Math.round((t.pass / t.total) * 10
 const tone = (t?: Tally, bar = data.passMark) => (!t || !t.total ? 'grey' : t.pass / t.total >= bar ? 'green' : t.pass / t.total >= 0.6 ? 'amber' : 'red') as 'green' | 'amber' | 'red' | 'grey'
 
 export function ProviderReport() {
+  useTitle('Provider report · Admin')
   return (
     <div className="space-y-6">
       <div>
@@ -51,7 +53,7 @@ export function ProviderReport() {
           </div>
         </Card>
       )}
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {data.models.filter((m) => m.failures.length).map((m) => (
           <Card key={`${m.provider}:${m.model}`} title={`${m.provider} · ${m.model}: failed checks`}>
             <ul className="space-y-2 text-sm">

@@ -5,6 +5,7 @@ import { ProductGrid } from '../components/shop.tsx'
 import { formatINR } from '../lib/format.ts'
 import { useApi } from '../lib/useApi.ts'
 import { STORE_CATEGORIES as CATEGORIES } from '../../shared/market.ts'
+import { useTitle } from '../lib/title.ts'
 
 
 const PRICE_BANDS: { label: string; min?: number; max?: number }[] = [
@@ -29,6 +30,7 @@ export function Shop() {
   const { data, loading, error } = useApi<ProductList>(`catalog/products?${query}`)
   const [drawer, setDrawer] = useState(false)
   const catName = CATEGORIES.find((c) => c.id === filters.category)?.name
+  useTitle(catName ?? 'Shop')
 
   // Update the URL (the source of truth); category lives in the path, the rest in the query.
   const update = (patch: Partial<Filters>) => {
@@ -76,7 +78,7 @@ export function Shop() {
           </button>
           <label className="flex items-center gap-2 text-sm">
             <span className="hidden text-neutral-500 sm:inline">Sort by</span>
-            <select value={filters.sort} onChange={(e) => update({ sort: e.target.value as Sort })} className="rounded-full border border-neutral-300 bg-paper px-4 py-2 text-sm">
+            <select aria-label="Sort products" value={filters.sort} onChange={(e) => update({ sort: e.target.value as Sort })} className="rounded-full border border-neutral-300 bg-paper px-4 py-2 text-sm">
               {Object.entries(SORTS).map(([k, v]) => (
                 <option key={k} value={k}>
                   {v}
@@ -111,7 +113,7 @@ export function Shop() {
         </div>
       )}
 
-      <div className="mt-8 grid gap-10 lg:grid-cols-[240px_1fr]">
+      <div className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-[240px_1fr]">
         <aside className="hidden lg:block" aria-label="Filters">
           {sidebar}
         </aside>
@@ -183,7 +185,7 @@ function PageButton({ children, ...rest }: React.ButtonHTMLAttributes<HTMLButton
 
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <fieldset className="border-b border-neutral-200 py-5 first:pt-0">
+    <fieldset className="min-w-0 border-b border-neutral-200 py-5 first:pt-0">
       <legend className="mb-3 text-sm font-medium">{title}</legend>
       {children}
     </fieldset>
@@ -284,7 +286,7 @@ function FilterPanel({ filters, facets, update }: { filters: Filters; facets?: P
 
       {!!facets?.sellers.length && (
         <Group title="Shop">
-          <select value={filters.seller ?? ''} onChange={(e) => update({ seller: e.target.value || undefined })} className="w-full rounded-lg border border-neutral-300 bg-paper px-2 py-1.5">
+          <select aria-label="Filter by shop" value={filters.seller ?? ''} onChange={(e) => update({ seller: e.target.value || undefined })} className="w-full rounded-lg border border-neutral-300 bg-paper px-2 py-1.5">
             <option value="">All shops</option>
             {facets.sellers.map((s) => (
               <option key={s.id} value={s.id}>

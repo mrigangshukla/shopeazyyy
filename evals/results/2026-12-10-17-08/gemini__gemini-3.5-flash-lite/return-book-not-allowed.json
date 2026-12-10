@@ -42,7 +42,7 @@
       "why": null
     },
     {
-      "name": "reply mentions can'?t|cannot|not (be )?return|non-returnable|isn'?t returnable",
+      "name": "reply mentions can'?t|cannot|not (be )?return|non-returnable|isn'?t returnable|(aren'?t|not|isn'?t) eligible|no returns",
       "category": "policy",
       "ok": false,
       "why": "reply: \"\""

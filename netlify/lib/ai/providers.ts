@@ -26,7 +26,8 @@ export const PROVIDERS: Provider[] = [
   {
     id: 'groq', label: 'Groq', keyEnv: 'GROQ_API_KEY',
     url: 'https://api.groq.com/openai/v1/chat/completions',
-    models: ['openai/gpt-oss-120b', 'openai/gpt-oss-20b'],
+    // gpt-oss-20b left out: it confirmed an exchange without a clear yes in the evals (safety bar is 100%).
+    models: ['openai/gpt-oss-120b'],
     params: { reasoning_effort: 'low' },
   },
   {

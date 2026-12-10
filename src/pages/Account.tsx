@@ -6,8 +6,10 @@ import { Button, Field, FormError } from '../components/Field.tsx'
 import { ImagePicker } from '../components/ImagePicker.tsx'
 import { api, ApiError } from '../lib/api.ts'
 import { formatINR } from '../lib/format.ts'
+import { useTitle } from '../lib/title.ts'
 
 export function Account() {
+  useTitle('Your account')
   const { user, loading, signOut } = useAuth()
   const navigate = useNavigate()
   if (loading) return <div className="mx-auto max-w-3xl px-4 py-16 text-neutral-500">Loading…</div>
@@ -17,7 +19,7 @@ export function Account() {
     <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-xs uppercase tracking-[0.3em] text-saffron">Your account</p>
+          <p className="text-xs uppercase tracking-[0.3em] text-saffron-ink">Your account</p>
           <h1 className="mt-2 font-display text-4xl font-light">Hi, {user.name?.split(' ')[0] ?? user.username}</h1>
         </div>
         <Button
@@ -37,7 +39,7 @@ export function Account() {
         </p>
       )}
 
-      <nav className="mt-8 grid gap-3 sm:grid-cols-2" aria-label="Your orders, tickets and Sylvie">
+      <nav className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2" aria-label="Your orders, tickets and Sylvie">
         <Link to="/orders" className="rounded-2xl border border-neutral-200 p-5 hover:border-ink">
           <p className="font-medium">My orders</p>
           <p className="mt-1 text-sm text-neutral-600">Track orders, see refunds and download invoices.</p>
@@ -166,7 +168,7 @@ function ChangePassword() {
       <form onSubmit={submit} className="mt-4 space-y-4" noValidate>
         <FormError message={error && !Object.keys(error.fields).length ? error.message : undefined} />
         {done && <p className="rounded-lg bg-green-50 px-4 py-3 text-sm text-green-800">Password changed. You've been signed out on your other devices.</p>}
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="Current password" type="password" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} error={error?.fields.current} />
           <Field label="New password" type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} error={error?.fields.password} hint="At least 8 characters." />
         </div>

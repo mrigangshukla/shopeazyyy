@@ -7,6 +7,8 @@
   --color-charcoal: #1c1c1e;
   --color-saffron: #f28c28;
   --color-saffron-dark: #d9731a;
+  /* Orange for text on white or mist: 5.0:1 and 4.6:1 contrast (saffron itself is 2.4:1, for fills and dark backgrounds). */
+  --color-saffron-ink: #b45309;
   --font-display: "Fraunces", Georgia, serif;
   --font-sans: "Inter", system-ui, sans-serif;
 }
@@ -15,4 +17,21 @@ html {
   font-family: var(--font-sans);
   color: var(--color-ink);
   background: var(--color-paper);
+}
+
+/* One clear keyboard focus ring everywhere (in the base layer, so `outline-none` on text fields,
+   which show focus by darkening their border, still wins). */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-saffron-ink);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

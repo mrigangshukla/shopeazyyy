@@ -7,6 +7,7 @@ import { useApi } from '../../lib/useApi.ts'
 import { Attempts, type Attempt } from './Calls.tsx'
 import { outcomeTone, when } from './format.ts'
 import { Card, Chip } from './ui.tsx'
+import { useTitle } from '../../lib/title.ts'
 
 interface Msg { id: number; role: string; content: string; tool_calls: { id: string; function: { name: string; arguments: string } }[] | null; tool_call_id: string | null; provider: string | null; model: string | null; turn_id: number | null; created_at: string }
 interface TurnRow { id: number; created_at: string; provider: string | null; model: string | null; fallback_reason: string | null; tools: string[]; latency_ms: number | null; outcome: string; attempts: Attempt[] }
@@ -22,6 +23,7 @@ const pretty = (s: string) => {
 
 export function Replay() {
   const { id } = useParams()
+  useTitle('Conversation replay · Admin')
   const { data, error } = useApi<Data>(`admin/conversations/${id}`)
   if (error) return <p className="text-red-700">{error.message}</p>
   if (!data) return <p className="text-neutral-500">Loading…</p>
@@ -34,7 +36,7 @@ export function Replay() {
   const shownTurns = new Set(lastOfTurn.keys())
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_300px]">
       <div className="space-y-3">
         <Link to="/admin" className="text-sm text-neutral-600 hover:text-ink">← Call log</Link>
         <h1 className="font-serif text-2xl">{c.topic ?? 'Conversation'} <span className="text-base text-neutral-500">{c.id}</span></h1>

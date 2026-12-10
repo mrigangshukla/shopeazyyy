@@ -1,0 +1,51 @@
+{
+  "scenario": "search-gift",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "turns": [
+    {
+      "user": "I need a birthday gift for my dad who loves reading, around ₹800.",
+      "reply": "Here are a few great reads well within your budget:\n\n- Notes from the Northeast: A popular travel memoir (₹349, 4.4★)\n- The Forgotten Forts: A fascinating history book (₹799, 4.1★)\n- Ten Minutes of Focus: An engaging self-help read (₹349, 4.2★)\n\nLet me know if you would like to add any of these to your cart!",
+      "tools": [
+        {
+          "name": "search_products",
+          "args": {
+            "category": "books",
+            "max_price": 800,
+            "query": "book"
+          },
+          "result": "{\"results\":[{\"product_id\":\"P0237\",\"name\":\"Notes from the Northeast (Travel Memoir)\",\"brand\":\"Inkwell India\",\"price\":\"₹349\",\"mrp\":\"₹449\",\"rating\":\"4.4★ (27)\",\"in_stock\":true,\"colors\":[],\"link\":\"/p/notes-from-the-northeast-travel-memoir-p0237\",\"why\":[\"4.4★ from 27 reviews\",\"₹150 below the typical travel memoir price\",\"22% off\",\"popular: 336 sold\"],\"badge\":\"Best pick\"},{\"product_id\":\"P0229\",\"name\":\"Mini the Mango (Children's Picture Book)\",\"brand\":\"Inkwell India\",\"price\":\"₹199\",\"mrp\":\"₹299\",\"rating\":\"4.7★ (12)\",\"in_stock\":true,\"colors\":[],\"link\":\"/p/mini-the-mango-children-s-picture-book-p0229\",\"why\":[\"4.7★ from 12 reviews\",\"33% off\"]},{\"product_id\":\"P0219\",\"name\":\"Ten Minutes of Focus (Self-Help)\",\"brand\":\"Peacock Press\",\"price\":\"₹349\",\"mrp\":\"₹399\",\"rating\":\"4.2★ (39)\",\"in_stock\":true,\"colors\":[],\"link\":\"/p/ten-minutes-of-focus-self-help-p0219\",\"why\":[\"4.2★ from 39 reviews\",\"popular: 464 sold\"]},{\"product_id\":\"P0225\",\"name\":\"The Forgotten Forts (History)\",\"brand\":\"Inkwell India\",\"price\":\"₹799\",\"mrp\":\"₹899\",\"rating\":\"4.1★ (27)\",\"in_stock\":true,\"colors\":[],\"link\":\"/p/the-forgotten-forts-history-p0225\",\"why\":[\"4.1★ from 27 reviews\",\"popular: 374 sold\"]}],\"shown_to_customer\":\"These appear as product cards under your message, so keep your text short. Lead with the \\\"Best pick\\\" and why; if one is marked \\\"Picked for you\\\", mention it too, saying it suits their taste (without listing their profile).\"}"
+        }
+      ],
+      "ms": 9991,
+      "outcome": "ok",
+      "retries": 0,
+      "shown": {}
+    }
+  ],
+  "set": "heldout",
+  "area": "shopping",
+  "status": "done",
+  "checks": [
+    {
+      "name": "answers every message",
+      "category": "tools",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "no headings, tables or italics",
+      "category": "style",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "calls search_products",
+      "category": "tools",
+      "ok": true,
+      "why": null
+    }
+  ],
+  "at": "2026-12-10T17:45:31.328Z",
+  "prompt": "f93d3af8"
+}

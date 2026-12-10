@@ -6,12 +6,14 @@ import { api, ApiError } from '../../lib/api.ts'
 import { useApi } from '../../lib/useApi.ts'
 import { btn, btnDark, when } from './format.ts'
 import { Card, Chip } from './ui.tsx'
+import { useTitle } from '../../lib/title.ts'
 
 interface Row { id: string; subject: string; status: string; priority: string; source: string; kind: string; order_id: string | null; created_at: string; updated_at: string; username: string | null; last_from: string | null }
 const STATUSES = ['open', 'answered', 'closed', 'all']
 const statusTone = (s: string) => (s === 'open' ? 'amber' : s === 'answered' ? 'green' : 'grey') as 'amber' | 'green' | 'grey'
 
 export function AdminTickets() {
+  useTitle('Tickets · Admin')
   const [params, setParams] = useSearchParams()
   const status = params.get('status') ?? 'open'
   const { data, error } = useApi<{ tickets: Row[] }>(`admin/tickets?status=${status}`)
@@ -51,6 +53,7 @@ interface Detail {
 
 export function AdminTicket() {
   const { id } = useParams()
+  useTitle(`Ticket ${id ?? ''} · Admin`)
   const { data, error, refetch } = useApi<Detail>(`admin/tickets/${id}`)
   const [text, setText] = useState('')
   const [busy, setBusy] = useState(false)
@@ -88,7 +91,7 @@ export function AdminTicket() {
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_300px]">
       <div className="space-y-3">
         <Link to="/admin/tickets" className="text-sm text-neutral-600 hover:text-ink">← Tickets</Link>
         <h1 className="font-serif text-2xl">{t.subject}</h1>

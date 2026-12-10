@@ -4,11 +4,13 @@ import { api, ApiError } from '../../lib/api.ts'
 import { useApi } from '../../lib/useApi.ts'
 import { btn, btnDark, when } from './format.ts'
 import { Card } from './ui.tsx'
+import { useTitle } from '../../lib/title.ts'
 
 interface Ai { force: string | null; simulateDown: string[] }
 interface Data { ai: Ai; updatedAt: string | null; cooling: { provider: string; model: string; until: string }[]; providers: { id: string; label: string; models: string[]; hasKey: boolean }[] }
 
 export function Settings() {
+  useTitle('Settings · Admin')
   const { data, error, refetch } = useApi<Data>('admin/settings')
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
@@ -34,10 +36,10 @@ export function Settings() {
   })
 
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
       <Card title="Which AI answers">
         <p className="mb-3 text-sm text-neutral-600">Normally Sylvie tries Gemini, then Groq, then OpenRouter. Use these to show the fallback working; every reply&apos;s attempts are in the call log.</p>
-        <fieldset className="space-y-2 text-sm">
+        <fieldset className="min-w-0 space-y-2 text-sm">
           <legend className="mb-1 font-medium">Only use</legend>
           <label className="flex items-center gap-2"><input type="radio" name="force" checked={!ai.force} disabled={busy} onChange={() => void save({ ...ai, force: null })} /> The normal chain</label>
           {data.providers.map((p) => (
@@ -47,7 +49,7 @@ export function Settings() {
             </label>
           ))}
         </fieldset>
-        <fieldset className="mt-4 space-y-2 text-sm">
+        <fieldset className="min-w-0 mt-4 space-y-2 text-sm">
           <legend className="mb-1 font-medium">Pretend out of quota</legend>
           {data.providers.map((p) => (
             <label key={p.id} className="flex items-center gap-2">

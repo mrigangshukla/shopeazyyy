@@ -13,7 +13,7 @@ export function ExchangeForm({ orderId, item, onDone }: { orderId: string; item:
 
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)} className="mt-2 text-sm font-medium underline underline-offset-2 hover:text-saffron-dark">
+      <button type="button" onClick={() => setOpen(true)} className="mt-2 text-sm font-medium underline underline-offset-2 hover:text-saffron-ink">
         Exchange size or colour
       </button>
     )

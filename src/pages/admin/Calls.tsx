@@ -6,6 +6,7 @@ import { api } from '../../lib/api.ts'
 import { useApi } from '../../lib/useApi.ts'
 import { btn, outcomeTone, when } from './format.ts'
 import { Card, Chip } from './ui.tsx'
+import { useTitle } from '../../lib/title.ts'
 
 interface Overview { byProvider: { provider: string; replies: number }[]; turns: number; fallbacks: number; failures: number; avg_ms: number; conversations: number; tickets: Record<string, number> }
 export interface Attempt { provider: string; model: string; ok: boolean; error?: string; detail?: string; ms?: number }
@@ -16,6 +17,7 @@ interface Turn {
 interface AiSetting { ai: { force: string | null; simulateDown: string[] } }
 
 export function Calls() {
+  useTitle('Call log · Admin')
   const { data: o } = useApi<Overview>('admin/overview')
   const { data: s } = useApi<AiSetting>('admin/settings')
   const [filter, setFilter] = useState({ outcome: '', provider: '' })
@@ -53,7 +55,7 @@ export function Calls() {
       ) : null}
 
       {o && (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
           <Stat label="Replies (24 h)" value={o.turns} note={`${o.conversations} conversations`} />
           <Stat label="Fell back" value={o.turns ? `${Math.round((o.fallbacks / o.turns) * 100)}%` : '—'} note={`${o.fallbacks} replies`} />
           <Stat label="Failed" value={o.failures} note="no AI could answer" />

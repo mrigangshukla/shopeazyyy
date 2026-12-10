@@ -52,7 +52,7 @@ async function history(req: Request): Promise<Response> {
   }
   if (!c) return json({ conversationId: null, messages: [], pendingAction: null } satisfies ChatHistory)
   const [msgs, actions] = (await sql.transaction([
-    sql`SELECT role, content, created_at FROM messages WHERE conversation_id = ${c.id} AND role IN ('customer', 'sylvie', 'admin') AND content <> '' ORDER BY id`,
+    sql`SELECT role, content, created_at FROM messages WHERE conversation_id = ${c.id} AND role IN ('customer', 'sylvie', 'admin') AND content <> '' AND tool_calls IS NULL ORDER BY id`,
     sql`SELECT id, summary FROM agent_actions WHERE conversation_id = ${c.id} AND status = 'proposed' AND created_at > now() - interval '30 minutes' ORDER BY created_at DESC LIMIT 1`,
   ])) as [{ role: 'customer' | 'sylvie' | 'admin'; content: string; created_at: string }[], { id: string; summary: string }[]]
   return json({

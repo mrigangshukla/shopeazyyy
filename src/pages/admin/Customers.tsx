@@ -9,10 +9,12 @@ import { STATUS_TEXT, type OrderStatus } from '../../lib/orders.ts'
 import { useApi } from '../../lib/useApi.ts'
 import { btn, when } from './format.ts'
 import { Card, Chip } from './ui.tsx'
+import { useTitle } from '../../lib/title.ts'
 
 interface Row { id: string; username: string; name: string | null; email: string; is_demo: boolean; created_at: string; orders: number; last_chat: string | null }
 
 export function Customers() {
+  useTitle('Customers · Admin')
   const [text, setText] = useState('')
   const [q, setQ] = useState('')
   const { data, error } = useApi<{ customers: Row[] }>(`admin/customers?q=${encodeURIComponent(q)}`)
@@ -53,6 +55,7 @@ interface Detail {
 
 export function Customer() {
   const { id } = useParams()
+  useTitle('Customer · Admin')
   const { data, error, refetch } = useApi<Detail>(`admin/customers/${id}`)
   const [note, setNote] = useState('')
   if (error) return <p className="text-red-700">{error.message}</p>
@@ -78,7 +81,7 @@ export function Customer() {
       <p className="text-sm text-neutral-600">
         {c.is_demo ? 'Shared demo account. ' : ''}Joined {when(c.created_at)} · wallet {formatINR(c.wallet_balance)} · Sylvie learning from chats: {c.persona_learning ? 'on' : 'off'}
       </p>
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Card title="What Sylvie knows">
           {p ? (
             <dl className="space-y-1.5 text-sm">

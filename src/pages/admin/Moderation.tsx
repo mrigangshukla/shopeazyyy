@@ -5,6 +5,7 @@ import { api, ApiError } from '../../lib/api.ts'
 import { useApi } from '../../lib/useApi.ts'
 import { btn, btnDark, when } from './format.ts'
 import { Card, Chip } from './ui.tsx'
+import { useTitle } from '../../lib/title.ts'
 
 interface Photo { id: string; kind: string; url: string; reports: number; hidden: boolean; created_at: string; username: string | null; reasons: string[] | null }
 interface Listing { id: string; name: string; slug: string; image: string; price: number; hidden: boolean; paused: boolean; seller: string; is_seed: boolean }
@@ -32,7 +33,7 @@ function Photos() {
       {error && <p className="text-red-700">{error.message}</p>}
       {problem && <p role="alert" className="mb-2 text-sm text-red-700">{problem}</p>}
       {data && !data.uploads.length && <p className="text-sm text-neutral-500">Nothing reported.</p>}
-      <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {data?.uploads.map((p) => (
           <li key={p.id} className="flex gap-3 rounded-lg border border-neutral-200 p-2">
             <img src={p.url} alt="" className={`h-24 w-24 shrink-0 rounded-md bg-neutral-100 object-cover ${p.hidden ? 'opacity-60' : ''}`} />
@@ -94,6 +95,7 @@ function Listings() {
 }
 
 export function Moderation() {
+  useTitle('Moderation · Admin')
   return (
     <div className="space-y-6">
       <h1 className="font-serif text-2xl">Moderation</h1>

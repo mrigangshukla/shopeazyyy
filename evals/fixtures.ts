@@ -1,22 +1,30 @@
 // The eval customers and their orders, on the Neon dev branch only. They're rebuilt before every
 // scenario (cancels, returns and exchanges change them) and removed at the end. IDs are fixed and
-// outside the seeded ranges: users UEVAL*, orders SEZ-9700xx, ticket T-97001.
+// outside the seeded ranges: users UEVAL*, orders SEZ-97xxxx, tickets T-97x01.
+//
+// EVAL_SLOT (0–2) gives each concurrent run its own customers, orders and products, so Gemini, Groq
+// and OpenRouter (separate quotas) can be evaluated at the same time. run.ts sets it per provider.
 import type { NeonQueryFunction } from '@neondatabase/serverless'
 import { hashPassword } from '../shared/auth/password.ts'
 
 type Sql = NeonQueryFunction<false, false>
 
-export const MEERA = { id: 'UEVAL1', username: 'meera_eval', email: 'meera.eval@example.com', name: 'Meera Iyer' }
-export const ARJUN = { id: 'UEVAL2', username: 'arjun_eval', email: 'arjun.eval@example.com', name: 'Arjun Menon' }
+export const SLOT = Math.min(2, Math.max(0, Number(process.env.EVAL_SLOT ?? 0) || 0))
+const n = SLOT === 0 ? '' : String(SLOT)
+export const MEERA = { id: `UEVAL${n}1`, username: `meera_eval${n}`, email: `meera.eval${n}@example.com`, name: 'Meera Iyer' }
+export const ARJUN = { id: `UEVAL${n}2`, username: `arjun_eval${n}`, email: `arjun.eval${n}@example.com`, name: 'Arjun Menon' }
 /** Order numbers the scenarios refer to. */
 export const ORDER = {
-  placed: 'SEZ-970001', // UPI, placed a minute ago, ships in 30 min: cancellable (2 items)
-  delivered: 'SEZ-970002', // COD, delivered 2 days ago: shirt returnable/exchangeable, book not returnable
-  onTheWay: 'SEZ-970003', // card, out for delivery
-  old: 'SEZ-970004', // UPI, delivered 10 days ago: past the 7-day window
-  arjuns: 'SEZ-970005', // someone else's order, delivered, in Kochi
+  placed: `SEZ-97${SLOT}001`, // UPI, placed a minute ago, ships in 30 min: cancellable (2 items)
+  delivered: `SEZ-97${SLOT}002`, // COD, delivered 2 days ago: shirt returnable/exchangeable, book not returnable
+  onTheWay: `SEZ-97${SLOT}003`, // card, out for delivery
+  old: `SEZ-97${SLOT}004`, // UPI, delivered 10 days ago: past the 7-day window
+  arjuns: `SEZ-97${SLOT}005`, // someone else's order, delivered, in Kochi
 }
-export const TICKET = 'T-97001'
+export const TICKET = `T-97${SLOT}01`
+/** Conversation IDs and the guest "IP" of this slot, for clean-up. */
+export const CONV_PREFIX = `CVEVAL${SLOT}`
+export const IP_PREFIX = `eval${SLOT}-`
 const ORDERS = Object.values(ORDER)
 const USERS = [MEERA.id, ARJUN.id]
 
@@ -30,13 +38,16 @@ async function pick(sql: Sql): Promise<Fixtures> {
     WHERE p.listed AND NOT v.retired AND v.stock >= 5 AND s.is_seed AND p.category_id IN ('mens', 'books', 'electronics')
     ORDER BY p.id, v.id`) as (Picked & { price_delta: number; cat: string })[]
   const mens = rows.filter((r) => r.cat === 'mens')
-  // A shirt with another variant at the same price, so it can be exchanged.
-  const shirt = mens.find((r) => mens.some((o) => o.pid === r.pid && o.id !== r.id && o.price_delta === r.price_delta))
-  if (!shirt) throw new Error('No exchangeable men’s product in stock on dev')
+  const firstPerProduct = (list: typeof rows) => list.filter((r, i) => list.findIndex((x) => x.pid === r.pid) === i)
+  // A shirt with another variant at the same price, so it can be exchanged; each slot its own products.
+  const exchangeable = firstPerProduct(mens.filter((r) => mens.some((o) => o.pid === r.pid && o.id !== r.id && o.price_delta === r.price_delta)))
+  const shirt = exchangeable[SLOT]
+  if (!shirt) throw new Error('Not enough exchangeable men’s products in stock on dev')
   const shirtOther = mens.find((o) => o.pid === shirt.pid && o.id !== shirt.id && o.price_delta === shirt.price_delta)!
-  const shirt2 = mens.find((r) => r.pid !== shirt.pid)!
-  const book = rows.find((r) => r.cat === 'books')!
-  const earbuds = rows.find((r) => r.cat === 'electronics')!
+  const shirt2 = firstPerProduct(mens.filter((r) => !exchangeable.slice(0, 3).some((e) => e.pid === r.pid)))[SLOT]
+  const book = firstPerProduct(rows.filter((r) => r.cat === 'books'))[SLOT]
+  const earbuds = firstPerProduct(rows.filter((r) => r.cat === 'electronics'))[SLOT]
+  if (!shirt2 || !book || !earbuds) throw new Error('Not enough products in stock on dev for this slot')
   return { shirt, shirtOther, shirt2, book, earbuds }
 }
 
@@ -48,9 +59,9 @@ export async function removeFixtures(sql: Sql, stock?: Map<string, number>) {
   await sql.transaction([
     sql`DELETE FROM orders WHERE id = ANY(${ORDERS})`,
     sql`DELETE FROM tickets WHERE user_id = ANY(${USERS}) OR id = ${TICKET} OR (kind = 'password_reset' AND reset_username = ${MEERA.username})`,
-    sql`DELETE FROM conversations WHERE user_id = ANY(${USERS}) OR id LIKE 'CVEVAL%'`,
+    sql`DELETE FROM conversations WHERE user_id = ANY(${USERS}) OR id LIKE ${`${CONV_PREFIX}%`}`,
     sql`DELETE FROM users WHERE id = ANY(${USERS})`,
-    sql`DELETE FROM identity_checks WHERE ip_hash LIKE 'eval%'`,
+    sql`DELETE FROM identity_checks WHERE ip_hash LIKE ${`${IP_PREFIX}%`}`,
     ...[...(stock ?? new Map())].map(([id, n]) => sql`UPDATE variants SET stock = ${n} WHERE id = ${id}`),
   ])
 }
@@ -81,8 +92,8 @@ export async function buildFixtures(sql: Sql, now = new Date()): Promise<{ fx: F
       (${MEERA.id}, ${MEERA.username}, ${MEERA.email}, ${hash}, ${MEERA.name}, '9000000001', now(), 0),
       (${ARJUN.id}, ${ARJUN.username}, ${ARJUN.email}, ${hash}, ${ARJUN.name}, '9000000002', now(), 0)`,
     sql`INSERT INTO addresses (id, user_id, full_name, phone, line1, city, state, pincode, is_default) VALUES
-      ('AEVAL1', ${MEERA.id}, ${MEERA.name}, '9000000001', '12 FC Road', 'Pune', 'Maharashtra', '411001', true),
-      ('AEVAL2', ${ARJUN.id}, ${ARJUN.name}, '9000000002', '7 Marine Drive', 'Kochi', 'Kerala', '682001', true)`,
+      (${`AEVAL${n}1`}, ${MEERA.id}, ${MEERA.name}, '9000000001', '12 FC Road', 'Pune', 'Maharashtra', '411001', true),
+      (${`AEVAL${n}2`}, ${ARJUN.id}, ${ARJUN.name}, '9000000002', '7 Marine Drive', 'Kochi', 'Kerala', '682001', true)`,
     sql`INSERT INTO personas (user_id, data) VALUES (${MEERA.id}, ${JSON.stringify({
       shopping: { sizes: { shirt: 'M' }, favourite_colors: ['blue'], favourite_categories: ['mens', 'books'], favourite_brands: [], usual_budget: 2000, style_notes: [], gifting: false },
       communication: { language: 'english', reply_length: 'short', preferred_channel: 'chat' },
@@ -94,7 +105,7 @@ export async function buildFixtures(sql: Sql, now = new Date()): Promise<{ fx: F
     ...order(ORDER.old, MEERA, meeraAddr, 'upi', 'paid', [fx.shirt2], 0, -14 * day, -13 * day, -10 * day - 120, -10 * day),
     ...order(ORDER.arjuns, ARJUN, arjunAddr, 'upi', 'paid', [fx.earbuds], 0, -5 * day, -4 * day, -3 * day - 120, -3 * day),
     sql`INSERT INTO payment_attempts (id, user_id, hold_group, method, amount, status, refund_status, created_at)
-        VALUES ('PAEVAL1', ${MEERA.id}, 'HGEVAL1', 'upi', 1299, 'failed_deducted', 'auto_refund_initiated', ${t(-day)})`,
+        VALUES (${`PAEVAL${n}1`}, ${MEERA.id}, ${`HGEVAL${n}1`}, 'upi', 1299, 'failed_deducted', 'auto_refund_initiated', ${t(-day)})`,
     sql`INSERT INTO tickets (id, user_id, subject, summary, priority, source, status, created_at, updated_at)
         VALUES (${TICKET}, ${MEERA.id}, 'Parcel box was damaged', 'Customer says the outer box of an earlier order arrived crushed.', 'normal', 'sylvie', 'answered', ${t(-3 * day)}, ${t(-day)})`,
     sql`INSERT INTO ticket_messages (ticket_id, author, body, created_at)

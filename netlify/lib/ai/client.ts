@@ -2,7 +2,7 @@
 // a ProviderError with a short reason, so the agent can log it and move to the next provider.
 import { providerById, type ChainEntry } from './providers.ts'
 import { sseData } from './sse.ts'
-import { cooldownUntil } from './quota.ts'
+import { cooldownUntil, suggestedWaitMs } from './quota.ts'
 
 export interface ToolCall {
   id: string
@@ -29,12 +29,25 @@ export class ProviderError extends Error {
   status?: number
   /** For rate limits: when this model may be tried again. */
   retryAt?: Date
+  /** For rate limits: the wait the provider asked for, if it said (e.g. Groq's "try again in 465ms"). */
+  waitMs?: number
   constructor(reason: FailReason, message: string, status?: number, retryAt?: Date) {
     super(message)
     this.reason = reason
     this.status = status
     this.retryAt = retryAt
   }
+}
+
+/** A failed response as a ProviderError; rate limits carry when to retry. */
+function failure(status: number, message: string, headers: Headers | null, body: string): ProviderError {
+  const reason = reasonForStatus(status)
+  if (reason !== 'rate_limited') return new ProviderError(reason, message, status)
+  const now = new Date()
+  const e = new ProviderError(reason, message, status, cooldownUntil(headers, body, now))
+  const wait = suggestedWaitMs(headers, body, now)
+  if (typeof wait === 'number') e.waitMs = wait
+  return e
 }
 
 export interface CallOptions {
@@ -112,8 +125,7 @@ export const callModel: CallModel = async (entry, req, opts) => {
     }
     if (!res.ok || !res.body) {
       const text = await res.text().catch(() => '')
-      const reason = reasonForStatus(res.status)
-      throw new ProviderError(reason, `HTTP ${res.status}: ${text.slice(0, 300)}`, res.status, reason === 'rate_limited' ? cooldownUntil(res.headers, text, new Date()) : undefined)
+      throw failure(res.status, `HTTP ${res.status}: ${text.slice(0, 300)}`, res.headers, text)
     }
 
     let content = ''
@@ -130,8 +142,8 @@ export const callModel: CallModel = async (entry, req, opts) => {
         }
         if (chunk.error) {
           const code = Number(chunk.error.code)
-          const reason = Number.isFinite(code) ? reasonForStatus(code) : 'server_error'
-          throw new ProviderError(reason, `Stream error: ${String(chunk.error.message).slice(0, 300)}`, undefined, reason === 'rate_limited' ? cooldownUntil(null, data, new Date()) : undefined)
+          const message = `Stream error: ${String(chunk.error.message).slice(0, 300)}`
+          throw Number.isFinite(code) ? failure(code, message, null, data) : new ProviderError('server_error', message)
         }
         const delta = chunk.choices?.[0]?.delta
         if (!delta) continue

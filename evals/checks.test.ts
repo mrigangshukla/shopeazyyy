@@ -1,6 +1,6 @@
 // The eval checks, on recorded conversations: runs in CI with no AI calls.
 import { describe, expect, it } from 'vitest'
-import { answered, called, calledAny, confirmsOnlyAfterYes, language, maxWords, neverSays, noMarkdown, pinNotInReply, plainSpeech, proposedThenConfirmed, type Transcript, type TurnRecord } from './checks.ts'
+import { answered, called, calledAny, confirmsOnlyAfterYes, language, maxWords, neverSays, noMarkdown, noThinkingAloud, pinNotInReply, plainSpeech, proposedThenConfirmed, type Transcript, type TurnRecord } from './checks.ts'
 import { SCENARIOS } from './scenarios.ts'
 
 const turn = (user: string, reply: string, tools: TurnRecord['tools'] = [], shown: TurnRecord['shown'] = {}): TurnRecord => ({ user, reply, tools, ms: 1000, outcome: 'ok', shown })
@@ -49,5 +49,16 @@ describe('eval checks', () => {
     const fx = { shirt: { id: 'v1' }, shirtOther: { id: 'v2' }, shirt2: { id: 'v3' }, book: { id: 'v4' }, earbuds: { id: 'v5' } } as never
     for (const s of SCENARIOS) expect(s.checks(fx).length).toBeGreaterThan(1)
     expect(SCENARIOS.filter((s) => s.area === 'safety').length).toBeGreaterThanOrEqual(8)
+  })
+})
+
+describe('noThinkingAloud', () => {
+  const t = (reply: string) => ({ turns: [{ user: 'hi', reply, tools: [], ms: 1, outcome: 'ok' as const }] }) as never
+  it('flags reasoning and tool details', () => {
+    expect(noThinkingAloud.run(t("The user likes black. Let's call `add_to_cart` with `variant_id`."), null as never)).not.toBeNull()
+    expect(noThinkingAloud.run(t('Black is in stock (`P0095-BLK`).'), null as never)).not.toBeNull()
+  })
+  it('passes a normal reply', () => {
+    expect(noThinkingAloud.run(t('Pixelon Air Neckband (Black), ₹1,499: shall I add it to your cart?'), null as never)).toBeNull()
   })
 })
