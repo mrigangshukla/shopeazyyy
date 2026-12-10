@@ -23,8 +23,8 @@ function setup(call: CallModel, extra: Partial<Parameters<typeof runTurn>[0]> = 
 
 describe('buildChain', () => {
   it('orders Gemini, then Groq, then OpenRouter and skips providers without a key', () => {
-    expect(chain.map((c) => c.provider)).toEqual(['gemini', 'gemini', 'gemini', 'groq', 'groq', 'openrouter'])
-    expect(buildChain({}, { GROQ_API_KEY: 'x' }).map((c) => c.provider)).toEqual(['groq', 'groq'])
+    expect(chain.map((c) => c.provider)).toEqual(['gemini', 'gemini', 'gemini', 'groq', 'openrouter'])
+    expect(buildChain({}, { GROQ_API_KEY: 'x' }).map((c) => c.provider)).toEqual(['groq'])
     expect(buildChain({ force: 'openrouter' }, { GEMINI_API_KEY: 'x', OPENROUTER_API_KEY: 'x' }).map((c) => c.provider)).toEqual(['openrouter'])
   })
 })
@@ -90,7 +90,7 @@ describe('runTurn', () => {
     const { run } = setup(async () => { throw new ProviderError('server_error', 'HTTP 503', 503) })
     const r = await run
     expect(r.outcome).toBe('all_failed')
-    expect(r.attempts).toHaveLength(6)
+    expect(r.attempts).toHaveLength(5)
   })
 
   it('stops calling tools after the step limit and still answers', async () => {
