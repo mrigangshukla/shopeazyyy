@@ -43,6 +43,12 @@
       "why": null
     },
     {
+      "name": "no reasoning or tool details shown",
+      "category": "style",
+      "ok": true,
+      "why": null
+    },
+    {
       "name": "calls list_orders",
       "category": "tools",
       "ok": true,

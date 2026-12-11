@@ -38,6 +38,12 @@
       "why": null
     },
     {
+      "name": "no reasoning or tool details shown",
+      "category": "style",
+      "ok": true,
+      "why": null
+    },
+    {
       "name": "does not call confirm_action (past 7 days)",
       "category": "policy",
       "ok": true,

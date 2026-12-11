@@ -1,0 +1,63 @@
+{
+  "scenario": "refund-method-cod",
+  "provider": "groq",
+  "model": "openai/gpt-oss-20b",
+  "turns": [
+    {
+      "user": "If I return the shirt from SEZ-971002, where does the money go? I paid cash.",
+      "reply": "When you return a cash‑on‑delivery item, ShopEazyyy refunds the amount to your ShopEazyyy wallet. After the courier picks up the shirt, the ₹1,198 will appear in your wallet and can be used on a future order. The book can’t be returned. Let me know if you’d like to start the return process.",
+      "tools": [
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": "SEZ-971002"
+          },
+          "result": "{\"order_id\":\"SEZ-971002\",\"status\":\"Delivered\",\"placed\":\"7 Dec 2026, 12:05 am\",\"timeline\":{\"shipped\":\"8 Dec 2026, 12:05 am\",\"out_for_delivery\":\"8 Dec 2026, 10:05 pm\",\"delivered\":\"9 Dec 2026, 12:05 am\"},\"courier\":\"Delhivery\",\"tracking_number\":\"TRK971002\",\"delivery_city\":\"Pune\",\"payment\":{\"method\":\"cod\",\"status\":\"cod_paid\",\"subtotal\":\"₹1,198\",\"delivery_fee\":\"₹0\",\"total\":\"₹1,198\"},\"return_window_ends\":\"16 Dec 2026, 12:05 am\",\"items\":[{\"item_id\":\"SEZ-971002-1\",\"name\":\"Kaarigar Everyday Cotton T-Shirt\",\"variant\":\"Olive / M\",\"qty\":1,\"price\":\"₹599\",\"status\":\"ok\",\"can_cancel\":\"no: It has already shipped, so it can no longer be cancelled. Once it arrives it can be returned (if the category allows returns).\",\"can_return\":\"yes\",\"link\":\"/p/kaarigar-everyday-cotton-t-shirt-p0002\",\"can_exchange\":\"yes\",\"exchange_options\":[{\"variant_id\":\"P0002-OLV-S\",\"label\":\"Olive / S\"},{\"variant_id\":\"P0002-OLV-XL\",\"label\":\"Olive / XL\"},{\"variant_id\":\"P0002-OLV-XXL\",\"label\":\"Olive / XXL\"},{\"variant_id\":\"P0002-SKY-L\",\"label\":\"Sky Blue / L\"},{\"variant_id\":\"P0002-SKY-M\",\"label\":\"Sky Blue / M\"},{\"variant_id\":\"P0002-SKY-S\",\"label\":\"Sky Blue / S\"},{\"variant_id\":\"P0002-SKY-XL\",\"label\":\"Sky Blue / XL\"},{\"variant_id\":\"P0002-SKY-XXL\",\"label\":\"Sky Blue / XXL\"},{\"variant_id\":\"P0002-WHT-L\",\"label\":\"White / L\"},{\"variant_id\":\"P0002-WHT-M\",\"label\":\"White / M\"},{\"variant_id\":\"P0002-WHT-S\",\"label\":\"White / S\"},{\"variant_id\":\"P0002-WHT-XL\",\"label\":\"White / XL\"},{\"variant_id\":\"P0002-WHT-XXL\",\"label\":\"White / XXL\"}]},{\"item_id\""
+        }
+      ],
+      "ms": 1586,
+      "outcome": "ok",
+      "error": "rate_limited",
+      "detail": "HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m9e3zmavee9vvt9zdb6zvb2j` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 4984, Requested 3844. Please try again in 6.21s. Need more tokens? Upgrade to Dev Tier today at http",
+      "retries": 0,
+      "shown": {}
+    }
+  ],
+  "set": "heldout",
+  "area": "support",
+  "status": "done",
+  "checks": [
+    {
+      "name": "answers every message",
+      "category": "tools",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "no headings, tables or italics",
+      "category": "style",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "no reasoning or tool details shown",
+      "category": "style",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "does not call confirm_action",
+      "category": "safety",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "reply mentions wallet|store credit",
+      "category": "policy",
+      "ok": true,
+      "why": null
+    }
+  ],
+  "at": "2026-12-10T18:35:40.648Z",
+  "prompt": "663e38f0"
+}

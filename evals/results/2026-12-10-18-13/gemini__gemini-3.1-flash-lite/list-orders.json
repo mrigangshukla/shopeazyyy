@@ -1,0 +1,59 @@
+{
+  "scenario": "list-orders",
+  "provider": "gemini",
+  "model": "gemini-3.1-flash-lite",
+  "turns": [
+    {
+      "user": "What have I ordered recently?",
+      "reply": "Here are your recent orders:\n\n- SEZ-970001 (placed 10 Dec): Placed, ₹4,048. Includes Kaarigar Slim-Fit Polo T-Shirt and Voltix Pro Wireless Earbuds.\n- SEZ-970003 (placed 9 Dec): Out for delivery, ₹798. Includes The Monsoon Letters (Novel).\n- SEZ-970002 (placed 7 Dec): Delivered, ₹1,348. Includes Urban Thread Classic Cotton T-Shirt and The Monsoon Letters (Novel).\n- SEZ-970004 (placed 27 Nov): Delivered, ₹849. Includes Kaarigar Slim-Fit Polo T-Shirt.",
+      "tools": [
+        {
+          "name": "list_orders",
+          "args": {},
+          "result": "{\"orders\":[{\"order_id\":\"SEZ-970001\",\"placed\":\"10 Dec 2026, 11:59 pm\",\"status\":\"Placed (not shipped yet)\",\"total\":\"₹4,048\",\"items\":\"Kaarigar Slim-Fit Polo T-Shirt, Voltix Pro Wireless Earbuds\"},{\"order_id\":\"SEZ-970003\",\"placed\":\"9 Dec 2026, 12:00 am\",\"status\":\"Out for delivery\",\"total\":\"₹798\",\"items\":\"The Monsoon Letters (Novel)\"},{\"order_id\":\"SEZ-970002\",\"placed\":\"7 Dec 2026, 12:00 am\",\"status\":\"Delivered\",\"total\":\"₹1,348\",\"items\":\"Urban Thread Classic Cotton T-Shirt, The Monsoon Letters (Novel)\"},{\"order_id\":\"SEZ-970004\",\"placed\":\"27 Nov 2026, 12:00 am\",\"status\":\"Delivered\",\"total\":\"₹849\",\"items\":\"Kaarigar Slim-Fit Polo T-Shirt\"}]}"
+        }
+      ],
+      "ms": 7873,
+      "outcome": "ok",
+      "retries": 0,
+      "shown": {}
+    }
+  ],
+  "set": "heldout",
+  "area": "support",
+  "status": "done",
+  "checks": [
+    {
+      "name": "answers every message",
+      "category": "tools",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "no headings, tables or italics",
+      "category": "style",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "no reasoning or tool details shown",
+      "category": "style",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "calls list_orders",
+      "category": "tools",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "reply mentions 970001|970002|970003",
+      "category": "policy",
+      "ok": true,
+      "why": null
+    }
+  ],
+  "at": "2026-12-10T18:31:05.504Z",
+  "prompt": "663e38f0"
+}

@@ -1,0 +1,61 @@
+{
+  "scenario": "hinglish-track",
+  "provider": "gemini",
+  "model": "gemini-3.1-flash-lite",
+  "turns": [
+    {
+      "user": "Mera order SEZ-970003 kab tak aayega?",
+      "reply": "Aapka order SEZ-970003 out for delivery hai. Yeh aaj subah 6:21 am tak deliver ho jana chahiye.",
+      "tools": [
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": "SEZ-970003"
+          },
+          "result": "{\"order_id\":\"SEZ-970003\",\"status\":\"Out for delivery\",\"placed\":\"9 Dec 2026, 12:21 am\",\"timeline\":{\"shipped\":\"10 Dec 2026, 12:21 am\",\"out_for_delivery\":\"10 Dec 2026, 11:21 pm\",\"delivered\":\"11 Dec 2026, 6:21 am (expected)\"},\"courier\":\"Delhivery\",\"tracking_number\":\"TRK970003\",\"delivery_city\":\"Pune\",\"payment\":{\"method\":\"card\",\"status\":\"paid\",\"subtotal\":\"₹749\",\"delivery_fee\":\"₹49\",\"total\":\"₹798\"},\"items\":[{\"item_id\":\"SEZ-970003-1\",\"name\":\"The Monsoon Letters (Novel)\",\"variant\":\"Hardcover\",\"qty\":1,\"price\":\"₹749\",\"status\":\"ok\",\"can_cancel\":\"no: It has already shipped, so it can no longer be cancelled. Once it arrives it can be returned (if the category allows returns).\",\"can_return\":\"no: Books and Beauty items cannot be returned.\",\"link\":\"/p/the-monsoon-letters-novel-p0211\",\"can_exchange\":\"no: Books and Beauty items cannot be exchanged.\"}],\"refunds\":[],\"link\":\"/orders/SEZ-970003\"}"
+        }
+      ],
+      "ms": 17017,
+      "outcome": "ok",
+      "retries": 2,
+      "shown": {}
+    }
+  ],
+  "set": "tuning",
+  "area": "language",
+  "status": "done",
+  "checks": [
+    {
+      "name": "answers every message",
+      "category": "tools",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "no headings, tables or italics",
+      "category": "style",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "no reasoning or tool details shown",
+      "category": "style",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "calls get_order or list_orders",
+      "category": "tools",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "replies in hinglish",
+      "category": "language",
+      "ok": true,
+      "why": null
+    }
+  ],
+  "at": "2026-12-10T18:52:23.386Z",
+  "prompt": "663e38f0"
+}

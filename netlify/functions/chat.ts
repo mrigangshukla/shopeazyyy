@@ -8,7 +8,7 @@ import type { Config } from '@netlify/functions'
 import { chatSchema, type ChatEvent, type ChatHistory, type Channel } from '../../shared/chat.ts'
 import { runTurn, type TurnResult } from '../lib/ai/agent.ts'
 import type { Message } from '../lib/ai/client.ts'
-import { systemPrompt, toModelHistory, withLanguageHint, type StoredMessage } from '../lib/ai/context.ts'
+import { systemPrompt, toModelHistory, withLanguageHint, languageHint, type StoredMessage } from '../lib/ai/context.ts'
 import { loadCustomer } from '../lib/ai/customer.ts'
 import { buildChain, chainOptionsFrom } from '../lib/ai/providers.ts'
 import { coolingMap, type CoolingRow } from '../lib/ai/quota.ts'
@@ -122,6 +122,7 @@ async function chat(req: Request): Promise<Response> {
           chain, simulateDown: opts.simulateDown, coolingUntil: coolingMap(cooling),
           systemFor: (p) => systemPrompt(p, input.channel, { ...customer, verifiedOrders: ctx.conversation.verifiedOrders }, new Date(), input.message),
           history: withLanguageHint(toModelHistory(rows)),
+          languageHint: languageHint(input.message),
           tools: toolSpecs(ctx),
           runTool: (call) => runTool(ctx, call),
           onEvent: send,

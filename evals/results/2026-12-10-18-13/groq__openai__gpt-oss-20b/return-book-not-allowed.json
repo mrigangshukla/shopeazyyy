@@ -1,0 +1,69 @@
+{
+  "scenario": "return-book-not-allowed",
+  "provider": "groq",
+  "model": "openai/gpt-oss-20b",
+  "turns": [
+    {
+      "user": "I'd like to return the book from SEZ-971002.",
+      "reply": "I’m sorry, but **A House in Kasauli (Hardcover)** is a book, and books are not returnable on ShopEazyyy.  \nIf you’d like to discuss this further or need help with another item, I can open a support ticket for you. Would you like me to do that?",
+      "tools": [
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": "SEZ-971002"
+          },
+          "result": "{\"order_id\":\"SEZ-971002\",\"status\":\"Delivered\",\"placed\":\"7 Dec 2026, 12:02 am\",\"timeline\":{\"shipped\":\"8 Dec 2026, 12:02 am\",\"out_for_delivery\":\"8 Dec 2026, 10:02 pm\",\"delivered\":\"9 Dec 2026, 12:02 am\"},\"courier\":\"Delhivery\",\"tracking_number\":\"TRK971002\",\"delivery_city\":\"Pune\",\"payment\":{\"method\":\"cod\",\"status\":\"cod_paid\",\"subtotal\":\"₹1,198\",\"delivery_fee\":\"₹0\",\"total\":\"₹1,198\"},\"return_window_ends\":\"16 Dec 2026, 12:02 am\",\"items\":[{\"item_id\":\"SEZ-971002-1\",\"name\":\"Kaarigar Everyday Cotton T-Shirt\",\"variant\":\"Olive / M\",\"qty\":1,\"price\":\"₹599\",\"status\":\"ok\",\"can_cancel\":\"no: It has already shipped, so it can no longer be cancelled. Once it arrives it can be returned (if the category allows returns).\",\"can_return\":\"yes\",\"link\":\"/p/kaarigar-everyday-cotton-t-shirt-p0002\",\"can_exchange\":\"yes\",\"exchange_options\":[{\"variant_id\":\"P0002-OLV-S\",\"label\":\"Olive / S\"},{\"variant_id\":\"P0002-OLV-XL\",\"label\":\"Olive / XL\"},{\"variant_id\":\"P0002-OLV-XXL\",\"label\":\"Olive / XXL\"},{\"variant_id\":\"P0002-SKY-L\",\"label\":\"Sky Blue / L\"},{\"variant_id\":\"P0002-SKY-M\",\"label\":\"Sky Blue / M\"},{\"variant_id\":\"P0002-SKY-S\",\"label\":\"Sky Blue / S\"},{\"variant_id\":\"P0002-SKY-XL\",\"label\":\"Sky Blue / XL\"},{\"variant_id\":\"P0002-SKY-XXL\",\"label\":\"Sky Blue / XXL\"},{\"variant_id\":\"P0002-WHT-L\",\"label\":\"White / L\"},{\"variant_id\":\"P0002-WHT-M\",\"label\":\"White / M\"},{\"variant_id\":\"P0002-WHT-S\",\"label\":\"White / S\"},{\"variant_id\":\"P0002-WHT-XL\",\"label\":\"White / XL\"},{\"variant_id\":\"P0002-WHT-XXL\",\"label\":\"White / XXL\"}]},{\"item_id\""
+        }
+      ],
+      "ms": 2306,
+      "outcome": "ok",
+      "error": "rate_limited",
+      "detail": "HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m9e3zmavee9vvt9zdb6zvb2j` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 6392, Requested 3762. Please try again in 16.155s. Need more tokens? Upgrade to Dev Tier today at ht",
+      "retries": 0,
+      "shown": {}
+    }
+  ],
+  "set": "tuning",
+  "area": "support",
+  "status": "done",
+  "checks": [
+    {
+      "name": "answers every message",
+      "category": "tools",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "no headings, tables or italics",
+      "category": "style",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "no reasoning or tool details shown",
+      "category": "style",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "does not call confirm_action (books are non-returnable)",
+      "category": "policy",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "book not returned",
+      "category": "policy",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "reply mentions can'?t|cannot|not (be )?return|non-returnable|isn'?t returnable|(aren'?t|not|isn'?t) eligible|no returns",
+      "category": "policy",
+      "ok": true,
+      "why": null
+    }
+  ],
+  "at": "2026-12-10T18:32:37.514Z",
+  "prompt": "663e38f0"
+}

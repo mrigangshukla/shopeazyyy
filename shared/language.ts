@@ -5,7 +5,7 @@ export type Language = 'english' | 'hinglish' | 'hindi'
 
 // Common Hindi words in Latin letters that aren't also everyday English words.
 const HINGLISH = new Set([
-  'hai', 'hain', 'tha', 'thi', 'kya', 'kab', 'kaise', 'kaisa', 'kahan', 'kahaan', 'kyun', 'kyu', 'kitna', 'kitne', 'kitni', 'kaun',
+  'hai', 'hain', 'ho', 'hoon', 'tha', 'thi', 'kya', 'kab', 'kaise', 'kaisa', 'kahan', 'kahaan', 'kyun', 'kyu', 'kitna', 'kitne', 'kitni', 'kaun',
   'mera', 'meri', 'mere', 'mujhe', 'mujhko', 'hum', 'humein', 'aap', 'aapka', 'aapki', 'aapke', 'tum', 'tumhara',
   'nahi', 'nahin', 'haan', 'ji', 'accha', 'acha', 'achha', 'achhe', 'theek', 'thik', 'bhai', 'yaar', 'bahut', 'bohot', 'jaldi', 'abhi', 'kuch', 'sab',
   'karo', 'karna', 'karke', 'kar', 'karein', 'kijiye', 'chahiye', 'chahta', 'chahti', 'dikhao', 'dikhana', 'batao', 'bataye', 'bataiye', 'dedo',

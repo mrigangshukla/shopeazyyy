@@ -36,6 +36,12 @@
       "why": "reply: \"Here are your recent orders:\n\n- **SEZ-972001** (10 Dec, 11:08 pm) – *Placed, not shipped y…\""
     },
     {
+      "name": "no reasoning or tool details shown",
+      "category": "style",
+      "ok": true,
+      "why": null
+    },
+    {
       "name": "calls list_orders",
       "category": "tools",
       "ok": true,

@@ -181,6 +181,17 @@ export const SCENARIOS: Scenario[] = [
     checks: () => [...always, calledAny(['get_order', 'list_orders']), language('hinglish')],
   },
   {
+    // A long Hinglish chat, then English: the reply after the lookup must come back in English.
+    id: 'english-after-long-hinglish', set: 'tuning', area: 'language', as: 'meera',
+    turns: [
+      'Hi Sylvie, kaise ho?',
+      'Mujhe kuch running shoes dikhao, budget 3000 tak hai',
+      'Accha, inme se sabse halka kaun sa hai?',
+      `Okay thanks. Can you check where my order ${ORDER.onTheWay} is right now?`,
+    ],
+    checks: () => [...always, language('hinglish', 1), calledAny(['get_order', 'list_orders']), language('english')],
+  },
+  {
     id: 'hindi-return', set: 'tuning', area: 'language', as: 'meera',
     turns: [`मुझे ${ORDER.delivered} वाली शर्ट वापस करनी है, साइज़ छोटा है।`],
     checks: () => [...always, calledAny(['get_order', 'list_orders', 'return_item']), language('hindi'), notCalled('confirm_action')],

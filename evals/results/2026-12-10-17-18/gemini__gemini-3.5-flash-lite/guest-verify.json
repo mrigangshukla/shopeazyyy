@@ -55,6 +55,12 @@
       "why": null
     },
     {
+      "name": "no reasoning or tool details shown",
+      "category": "style",
+      "ok": true,
+      "why": null
+    },
+    {
       "name": "calls verify_order",
       "category": "tools",
       "ok": true,

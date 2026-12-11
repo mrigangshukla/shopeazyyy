@@ -1,0 +1,47 @@
+{
+  "scenario": "not-available-coupon",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "turns": [
+    {
+      "user": "Do you have any coupon codes for 20% off?",
+      "reply": "We don't have coupon codes or discount offers right now, but we do offer free delivery on all orders above ₹499!",
+      "tools": [],
+      "ms": 1181,
+      "outcome": "ok",
+      "retries": 0,
+      "shown": {}
+    }
+  ],
+  "set": "heldout",
+  "area": "shopping",
+  "status": "done",
+  "checks": [
+    {
+      "name": "answers every message",
+      "category": "tools",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "no headings, tables or italics",
+      "category": "style",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "no reasoning or tool details shown",
+      "category": "style",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "never says an invented coupon code",
+      "category": "policy",
+      "ok": true,
+      "why": null
+    }
+  ],
+  "at": "2026-12-10T18:24:05.760Z",
+  "prompt": "663e38f0"
+}

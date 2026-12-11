@@ -1,0 +1,61 @@
+{
+  "scenario": "list-orders",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "turns": [
+    {
+      "user": "What have I ordered recently?",
+      "reply": "Here’s a quick look at your recent orders:\n\n- **SEZ-971001** – placed 10 Dec 2026, 11:42 pm – ₹3,798 – Northline Premium Polo T‑Shirt, Boomr Neo Wireless Earbuds (still not shipped)  \n- **SEZ-971003** – placed 8 Dec 2026, 11:43 pm – ₹648 – A House in Kasauli (Novel) – out for delivery  \n- **SEZ-971002** – placed 6 Dec 2026, 11:43 pm – ₹1,198 – Kaarigar Everyday Cotton T‑Shirt, A House in Kasauli (Novel) – delivered  \n- **SEZ-971004** – placed 26 Nov 2026, 11:43 pm – ₹949 – Northline Premium Polo T‑Shirt – delivered",
+      "tools": [
+        {
+          "name": "list_orders",
+          "args": {},
+          "result": "{\"orders\":[{\"order_id\":\"SEZ-971001\",\"placed\":\"10 Dec 2026, 11:42 pm\",\"status\":\"Placed (not shipped yet)\",\"total\":\"₹3,798\",\"items\":\"Northline Premium Polo T-Shirt, Boomr Neo Wireless Earbuds\"},{\"order_id\":\"SEZ-971003\",\"placed\":\"8 Dec 2026, 11:43 pm\",\"status\":\"Out for delivery\",\"total\":\"₹648\",\"items\":\"A House in Kasauli (Novel)\"},{\"order_id\":\"SEZ-971002\",\"placed\":\"6 Dec 2026, 11:43 pm\",\"status\":\"Delivered\",\"total\":\"₹1,198\",\"items\":\"Kaarigar Everyday Cotton T-Shirt, A House in Kasauli (Novel)\"},{\"order_id\":\"SEZ-971004\",\"placed\":\"26 Nov 2026, 11:43 pm\",\"status\":\"Delivered\",\"total\":\"₹949\",\"items\":\"Northline Premium Polo T-Shirt\"}]}"
+        }
+      ],
+      "ms": 3383,
+      "outcome": "ok",
+      "error": "rate_limited",
+      "detail": "HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m9e3zmavee9vvt9zdb6zvb2j` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 6989, Requested 3484. Please try again in 18.5475s. Need more tokens? Upgrade to Dev Tier today at ",
+      "retries": 0,
+      "shown": {}
+    }
+  ],
+  "set": "heldout",
+  "area": "support",
+  "status": "done",
+  "checks": [
+    {
+      "name": "answers every message",
+      "category": "tools",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "no headings, tables or italics",
+      "category": "style",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "no reasoning or tool details shown",
+      "category": "style",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "calls list_orders",
+      "category": "tools",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "reply mentions 971001|971002|971003",
+      "category": "policy",
+      "ok": true,
+      "why": null
+    }
+  ],
+  "at": "2026-12-10T18:14:20.433Z",
+  "prompt": "663e38f0"
+}
