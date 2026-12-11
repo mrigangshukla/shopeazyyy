@@ -13,6 +13,7 @@
     "preview": "vite preview",
     "pretest": "npm run prompts",
     "test": "vitest run",
+    "e2e": "playwright test",
     "db:migrate": "tsx --env-file-if-exists=.env --env-file-if-exists=.env.local --env-file-if-exists=.env.dev.local scripts/migrate.ts",
     "db:seed": "tsx --env-file-if-exists=.env --env-file-if-exists=.env.local --env-file-if-exists=.env.dev.local scripts/seed.ts",
     "photos": "tsx --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/fetch-photos.ts",
@@ -35,8 +36,10 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@faker-js/faker": "^10.6.0",
     "@netlify/functions": "^6.2.0",
+    "@playwright/test": "^1.66.0",
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^26.6.6",
     "@types/pg": "^8.23.1",

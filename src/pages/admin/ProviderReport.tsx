@@ -30,7 +30,7 @@ export function ProviderReport() {
       </div>
       {!data.models.length ? <Card><p className="text-sm text-neutral-500">No eval results yet. Run <code>npm run evals -- --model provider:model</code>.</p></Card> : (
         <Card>
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scores per model">
             <table className="w-full min-w-[760px] text-sm tabular-nums">
               <thead className="text-left text-xs text-neutral-500">
                 <tr><th className="py-2">Model</th><th>Run</th><th>Score</th>{CATS.map((c) => <th key={c} className="capitalize">{c}</th>)}<th>Held-out</th><th>Avg reply</th><th title="Messages answered without a timeout or server error">First try</th><th>Chain</th></tr>

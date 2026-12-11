@@ -34,3 +34,8 @@ netlify/lib/ai/prompts.gen.ts
 
 # Help Center articles, bundled from help/*.md (scripts/build-prompts.ts)
 shared/help.gen.ts
+
+# Playwright: sessions made by e2e/setup.ts, traces and reports
+e2e/.auth
+e2e/.results
+playwright-report

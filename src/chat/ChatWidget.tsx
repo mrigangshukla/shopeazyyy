@@ -229,7 +229,6 @@ export function ChatWidget() {
       <button
         onClick={() => setOpen(true)}
         className="fixed bottom-4 right-4 z-40 flex items-center gap-2 rounded-full bg-ink py-3 pl-3 pr-5 text-sm font-medium text-paper shadow-lg hover:bg-charcoal"
-        aria-label="Chat with Sylvie, our assistant"
       >
         <span className="grid h-7 w-7 place-items-center rounded-full bg-saffron font-display text-base text-ink" aria-hidden>S</span>
         Ask Sylvie
