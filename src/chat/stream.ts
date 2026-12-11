@@ -15,6 +15,8 @@ export interface Reply {
   products: ChatProduct[]
   /** Products Sylvie compared (the latest comparison in this reply). */
   compare: ChatCompare | null
+  /** Help Center articles she answered from. */
+  help: { slug: string; title: string }[]
   action: { id: string; summary: string } | null
   ticketId: string | null
   /** Shown once, in this reply only (not saved anywhere). */
@@ -24,10 +26,11 @@ export interface Reply {
   done: boolean
 }
 
-export const emptyReply = (): Reply => ({ text: '', mark: 0, status: 'Thinking…', products: [], compare: null, action: null, ticketId: null, resetTicket: null, error: null, tools: [], done: false })
+export const emptyReply = (): Reply => ({ text: '', mark: 0, status: 'Thinking…', products: [], compare: null, help: [], action: null, ticketId: null, resetTicket: null, error: null, tools: [], done: false })
 
 const TOOL_STATUS: Record<string, string> = {
   search_products: 'Searching products…',
+  search_help: 'Checking our help pages…',
   get_wishlist: 'Checking your wishlist…',
   add_to_wishlist: 'Getting that ready…',
   get_product: 'Looking at the product…',
@@ -75,6 +78,8 @@ export function applyEvent(r: Reply, e: ChatEvent): Reply {
       return { ...r, products: mergeProducts(r.products, e.items) }
     case 'compare':
       return { ...r, compare: e.items }
+    case 'help':
+      return { ...r, help: [...r.help, ...e.articles.filter((a) => !r.help.some((h) => h.slug === a.slug))] }
     case 'action':
       return { ...r, action: { id: e.id, summary: e.summary } }
     case 'ticket':

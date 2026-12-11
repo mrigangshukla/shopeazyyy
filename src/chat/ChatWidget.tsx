@@ -127,6 +127,14 @@ function Message({ b, last, busy, signedIn, onAnswer, onOpenProduct }: { b: Bubb
         </div>
       )}
       {r?.compare && <CompareCard items={r.compare} onOpen={onOpenProduct} />}
+      {r?.done && r.help.length > 0 && (
+        <p className="flex flex-wrap items-center gap-1.5 text-xs text-neutral-500">
+          From our Help Center:
+          {r.help.map((h) => (
+            <Link key={h.slug} to={`/help/${h.slug}`} onClick={onOpenProduct} className="rounded-full border border-neutral-300 px-2.5 py-1 text-ink hover:border-ink">{h.title}</Link>
+          ))}
+        </p>
+      )}
       {r?.resetTicket && (
         <div className="rounded-xl border border-saffron-dark/40 bg-white p-3 text-sm" role="status">
           <p>Ticket <strong>{r.resetTicket.id}</strong>, PIN <strong className="tracking-widest">{r.resetTicket.pin}</strong></p>

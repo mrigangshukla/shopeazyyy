@@ -31,6 +31,8 @@ export type ChatEvent =
   | { type: 'products'; items: (ProductCard & { why: string[]; badges: Badge[] })[] }
   /** Products Sylvie compared side by side, for the widget to show as a small table. */
   | { type: 'compare'; items: CompareItem[] }
+  /** Help Center articles Sylvie answered from, linked under her reply. */
+  | { type: 'help'; articles: { slug: string; title: string }[] }
   /** Sylvie proposed an action and is waiting for the customer's yes. */
   | { type: 'action'; id: string; summary: string }
   | { type: 'ticket'; id: string }

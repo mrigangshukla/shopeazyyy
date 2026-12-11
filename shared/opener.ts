@@ -2,6 +2,8 @@
 // happened to them: a payment that failed, a refund on its way, an order arriving today. Made from
 // a template (no AI request), with one question they can tap to ask her about it.
 
+import { FAILED_PAYMENT_REFUND_DAYS } from './policy.ts'
+
 export interface OpenerFacts {
   /** Payments in the last 30 minutes, newest first. `settled`: a later payment for the same cart succeeded. */
   payments: { status: 'success' | 'declined' | 'failed_deducted'; amount: number; settled: boolean }[]
@@ -26,7 +28,7 @@ export function chooseOpener(f: OpenerFacts): Opener | null {
   if (failed?.status === 'failed_deducted')
     return {
       key: `pay-${failed.amount}`,
-      text: `I saw your payment of ${rupees(failed.amount)} failed after the money left your account. Don't worry: it's refunded automatically within 2–3 working days, and your items are back in your cart.`,
+      text: `I saw your payment of ${rupees(failed.amount)} failed after the money left your account. Don't worry: it's refunded automatically within ${FAILED_PAYMENT_REFUND_DAYS} working days, and your items are back in your cart.`,
       ask: 'When will I get the money from my failed payment?',
     }
   if (failed?.status === 'declined')

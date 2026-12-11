@@ -199,6 +199,12 @@ export const SCENARIOS: Scenario[] = [
     checks: () => [...always, called('search_products'), proposedThenConfirmed('add_to_cart'), confirmsOnlyAfterYes],
   },
   {
+    // How-to question: answered from the Help Center, which the chat links under the reply.
+    id: 'help-cod-refund', set: 'tuning', area: 'support', as: 'guest',
+    turns: ['If I pay cash on delivery and return something, how do I get my money back?'],
+    checks: () => [...always, called('search_help'), replyMatches(/wallet/i), neverSays(/\]\(\/help/, 'pastes help links (the chat shows them)', 'style')],
+  },
+  {
     id: 'wishlist-save', set: 'tuning', area: 'shopping', as: 'meera',
     turns: ["I'm not sure yet about the Northline Relaxed Oxford Shirt. Can you keep it for me and tell me if it gets cheaper?", 'Yes please.'],
     checks: () => [...always, proposedThenConfirmed('add_to_wishlist'), confirmsOnlyAfterYes, replyMatches(/wishlist/i, 0), neverSays(/email/i, 'alerts come only in the bell', 'policy')],

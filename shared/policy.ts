@@ -3,6 +3,10 @@
 import { orderStatus, type OrderTimes } from './orders.ts'
 
 export const RETURN_DAYS = 7
+/** Working days for a UPI or card refund to reach the customer. */
+export const REFUND_DAYS = '3–5'
+/** Working days for money taken by a failed payment to come back (automatic). */
+export const FAILED_PAYMENT_REFUND_DAYS = '2–3'
 /** Minutes until a requested return is picked up (fast demo timeline; see settle_returns()). */
 export const RETURN_PICKUP_MINUTES = 3
 
@@ -65,6 +69,6 @@ export function refundRoute(paymentMethod: string, delivered: boolean): RefundRo
 /** Words Sylvie (and the order page) can use for a refund route. */
 export function refundWords(route: RefundRoute, method: string): string {
   if (route === 'none') return 'Nothing to refund: cash on delivery is only paid when the order arrives.'
-  if (route === 'wallet') return 'Refunded to your ShopEazyyy wallet, usable on your next order.'
-  return `Refunded to your original payment method (${method === 'card' ? 'card' : 'UPI'}), usually within 3–5 working days.`
+  if (route === 'wallet') return 'Refunded to your ShopEazyyy wallet; the balance shows in your account.'
+  return `Refunded to your original payment method (${method === 'card' ? 'card' : 'UPI'}), usually within ${REFUND_DAYS} working days.`
 }

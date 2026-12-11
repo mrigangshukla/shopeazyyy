@@ -152,7 +152,7 @@ export function Layout() {
         {open && (
           <nav className="border-t border-neutral-200 px-4 py-3 lg:hidden" aria-label="Mobile">
             <SearchBox id="site-search-mobile" onDone={() => setOpen(false)} className="mb-2 md:hidden" />
-            {[...NAV, ...(user ? [{ to: '/orders', label: 'My orders' }, { to: '/wishlist', label: 'My wishlist' }, { to: '/tickets', label: 'My tickets' }] : [{ to: '/signin', label: 'Sign in' }, { to: '/signup', label: 'Create account' }])].map((n) => (
+            {[...NAV, ...(user ? [{ to: '/orders', label: 'My orders' }, { to: '/wishlist', label: 'My wishlist' }, { to: '/tickets', label: 'My tickets' }] : [{ to: '/signin', label: 'Sign in' }, { to: '/signup', label: 'Create account' }]), { to: '/help', label: 'Help Center' }].map((n) => (
               <Link key={n.to} to={n.to} onClick={() => setOpen(false)} className="block py-2 text-neutral-700">
                 {n.label}
               </Link>
@@ -180,6 +180,9 @@ export function Layout() {
             <span className="font-display text-lg text-paper">ShopEazyyy</span> · A portfolio demo. All products, people and orders are fake.
           </p>
           <nav className="flex flex-wrap gap-x-6 gap-y-1 [&>a]:py-2" aria-label="Footer">
+            <Link to="/help" className="hover:text-paper">
+              Help Center
+            </Link>
             <Link to="/sell" className="hover:text-paper">
               Sell on ShopEazyyy
             </Link>

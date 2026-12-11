@@ -48,10 +48,10 @@ export function netlifyFunctions(): Plugin {
     name: 'shopeazyyy-netlify-functions',
     apply: 'serve',
     configureServer(server) {
-      // Rebuild netlify/lib/ai/prompts.gen.ts when a prompt changes.
-      server.watcher.add('prompts')
+      // Rebuild prompts.gen.ts and help.gen.ts when a prompt or help article changes.
+      server.watcher.add(['prompts', 'help'])
       server.watcher.on('change', (file) => {
-        if (/[\\/]prompts[\\/][^\\/]+\.md$/.test(file)) void import('./build-prompts.ts').then((m) => m.buildPrompts())
+        if (/[\\/](prompts|help)[\\/][^\\/]+\.md$/.test(file)) void import('./build-prompts.ts').then((m) => m.buildPrompts())
       })
       server.middlewares.use(async (req, res, next) => {
         const pathname = (req.url ?? '').split('?')[0]
