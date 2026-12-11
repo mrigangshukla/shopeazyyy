@@ -1,6 +1,7 @@
 // The "Ask Sylvie" button and chat panel, on every page. Full screen on phones, a panel on desktop.
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { Link } from 'react-router'
+import { ASKS_FOR_PERSON } from '../../shared/live.ts'
 import { winners } from '../../shared/compare.ts'
 import { MAX_MESSAGE_CHARS } from '../../shared/chat.ts'
 import { sized } from '../../shared/images.ts'
@@ -158,7 +159,7 @@ function Message({ b, last, busy, signedIn, onAnswer, onOpenProduct }: { b: Bubb
 }
 
 export function ChatWidget() {
-  const { open, setOpen, bubbles, busy, draft, setDraft, send, newChat, restoring, composed } = useChat()
+  const { open, setOpen, bubbles, busy, draft, setDraft, send, newChat, restoring, composed, live, requestHuman } = useChat()
   const { user } = useAuth()
   // Sylvie's first words when something just happened to a signed-in customer (a failed payment…).
   const opener = useApi<{ opener: Opener | null }>(open && user && !restoring && !bubbles.length ? 'chat/opener' : null)
@@ -223,6 +224,8 @@ export function ChatWidget() {
     setNoticeSeen(true)
   }
   const closeOnPhone = () => { if (window.innerWidth < 640) setOpen(false) }
+  // Their latest message asks for a human: offer the button prominently, whatever Sylvie says.
+  const wantsPerson = ASKS_FOR_PERSON.test([...bubbles].reverse().find((b) => b.role === 'customer')?.text ?? '')
 
   // Both sit 5rem up: Netlify's "Powered by Netlify" badge (an iframe it adds) takes the bottom-right corner.
   if (!open) {
@@ -247,7 +250,7 @@ export function ChatWidget() {
         <span className="grid h-9 w-9 place-items-center rounded-full bg-saffron font-display text-lg" aria-hidden>S</span>
         <div className="min-w-0 flex-1">
           <h2 className="font-medium leading-tight">Sylvie</h2>
-          <p className="truncate text-xs text-neutral-500">{calling ? 'On a call' : 'Shopping help and order support'}</p>
+          <p className="truncate text-xs text-neutral-500">{calling ? 'On a call' : live === 'human' ? 'With the ShopEazyyy team' : 'Shopping help and order support'}</p>
         </div>
         {!calling && (
           <>
@@ -297,6 +300,27 @@ export function ChatWidget() {
         ))}
       </div>
 
+      {live === 'human' && (
+        <p role="status" className="border-t border-neutral-200 bg-saffron/10 px-4 py-2 text-xs text-neutral-700">
+          You're chatting with a person from the ShopEazyyy team. Sylvie is paused until they hand back.
+        </p>
+      )}
+      {live === 'waiting' && (
+        <p role="status" className="border-t border-neutral-200 bg-mist px-4 py-2 text-xs text-neutral-700">
+          Waiting for a team member to join. Sylvie is still here meanwhile.
+        </p>
+      )}
+      {live === 'sylvie' && bubbles.length > 0 && (
+        <div className={`border-t border-neutral-200 px-4 py-1.5 ${wantsPerson ? 'flex items-center justify-between gap-2 bg-mist' : 'text-right'}`}>
+          {wantsPerson && <span className="text-xs text-neutral-700">Want a person from the team now?</span>}
+          <button type="button" onClick={() => void requestHuman()} disabled={busy}
+            className={wantsPerson
+              ? 'shrink-0 rounded-full bg-ink px-3 py-1.5 text-xs font-medium text-paper hover:bg-charcoal disabled:opacity-40'
+              : 'text-xs text-neutral-600 underline underline-offset-2 hover:text-ink disabled:opacity-40'}>
+            Talk to a person
+          </button>
+        </div>
+      )}
       {(photo || photoError) && (
         <div className="flex items-center gap-2 border-t border-neutral-200 px-3 pt-3 text-xs text-neutral-600">
           {photo && <>
@@ -308,7 +332,7 @@ export function ChatWidget() {
         </div>
       )}
       <form onSubmit={submit} className="flex items-end gap-2 border-t border-neutral-200 p-3">
-        <PhotoButton onPhoto={(p) => { setPhoto(p); setPhotoError(null); input.current?.focus() }} onError={setPhotoError} disabled={busy} className="h-10 w-10 shrink-0 text-neutral-600 hover:bg-mist" />
+        <PhotoButton onPhoto={(p) => { setPhoto(p); setPhotoError(null); input.current?.focus() }} onError={setPhotoError} disabled={busy || live === 'human'} className="h-10 w-10 shrink-0 text-neutral-600 hover:bg-mist" />
         <label htmlFor="sylvie-input" className="sr-only">Message Sylvie</label>
         <textarea
           id="sylvie-input"
@@ -318,7 +342,7 @@ export function ChatWidget() {
           maxLength={MAX_MESSAGE_CHARS}
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={onKeyDown}
-          placeholder={photo ? 'Add a note, or just send…' : 'Message Sylvie…'}
+          placeholder={photo ? 'Add a note, or just send…' : live === 'human' ? 'Message the team…' : 'Message Sylvie…'}
           className="max-h-32 min-h-10 flex-1 resize-none rounded-2xl border border-neutral-300 bg-mist px-3.5 py-2 text-sm outline-none focus:border-ink focus:bg-paper"
         />
         <button type="submit" disabled={busy || (!draft.trim() && !photo)} className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-ink text-paper disabled:opacity-40" aria-label="Send">

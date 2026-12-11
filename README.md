@@ -134,6 +134,7 @@ Delivered items can be exchanged for another size or colour of the same product 
 `/admin` is behind one shared password (`ADMIN_PASSWORD`, 12+ characters; 5 wrong tries lock that IP out for 15 minutes) and opens a 12-hour session. It has:
 
 - **Calls**: the last 24 hours (replies, how many fell back, failures, average reply time, who answered) and the call log: every Sylvie reply with each AI tried, why it fell back, the tools used and the time taken.
+- **Live**: chats from the last 15 minutes, customers who asked for a person first. Open one to watch it update, **Join** to take over (Sylvie stops answering and the customer sees a team member joined), reply, and **Hand back to Sylvie**. While any admin page is open it sends a heartbeat, so the chat's "Talk to a person" reaches you; otherwise the customer is told nobody is online and offered a ticket. Netlify Functions can't keep a connection open, so both sides check for new messages every 3 seconds, and only while a person is asked for or in the chat (`shared/live.ts`).
 - **Replay** of any conversation: messages, each tool call with its arguments and result, the AIs tried for each reply, and the actions Sylvie proposed.
 - **Tickets**: reply as the team (the customer sees it under My tickets and Sylvie can read it), or reply and close.
 - **Customers**: what Sylvie knows about them, their orders (with "Next step now" to move an order along), tickets and chats. Emails are always masked.

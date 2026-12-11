@@ -5,7 +5,7 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { hashPassword } from '../shared/auth/password.ts'
 import { ADMIN_COOKIE } from '../shared/admin.ts'
 import { SESSION_COOKIE } from '../shared/auth/rules.ts'
-import { AUTH_DIR, devClient, E2E_USER, newToken, sha256, STATE_FILE, type E2EState } from './db.ts'
+import { AUTH_DIR, devClient, E2E_CHAT, E2E_USER, newToken, sha256, STATE_FILE, type E2EState } from './db.ts'
 import { cleanUp } from './teardown.ts'
 
 const BASE = 'http://localhost:5198'
@@ -30,6 +30,14 @@ export default async function setup() {
       `INSERT INTO addresses (id, user_id, full_name, phone, line1, city, state, pincode, is_default)
        VALUES ('AE2E', $1, $2, '+91 98765 43210', '12 Test Lane', 'Mumbai', 'Maharashtra', '400001', true)`,
       [u.id, u.name],
+    )
+    // a chat from a minute ago, for the live takeover journey (no AI involved)
+    await c.query(`INSERT INTO conversations (id, user_id, channel, topic, started_at, updated_at) VALUES ($1, $2, 'chat', 'My earbuds crackle', now() - interval '1 minute', now())`, [E2E_CHAT, u.id])
+    await c.query(
+      `INSERT INTO messages (conversation_id, role, content, created_at) VALUES
+         ($1, 'customer', 'My earbuds crackle in the left ear.', now() - interval '1 minute'),
+         ($1, 'sylvie', 'Sorry about that! I can start a return or raise it with the team.', now() - interval '50 seconds')`,
+      [E2E_CHAT],
     )
     const userToken = newToken()
     await c.query(`INSERT INTO sessions (token_hash, user_id, expires_at) VALUES ($1, $2, now() + interval '1 day')`, [sha256(userToken), u.id])

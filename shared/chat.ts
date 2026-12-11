@@ -2,6 +2,7 @@
 import { z } from 'zod'
 import type { Badge } from './recommend.ts'
 import type { CompareItem } from './compare.ts'
+import type { LiveState } from './live.ts'
 import { MAX_PHOTO_CHARS, PHOTO_DATA_URL } from './photo.ts'
 import type { ProductCard } from './shop.ts'
 
@@ -38,8 +39,18 @@ export type ChatEvent =
   | { type: 'ticket'; id: string }
   /** A password-reset ticket: its PIN is shown to the customer only, never sent to the AI. */
   | { type: 'reset_ticket'; id: string; pin: string }
+  /** Who answers now (shared/live.ts). 'human': a team member has the chat, so Sylvie won't reply to this message. */
+  | { type: 'live'; state: LiveState }
   | { type: 'done'; provider: string | null; model: string | null; ticketId?: string }
   | { type: 'error'; message: string }
 
-export interface ChatMessage { role: 'customer' | 'sylvie' | 'admin'; content: string; at: string }
-export interface ChatHistory { conversationId: string | null; messages: ChatMessage[]; pendingAction: { id: string; summary: string } | null }
+export interface ChatMessage { id: number; role: 'customer' | 'sylvie' | 'admin'; content: string; at: string }
+export interface ChatHistory {
+  conversationId: string | null
+  messages: ChatMessage[]
+  pendingAction: { id: string; summary: string } | null
+  live: LiveState
+}
+/** GET /api/chat/live: what the team (or Sylvie, on a hand-over) wrote since `after`, and who answers now. */
+export interface LiveUpdate { live: LiveState; messages: ChatMessage[] }
+export const humanSchema = z.object({ conversationId: z.string().max(40), token: z.string().max(100).optional() })
