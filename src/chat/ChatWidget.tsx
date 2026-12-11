@@ -224,11 +224,12 @@ export function ChatWidget() {
   }
   const closeOnPhone = () => { if (window.innerWidth < 640) setOpen(false) }
 
+  // Both sit 5rem up: Netlify's "Powered by Netlify" badge (an iframe it adds) takes the bottom-right corner.
   if (!open) {
     return (
       <button
         onClick={() => setOpen(true)}
-        className="fixed bottom-4 right-4 z-40 flex items-center gap-2 rounded-full bg-ink py-3 pl-3 pr-5 text-sm font-medium text-paper shadow-lg hover:bg-charcoal"
+        className="fixed bottom-20 right-4 z-40 flex items-center gap-2 rounded-full bg-ink py-3 pl-3 pr-5 text-sm font-medium text-paper shadow-lg hover:bg-charcoal"
       >
         <span className="grid h-7 w-7 place-items-center rounded-full bg-saffron font-display text-base text-ink" aria-hidden>S</span>
         Ask Sylvie
@@ -240,7 +241,7 @@ export function ChatWidget() {
     <section
       role="dialog"
       aria-label="Chat with Sylvie"
-      className="fixed inset-0 z-50 flex flex-col bg-paper sm:inset-auto sm:bottom-4 sm:right-4 sm:h-[min(640px,calc(100vh-2rem))] sm:w-[400px] sm:overflow-hidden sm:rounded-2xl sm:border sm:border-neutral-200 sm:shadow-2xl"
+      className="fixed inset-0 z-50 flex flex-col bg-paper pb-20 sm:inset-auto sm:bottom-20 sm:right-4 sm:pb-0 sm:h-[min(640px,calc(100vh-6rem))] sm:w-[400px] sm:overflow-hidden sm:rounded-2xl sm:border sm:border-neutral-200 sm:shadow-2xl"
     >
       <header className="flex items-center gap-2 border-b sm:gap-3 border-neutral-200 px-4 py-3">
         <span className="grid h-9 w-9 place-items-center rounded-full bg-saffron font-display text-lg" aria-hidden>S</span>
