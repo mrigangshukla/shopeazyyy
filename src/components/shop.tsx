@@ -32,7 +32,7 @@ export function Price({ price, mrp, size = 'md' }: { price: number; mrp: number;
       <span className={size === 'lg' ? 'text-3xl font-semibold' : 'font-semibold'}>{formatINR(price)}</span>
       {off > 0 && (
         <>
-          <span className={`text-neutral-500 line-through ${size === 'lg' ? 'text-lg' : 'text-sm'}`}>
+          <span className={`text-neutral-600 line-through ${size === 'lg' ? 'text-lg' : 'text-sm'}`}>
             <span className="sr-only">MRP </span>
             {formatINR(mrp)}
           </span>
@@ -64,10 +64,10 @@ export function ProductCard({ p, eager = false }: { p: Card; eager?: boolean }) 
         )}
       </div>
       <div className="mt-3 space-y-1">
-        <p className="text-xs uppercase tracking-wider text-neutral-500">{p.sellerName}</p>
+        <p className="text-xs uppercase tracking-wider text-neutral-600">{p.sellerName}</p>
         <h3 className="line-clamp-2 text-[15px] leading-snug group-hover:underline group-hover:underline-offset-4">{p.name}</h3>
         {p.reviewCount > 0 && (
-          <p className="flex items-center gap-1.5 text-xs text-neutral-500">
+          <p className="flex items-center gap-1.5 text-xs text-neutral-600">
             <Stars rating={p.rating} size={12} />
             <span>
               {p.rating.toFixed(1)} ({p.reviewCount})
