@@ -1,8 +1,9 @@
 // "Ask AI" results: the question from the header search, Sylvie's short answer, her Best pick and
 // Picked-for-you products as large cards, and the other matches in the usual product grid.
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
 import type { ChatEvent } from '../../shared/chat.ts'
+import { DEFAULT_PHOTO_ASK } from '../../shared/photo.ts'
 import { sized } from '../../shared/images.ts'
 import { ReplyText } from '../chat/ChatWidget.tsx'
 import { useChat } from '../chat/context.ts'
@@ -48,27 +49,31 @@ export function Ask() {
   useTitle('Ask Sylvie')
   const [params] = useSearchParams()
   const q = (params.get('q') ?? '').trim()
+  // Photo search from the header: the shrunk photo comes in navigation state (src/components/Layout.tsx).
+  const location = useLocation()
+  const photo = q ? undefined : (location.state as { photo?: string } | null)?.photo
+  const key = q || photo || ''
   const navigate = useNavigate()
   const { send, setOpen } = useChat()
-  const [reply, setReply] = useState<Reply | null>(() => answered.get(q) ?? null)
+  const [reply, setReply] = useState<Reply | null>(() => (q ? answered.get(q) ?? null : null))
   const [followUp, setFollowUp] = useState('')
   const asked = useRef<string | null>(null)
 
   useEffect(() => {
     // Ask once per question (React's dev double-run and a return to the page don't ask again).
-    if (!q || asked.current === q) return
-    asked.current = q
-    const done = answered.get(q)
-    let r = done ?? emptyReply()
+    if (!key || asked.current === key) return
+    asked.current = key
+    const done = q ? answered.get(q) : undefined
+    let r = done ?? (photo ? { ...emptyReply(), status: 'Looking at your photo…' } : emptyReply())
     queueMicrotask(() => setReply(r))
     if (done) return
     const onEvent = (e: ChatEvent) => {
       r = applyEvent(r, e)
-      if (r.done && !r.error) answered.set(q, r)
+      if (q && r.done && !r.error) answered.set(q, r)
       setReply(r)
     }
-    void send(q, 'search', { onEvent, quiet: true })
-  }, [q, send])
+    void send(q || DEFAULT_PHOTO_ASK, 'search', { onEvent, quiet: true, photo })
+  }, [key, q, photo, send])
 
   const ask = (e: FormEvent) => {
     e.preventDefault()
@@ -76,7 +81,7 @@ export function Ask() {
     setFollowUp('')
   }
 
-  if (!q) {
+  if (!key) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-16 text-center">
         <h1 className="font-display text-3xl">Ask Sylvie for anything you'd like to buy.</h1>
@@ -93,7 +98,14 @@ export function Ask() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:py-12">
       <p className="text-xs font-semibold uppercase tracking-[0.2em] text-saffron-ink">✦ Sylvie's picks</p>
-      <h1 className="mt-2 font-display text-3xl leading-tight sm:text-5xl">“{q}”</h1>
+      {photo ? (
+        <div className="mt-3 flex items-end gap-4">
+          <img src={photo} alt="Your photo" className="h-28 w-28 rounded-2xl object-cover sm:h-36 sm:w-36" />
+          <h1 className="font-display text-3xl leading-tight sm:text-5xl">Things like this</h1>
+        </div>
+      ) : (
+        <h1 className="mt-2 font-display text-3xl leading-tight sm:text-5xl">“{q}”</h1>
+      )}
 
       <div className="mt-6 flex gap-3 rounded-2xl bg-mist p-4 sm:p-5" aria-live="polite">
         <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-saffron font-display text-lg" aria-hidden>S</span>
@@ -152,7 +164,7 @@ export function Ask() {
             <button type="submit" disabled={!followUp.trim()} className="absolute right-1.5 top-1.5 h-9 rounded-full bg-ink px-4 text-sm font-medium text-paper disabled:opacity-40">Ask</button>
           </form>
           <button onClick={() => setOpen(true)} className="h-12 rounded-full border border-neutral-300 px-5 text-sm font-medium hover:border-ink">Continue in chat</button>
-          <Link to={`/shop?q=${encodeURIComponent(q)}`} className="text-center text-sm text-neutral-600 underline underline-offset-4">Plain search instead</Link>
+          {q && <Link to={`/shop?q=${encodeURIComponent(q)}`} className="text-center text-sm text-neutral-600 underline underline-offset-4">Plain search instead</Link>}
         </div>
       )}
     </div>

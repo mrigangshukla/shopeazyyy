@@ -8,6 +8,8 @@ export interface Bubble {
   text: string
   /** Sylvie's live reply (cards, pending action, status); absent for restored history. */
   reply?: Reply
+  /** A photo the customer sent this session (data: URL, kept in memory only). */
+  photo?: string
 }
 
 export interface ChatState {
@@ -19,7 +21,7 @@ export interface ChatState {
   draft: string
   setDraft: (text: string) => void
   /** Opens the panel and sends a message. `onEvent` also receives each streamed event. */
-  send: (text: string, channel?: Channel, opts?: { onEvent?: (e: ChatEvent) => void; quiet?: boolean }) => Promise<void>
+  send: (text: string, channel?: Channel, opts?: { onEvent?: (e: ChatEvent) => void; quiet?: boolean; photo?: string }) => Promise<void>
   /** Opens the panel with a message ready to edit and send. */
   compose: (text: string) => void
   /** Goes up on every compose(), so the input can put the cursor after the started message. */

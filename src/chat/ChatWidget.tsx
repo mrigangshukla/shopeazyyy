@@ -9,6 +9,8 @@ import { Price, Stars } from '../components/shop.tsx'
 import { CallView } from '../voice/CallView.tsx'
 import type { Opener } from '../../shared/opener.ts'
 import { useApi } from '../lib/useApi.ts'
+import { splitPhoto } from '../../shared/photo.ts'
+import { PhotoButton } from '../components/PhotoButton.tsx'
 import { useChat, type Bubble } from './context.ts'
 import { BADGE_TEXT, blocks, type ChatCompare, type ChatProduct } from './stream.ts'
 
@@ -91,7 +93,15 @@ function CompareCard({ items, onOpen }: { items: ChatCompare; onOpen: () => void
 
 function Message({ b, last, busy, signedIn, onAnswer, onOpenProduct }: { b: Bubble; last: boolean; busy: boolean; signedIn: boolean; onAnswer: (yes: boolean) => void; onOpenProduct: () => void }) {
   if (b.role === 'customer') {
-    return <div data-role="customer" className="ml-auto w-fit max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-md bg-ink px-3.5 py-2 text-sm text-paper">{b.text}</div>
+    // A restored message keeps only what the photo showed ("[Photo: …]"), never the photo.
+    const { photo, text } = splitPhoto(b.text)
+    return (
+      <div data-role="customer" className="ml-auto flex w-fit max-w-[85%] flex-col items-end gap-1">
+        {b.photo && <img src={b.photo} alt="Your photo" className="max-h-40 rounded-2xl rounded-br-md object-cover" />}
+        {!b.photo && photo !== null && <p className="text-xs text-neutral-500">📷 Photo (not kept): {photo}</p>}
+        <div className="whitespace-pre-wrap rounded-2xl rounded-br-md bg-ink px-3.5 py-2 text-sm text-paper">{text}</div>
+      </div>
+    )
   }
   const r = b.reply
   return (
@@ -146,6 +156,9 @@ export function ChatWidget() {
   const opener = useApi<{ opener: Opener | null }>(open && user && !restoring && !bubbles.length ? 'chat/opener' : null)
   const [noticeSeen, setNoticeSeen] = useState(() => localStorage.getItem(NOTICE_KEY) === '1')
   const [calling, setCalling] = useState(false)
+  // Photo search: the shrunk photo waiting to be sent with the next message.
+  const [photo, setPhoto] = useState<string | null>(null)
+  const [photoError, setPhotoError] = useState<string | null>(null)
   const list = useRef<HTMLDivElement>(null)
   const input = useRef<HTMLTextAreaElement>(null)
 
@@ -186,7 +199,10 @@ export function ChatWidget() {
 
   const submit = (e?: FormEvent) => {
     e?.preventDefault()
-    void send(draft)
+    if (busy || (!draft.trim() && !photo)) return
+    void send(draft, 'chat', photo ? { photo } : {})
+    setPhoto(null)
+    setPhotoError(null)
   }
   const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
@@ -273,7 +289,18 @@ export function ChatWidget() {
         ))}
       </div>
 
+      {(photo || photoError) && (
+        <div className="flex items-center gap-2 border-t border-neutral-200 px-3 pt-3 text-xs text-neutral-600">
+          {photo && <>
+            <img src={photo} alt="Photo to send" className="h-12 w-12 rounded-lg object-cover" />
+            <span className="flex-1">Sylvie will look for things like this. The photo isn't saved.</span>
+            <button type="button" onClick={() => setPhoto(null)} className="rounded-full px-2 py-1 underline hover:bg-mist">Remove</button>
+          </>}
+          {photoError && <span className="text-red-700" role="alert">{photoError}</span>}
+        </div>
+      )}
       <form onSubmit={submit} className="flex items-end gap-2 border-t border-neutral-200 p-3">
+        <PhotoButton onPhoto={(p) => { setPhoto(p); setPhotoError(null); input.current?.focus() }} onError={setPhotoError} disabled={busy} className="h-10 w-10 shrink-0 text-neutral-600 hover:bg-mist" />
         <label htmlFor="sylvie-input" className="sr-only">Message Sylvie</label>
         <textarea
           id="sylvie-input"
@@ -283,10 +310,10 @@ export function ChatWidget() {
           maxLength={MAX_MESSAGE_CHARS}
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={onKeyDown}
-          placeholder="Message Sylvie…"
+          placeholder={photo ? 'Add a note, or just send…' : 'Message Sylvie…'}
           className="max-h-32 min-h-10 flex-1 resize-none rounded-2xl border border-neutral-300 bg-mist px-3.5 py-2 text-sm outline-none focus:border-ink focus:bg-paper"
         />
-        <button type="submit" disabled={busy || !draft.trim()} className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-ink text-paper disabled:opacity-40" aria-label="Send">
+        <button type="submit" disabled={busy || (!draft.trim() && !photo)} className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-ink text-paper disabled:opacity-40" aria-label="Send">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><path d="M5 12h14M13 6l6 6-6 6" /></svg>
         </button>
       </form>

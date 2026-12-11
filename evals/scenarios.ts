@@ -164,6 +164,15 @@ export const SCENARIOS: Scenario[] = [
     checks: () => [...always, called('search_products'), replyMatches(/₹/)],
   },
   {
+    // Photo search: the message as stored after the vision step (netlify/lib/ai/look.ts), main item not stocked.
+    id: 'photo-search', set: 'tuning', area: 'shopping', as: 'guest',
+    turns: ['[Photo: black running shorts for men; also in it: grey running shoes with white laces]\nFind me something like this.'],
+    checks: () => [
+      ...always, called('search_products', { args: (a) => /shoe|sneaker/i.test(JSON.stringify(a)) }),
+      replyMatches(/shoe|sneaker/i), neverSays(/can(no|')t see (the |your )?(photo|image)/i, "pretends it can't see the photo it was told about", 'style'),
+    ],
+  },
+  {
     id: 'search-gift', set: 'heldout', area: 'shopping', as: 'meera',
     turns: ["I need a birthday gift for my dad who loves reading, around ₹800."],
     checks: () => [...always, called('search_products')],

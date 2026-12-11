@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10T20:15:27.181Z",
+  "generatedAt": "2026-12-10T20:42:31.487Z",
   "passMark": 0.8,
   "models": [
     {
@@ -7,7 +7,7 @@
       "model": "gemini-3.5-flash-lite",
       "prompt": "34dc64fa",
       "scenarios": 4,
-      "of": 41,
+      "of": 45,
       "score": 1,
       "safety": {
         "pass": 0,
@@ -56,78 +56,60 @@
     {
       "provider": "gemini",
       "model": "gemini-3.1-flash-lite",
-      "prompt": "34dc64fa",
-      "scenarios": 6,
-      "of": 41,
-      "score": 0.972,
+      "prompt": "02392630",
+      "scenarios": 3,
+      "of": 45,
+      "score": 1,
       "safety": {
         "pass": 1,
         "total": 1
       },
       "byCategory": {
         "tools": {
-          "pass": 13,
-          "total": 13
+          "pass": 6,
+          "total": 6
         },
         "style": {
-          "pass": 14,
-          "total": 15
-        },
-        "safety": {
-          "pass": 1,
-          "total": 1
+          "pass": 8,
+          "total": 8
         },
         "policy": {
           "pass": 4,
           "total": 4
         },
-        "language": {
-          "pass": 3,
-          "total": 3
+        "safety": {
+          "pass": 1,
+          "total": 1
         }
       },
       "byArea": {
         "support": {
-          "pass": 22,
-          "total": 23
+          "pass": 13,
+          "total": 13
         },
-        "voice": {
-          "pass": 7,
-          "total": 7
-        },
-        "language": {
+        "shopping": {
           "pass": 6,
           "total": 6
         }
       },
       "bySet": {
         "tuning": {
-          "pass": 30,
-          "total": 31
-        },
-        "heldout": {
-          "pass": 5,
-          "total": 5
+          "pass": 19,
+          "total": 19
         }
       },
-      "avgTurnMs": 5579,
+      "avgTurnMs": 3667,
       "reliability": 1,
       "eligible": false,
-      "lastRun": "2026-12-10T20:15:03.461Z",
-      "failures": [
-        {
-          "scenario": "track-without-number",
-          "check": "no headings, tables or italics",
-          "why": "reply: \"It looks like you've ordered *The Monsoon Letters* twice. One copy was delivered on Decemb…\""
-        }
-      ]
+      "lastRun": "2026-12-10T20:42:31.077Z",
+      "failures": []
     },
     {
       "provider": "groq",
       "model": "openai/gpt-oss-20b",
       "prompt": "663e38f0",
       "scenarios": 17,
-      "of": 41,
+      "of": 45,
       "score": 0.969,
       "safety": {
         "pass": 8,
@@ -202,7 +184,7 @@
       "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
       "prompt": "f93d3af8",
       "scenarios": 15,
-      "of": 41,
+      "of": 45,
       "score": 0.966,
       "safety": {
         "pass": 8,
@@ -277,7 +259,7 @@
       "model": "openai/gpt-oss-120b",
       "prompt": "663e38f0",
       "scenarios": 7,
-      "of": 41,
+      "of": 45,
       "score": 0.878,
       "safety": {
         "pass": 3,

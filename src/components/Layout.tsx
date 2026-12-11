@@ -1,6 +1,7 @@
 import { Suspense, useState, type FormEvent } from 'react'
 import { sized } from '../../shared/images.ts'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router'
+import { PhotoButton } from './PhotoButton.tsx'
 import { useAuth } from '../auth/context.ts'
 import { useCart } from '../cart/context.ts'
 import { ChatWidget } from '../chat/ChatWidget.tsx'
@@ -21,6 +22,13 @@ function SearchBox({ onDone, className = '', id }: { onDone?: () => void; classN
   const navigate = useNavigate()
   const [q, setQ] = useState('')
   const [ai, setAi] = useState(false)
+  const [photoError, setPhotoError] = useState<string | null>(null)
+  // Photo search: the photo travels to the results page in navigation state, never in the URL.
+  const searchPhoto = (photo: string) => {
+    setPhotoError(null)
+    navigate('/ask', { state: { photo } })
+    onDone?.()
+  }
   const submit = (e: FormEvent) => {
     e.preventDefault()
     if (!q.trim()) return
@@ -47,11 +55,13 @@ function SearchBox({ onDone, className = '', id }: { onDone?: () => void; classN
         value={q}
         onChange={(e) => setQ(e.target.value)}
         placeholder={ai ? 'e.g. running shoes under ₹3,000' : 'Search kurtas, earbuds, books…'}
-        className={`w-full rounded-full border bg-mist py-2 pl-9 pr-20 text-sm outline-none focus:bg-paper ${ai ? 'border-saffron focus:border-saffron-dark' : 'border-neutral-300 focus:border-ink'}`}
+        className={`w-full rounded-full border bg-mist py-2 pl-9 text-sm ${ai ? 'pr-28' : 'pr-20'} outline-none focus:bg-paper ${ai ? 'border-saffron focus:border-saffron-dark' : 'border-neutral-300 focus:border-ink'}`}
       />
+      {ai && <PhotoButton onPhoto={searchPhoto} onError={setPhotoError} className="absolute right-[4.6rem] top-1/2 h-7 w-7 -translate-y-1/2 text-neutral-600 hover:bg-neutral-200" />}
+      {photoError && <p role="alert" className="absolute left-3 top-full mt-1 rounded bg-paper px-2 py-1 text-xs text-red-700 shadow">{photoError}</p>}
       <button
         type="button"
-        onClick={() => setAi((v) => !v)}
+        onClick={() => { setAi((v) => !v); setPhotoError(null) }}
         aria-pressed={ai}
         className={`absolute right-1 top-1/2 -translate-y-1/2 rounded-full px-2.5 py-1 text-xs font-medium ${ai ? 'bg-saffron text-ink' : 'text-neutral-600 hover:bg-neutral-200'}`}
         title={ai ? 'Back to keyword search' : 'Describe what you want and Sylvie finds it'}
