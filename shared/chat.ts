@@ -1,6 +1,7 @@
 // Chat API shapes shared by /api/chat and the chat widget.
 import { z } from 'zod'
 import type { Badge } from './recommend.ts'
+import type { CompareItem } from './compare.ts'
 import type { ProductCard } from './shop.ts'
 
 export const CHANNELS = ['chat', 'voice', 'search'] as const
@@ -25,6 +26,8 @@ export type ChatEvent =
   | { type: 'tool'; name: string }
   /** Products Sylvie found, for the widget to show as cards: why each was picked, and "Best pick" / "Picked for you" badges. */
   | { type: 'products'; items: (ProductCard & { why: string[]; badges: Badge[] })[] }
+  /** Products Sylvie compared side by side, for the widget to show as a small table. */
+  | { type: 'compare'; items: CompareItem[] }
   /** Sylvie proposed an action and is waiting for the customer's yes. */
   | { type: 'action'; id: string; summary: string }
   | { type: 'ticket'; id: string }

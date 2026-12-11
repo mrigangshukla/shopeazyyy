@@ -3,6 +3,11 @@ import type { Config } from '@netlify/functions'
 import { PAGE_SIZE, parseFilters, type Facets, type ProductDetail, type ProductList, type Review } from '../../shared/shop.ts'
 import { CARD_COLUMNS, CARD_CTES, CARD_JOINS, listingWhere, ORDER_BY, sortSizes, toCard, type CardRow } from '../lib/catalog-sql.ts'
 import { db } from '../lib/db.ts'
+import { currentUser, type UserRow } from '../lib/session.ts'
+import { sizeAdviceFor } from '../lib/size-advice.ts'
+import { loadCompare } from '../lib/compare.ts'
+import { parseCompareIds } from '../../shared/compare.ts'
+import type { ReviewSummary } from '../../shared/review-summary.ts'
 import { handle, HttpError, json } from '../lib/http.ts'
 import { nextMidnightIST } from '../../shared/time.ts'
 
@@ -19,8 +24,9 @@ export default async (req: Request): Promise<Response> =>
     if (section === 'home') return json(await home(), 200, CACHE)
     if (section === 'products' && !slug) return json(await listing(url.searchParams), 200, CACHE)
     if (section === 'products' && slug && sub === 'reviews') return json(await moreReviews(slug, url.searchParams), 200, CACHE)
-    if (section === 'products' && slug) return json(await detail(slug), 200, { 'cache-control': 'no-store' })
+    if (section === 'products' && slug) return json(await detail(slug, await currentUser(req)), 200, { 'cache-control': 'no-store' })
     if (section === 'sellers' && slug) return json(await shop(slug), 200, CACHE)
+    if (section === 'compare') return json({ items: await loadCompare(db(), parseCompareIds(url.searchParams.get('ids'))) }, 200, CACHE)
     throw new HttpError(404, 'Not found')
   })
 
@@ -99,9 +105,9 @@ const toReview = (r: ReviewRow): Review => ({
 
 const REVIEW_SORT = { new: 'created_at DESC, id', high: 'rating DESC, created_at DESC, id', low: 'rating ASC, created_at DESC, id' } as const
 
-async function detail(slug: string): Promise<ProductDetail> {
+async function detail(slug: string, user: UserRow | null): Promise<ProductDetail> {
   const sql = db()
-  const [, rows, variants, breakdown, reviews] = (await sql.transaction([
+  const [, rows, variants, breakdown, reviews, summary] = (await sql.transaction([
     sql`SELECT release_expired_holds()`,
     sql.query(`WITH ${CARD_CTES} SELECT ${CARD_COLUMNS}, p.description, p.option_label, p.tags, p.images, c.name AS category_name, c.returnable,
         s.id AS seller_id, s.slug AS seller_slug, s.city AS seller_city, s.rating AS seller_rating, s.is_seed AS seller_is_seed
@@ -109,7 +115,8 @@ async function detail(slug: string): Promise<ProductDetail> {
     sql`SELECT v.id, v.color, v.size, v.option, p.price + v.price_delta AS price, v.stock FROM variants v JOIN products p ON p.id = v.product_id WHERE p.slug = ${slug} AND NOT v.retired ORDER BY v.id`,
     sql`SELECT rv.rating, rv.fit, count(*)::int AS n FROM reviews rv JOIN products p ON p.id = rv.product_id WHERE p.slug = ${slug} GROUP BY rv.rating, rv.fit`,
     sql.query(`SELECT * FROM (SELECT rv.* FROM reviews rv JOIN products p ON p.id = rv.product_id WHERE p.slug = $1) t ORDER BY ${REVIEW_SORT.new} LIMIT 8`, [slug]),
-  ])) as [unknown, Record<string, unknown>[], ProductDetail['variants'], { rating: number; fit: string | null; n: number }[], ReviewRow[]]
+    sql`SELECT s.summary, s.review_count FROM review_summaries s JOIN products p ON p.id = s.product_id WHERE p.slug = ${slug}`,
+  ])) as [unknown, Record<string, unknown>[], ProductDetail['variants'], { rating: number; fit: string | null; n: number }[], ReviewRow[], { summary: ReviewSummary; review_count: number }[]]
 
   const p = rows[0]
   if (!p) throw new HttpError(404, 'This product is not listed any more.')
@@ -126,6 +133,8 @@ async function detail(slug: string): Promise<ProductDetail> {
     seller: { id: p.seller_id as string, slug: p.seller_slug as string, name: p.seller_name as string, city: p.seller_city as string, rating: Number(p.seller_rating), isSeed: p.seller_is_seed as boolean },
     variants: variants.map((v) => ({ ...v, price: Number(v.price) })),
     ratingBreakdown, fit, reviews: reviews.map(toReview),
+    reviewSummary: summary[0] ? { ...summary[0].summary, count: summary[0].review_count } : null,
+    sizeAdvice: user ? await sizeAdviceFor(sql, user.id, p.id as string) : null,
   }
 }
 

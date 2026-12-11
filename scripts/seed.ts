@@ -1,4 +1,5 @@
 // Wipes the store tables and loads freshly generated fake data. Run: npm run db:seed
+import { readFileSync } from 'node:fs'
 import type pg from 'pg'
 import { hashPassword } from '../shared/auth/password.ts'
 import { cloudinaryUrl } from '../shared/images.ts'
@@ -8,7 +9,7 @@ import { connect } from './db.ts'
 const data = generate(new Date())
 
 // Truncate in one statement so foreign keys don't get in the way.
-const TABLES = ['uploads', 'messages', 'conversations', 'personas', 'reviews', 'refunds', 'order_items', 'orders', 'addresses', 'variants', 'products', 'sellers', 'users', 'categories']
+const TABLES = ['review_summaries', 'uploads', 'messages', 'conversations', 'personas', 'reviews', 'refunds', 'order_items', 'orders', 'addresses', 'variants', 'products', 'sellers', 'users', 'categories']
 
 const cloud = process.env.CLOUDINARY_CLOUD_NAME
 if (!cloud) throw new Error('CLOUDINARY_CLOUD_NAME is not set in .env.local')
@@ -46,6 +47,10 @@ try {
   await insert(client, 'order_items', data.orderItems as never)
   await insert(client, 'refunds', data.refunds as never)
   await insert(client, 'reviews', data.reviews as never)
+  // "Customers say…" summaries made earlier by npm run reviews:summarise (no AI quota spent here).
+  const products = new Set(data.products.map((p) => p.id))
+  const summaries = (JSON.parse(readFileSync('shared/seed/review-summaries.json', 'utf8')) as { product_id: string; summary: unknown }[]).filter((s) => products.has(s.product_id))
+  await insert(client, 'review_summaries', summaries.map((s) => ({ ...s, summary: JSON.stringify(s.summary) })))
   await insert(client, 'personas', data.personas.map((p) => ({ ...p, data: JSON.stringify(p.data) })))
   // persona_at: seeded personas already reflect these chats, so the persona job skips them.
   await insert(client, 'conversations', data.conversations.map((c) => ({ ...c, persona_at: c.ended_at })) as never)

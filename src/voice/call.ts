@@ -42,7 +42,7 @@ export function takeSentences(buffer: string, minLength = 24): { sentences: stri
 // Said the moment Sylvie starts a lookup, so the customer hears something during the wait.
 const FILLERS: [RegExp, string][] = [
   [/order|verify|payment|ticket|delivery/, 'One sec, let me check that for you.'],
-  [/search|product/, 'One moment, let me have a look.'],
+  [/search|product|compare/, 'One moment, let me have a look.'],
   [/cancel|return|exchange|cart|reset/, 'Sure, let me set that up.'],
   [/confirm/, 'Okay, doing that now.'],
 ]

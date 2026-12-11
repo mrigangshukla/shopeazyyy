@@ -4,6 +4,7 @@ import { Link, NavLink, Outlet, useNavigate } from 'react-router'
 import { useAuth } from '../auth/context.ts'
 import { useCart } from '../cart/context.ts'
 import { ChatWidget } from '../chat/ChatWidget.tsx'
+import { CompareTray } from './CompareTray.tsx'
 import { Bell } from './Bell.tsx'
 import { CartDrawer } from './CartDrawer.tsx'
 
@@ -154,6 +155,7 @@ export function Layout() {
       <div className="print:hidden">
         <CartDrawer />
         <ChatWidget />
+        <CompareTray />
       </div>
 
       <footer className="bg-ink text-neutral-400 print:hidden">

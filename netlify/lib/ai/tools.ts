@@ -3,6 +3,10 @@
 // signed-in user's own orders, or (for guests) orders proven with order ID + email in this
 // conversation. Someone else's order looks exactly like a missing one.
 import { createHash } from 'node:crypto'
+import { MAX_COMPARE, winners } from '../../../shared/compare.ts'
+import { loadCompare } from '../compare.ts'
+import type { ReviewSummary } from '../../../shared/review-summary.ts'
+import { sizeAdviceFor } from '../size-advice.ts'
 import type { NeonQueryFunction } from '@neondatabase/serverless'
 import { z } from 'zod'
 import type { ChatEvent } from '../../../shared/chat.ts'
@@ -11,7 +15,7 @@ import { orderStatus, type OrderTimes } from '../../../shared/orders.ts'
 import { canCancel, canExchange, canReturn, refundRoute, returnDeadline } from '../../../shared/policy.ts'
 import { badges, rank, type Taste } from '../../../shared/recommend.ts'
 import type { PersonaData } from '../../../shared/seed/generate.ts'
-import { variantLabel } from '../../../shared/shop.ts'
+import { discountPercent, variantLabel } from '../../../shared/shop.ts'
 import { exchangeOptions } from '../exchange.ts'
 import { newPin, pinHash, RESETS_PER_DAY } from '../reset-ticket.ts'
 import { CARD_COLUMNS, CARD_CTES, CARD_JOINS, listingWhere, toCard, WEIGHTED_RATING, type CardRow } from '../catalog-sql.ts'
@@ -211,11 +215,11 @@ const searchProducts = tool({
 const getProduct = tool({
   name: 'get_product',
   who: 'all',
-  description: 'Details of one product: price, variants (colour/size/option) with stock, rating, how the sizing fits according to reviews, and whether it can be returned. Use before adding to cart, to get the variant_id.',
+  description: "Details of one product: price, variants (colour/size/option) with stock, rating, what reviewers say, how the sizing fits according to reviews (and, for a signed-in customer, which size they should pick), and whether it can be returned. Use before adding to cart, to get the variant_id.",
   schema: z.object({ product: z.string().min(1).max(120).describe('product_id (e.g. P0042) or the slug from a link /p/<slug>') }),
   async run({ product }, ctx) {
     const key = product.trim().replace(/^\/?p\//, '')
-    const [rows, variants, fit] = (await ctx.sql.transaction([
+    const [rows, variants, fit, summaries] = (await ctx.sql.transaction([
       ctx.sql`SELECT p.id, p.slug, p.name, p.brand, p.type, p.description, p.price, p.mrp, p.option_label, c.name AS category, c.returnable, s.name AS seller,
                 (SELECT round(avg(rating)::numeric, 1) FROM reviews WHERE product_id = p.id) AS rating, (SELECT count(*)::int FROM reviews WHERE product_id = p.id) AS reviews
               FROM products p JOIN categories c ON c.id = p.category_id JOIN sellers s ON s.id = p.seller_id
@@ -223,7 +227,8 @@ const getProduct = tool({
       ctx.sql`SELECT v.id, v.color, v.size, v.option, p.price + v.price_delta AS price, v.stock FROM variants v JOIN products p ON p.id = v.product_id
               WHERE (p.id = ${key} OR p.slug = ${key}) AND NOT v.retired ORDER BY v.id`,
       ctx.sql`SELECT r.fit, count(*)::int AS n FROM reviews r JOIN products p ON p.id = r.product_id WHERE (p.id = ${key} OR p.slug = ${key}) AND r.fit IS NOT NULL GROUP BY r.fit`,
-    ])) as [Record<string, unknown>[], { id: string; color: string | null; size: string | null; option: string | null; price: number; stock: number }[], { fit: string; n: number }[]]
+      ctx.sql`SELECT s.summary FROM review_summaries s JOIN products p ON p.id = s.product_id WHERE p.id = ${key} OR p.slug = ${key}`,
+    ])) as [Record<string, unknown>[], { id: string; color: string | null; size: string | null; option: string | null; price: number; stock: number }[], { fit: string; n: number }[], { summary: ReviewSummary }[]]
     if (!rows.length) throw new ToolError('No product with that id or link is listed. Use search_products to find it.')
     const p = rows[0]
     return {
@@ -231,7 +236,9 @@ const getProduct = tool({
       price: rupees(Number(p.price)), mrp: rupees(Number(p.mrp)), rating: p.reviews ? `${p.rating}★ from ${p.reviews} reviews` : 'no reviews yet',
       description: String(p.description).slice(0, 500),
       returnable: p.returnable ? 'yes, within 7 days of delivery' : 'no (Books and Beauty are non-returnable)',
+      reviewers_say: summaries[0] ? { overall: summaries[0].summary.line, likes: summaries[0].summary.pros, complaints: summaries[0].summary.cons } : undefined,
       fit_from_reviews: fit.length ? Object.fromEntries(fit.map((f) => [f.fit, f.n])) : undefined,
+      size_for_this_customer: ctx.user && variants.some((v) => v.size) ? ((await sizeAdviceFor(ctx.sql, ctx.user.id, String(p.id)))?.reason ?? undefined) : undefined,
       variants: variants.map((v) => ({
         variant_id: v.id, label: variantLabel(v) || 'Standard', price: rupees(Number(v.price)),
         stock: v.stock === 0 ? 'sold out' : v.stock <= 5 ? `only ${v.stock} left` : 'in stock',
@@ -502,6 +509,28 @@ const deliveryEstimate = tool({
   },
 })
 
+const compareProducts = tool({
+  name: 'compare_products',
+  who: 'all',
+  description: 'Compare 2 to 4 products side by side: price, discount, rating, number of reviews, what reviewers like and dislike, fit, stock and returns. The customer also sees the comparison as a table. Use when they ask which of a few products to pick, or to compare them.',
+  schema: z.object({ products: z.array(z.string().min(1).max(120)).min(2).max(MAX_COMPARE).describe('product_id (e.g. P0042) or slug of each product') }),
+  async run({ products }, ctx) {
+    const items = await loadCompare(ctx.sql, products.map((k) => k.trim().replace(/^\/?p\//, '')))
+    if (items.length < 2) throw new ToolError('Fewer than 2 of those products are listed. Use search_products to find them, then compare by product_id.')
+    ctx.emit({ type: 'compare', items })
+    const w = winners(items)
+    return {
+      shown_to_customer: 'as a table; summarise the differences in a sentence or two and give your pick, without repeating every number',
+      products: items.map((i) => ({
+        product_id: i.id, name: i.name, link: `/p/${i.slug}`, price: rupees(i.price), off: i.mrp > i.price ? `${discountPercent(i.price, i.mrp)}% off` : undefined,
+        rating: i.reviewCount ? `${i.rating}★ from ${i.reviewCount} reviews` : 'no reviews yet', in_stock: i.inStock, returnable: i.returnable,
+        fit: i.fit ?? undefined, reviewers_like: i.says?.pros, reviewers_dislike: i.says?.cons,
+      })),
+      cheapest: w.price, best_rated: w.rating, most_reviewed: w.reviews,
+    }
+  },
+})
+
 const confirm = tool({
   name: 'confirm_action',
   who: 'all',
@@ -510,7 +539,7 @@ const confirm = tool({
   run: ({ action_id }, ctx) => confirmAction(ctx, action_id),
 })
 
-export const TOOLS: ToolDef[] = [searchProducts, getProduct, listOrders, getOrder, verifyOrder, cancelItems, returnItem, exchangeItem, requestPasswordReset, addToCart, createTicket, paymentIssues, listTickets, deliveryEstimate, confirm]
+export const TOOLS: ToolDef[] = [searchProducts, getProduct, listOrders, getOrder, verifyOrder, cancelItems, returnItem, exchangeItem, requestPasswordReset, addToCart, createTicket, paymentIssues, listTickets, deliveryEstimate, compareProducts, confirm]
 
 const allowed = (t: ToolDef, ctx: Pick<ToolContext, 'user'>) => t.who === 'all' || (t.who === 'user') === Boolean(ctx.user)
 

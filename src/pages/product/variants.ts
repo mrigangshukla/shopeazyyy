@@ -1,13 +1,15 @@
 import type { Variant } from '../../../shared/shop.ts'
+import { sortSizes } from '../../../shared/size.ts'
 
 export type Dim = 'color' | 'size' | 'option'
 export type Selection = Partial<Record<Dim, string>>
 
-/** The variant dimensions this product actually uses, each with its values in first-seen order. */
+/** The variant dimensions this product actually uses: sizes in wearing order (S, M, L; UK 6 … UK 10), others in first-seen order. */
 export function dimensions(variants: Variant[]): { dim: Dim; values: string[] }[] {
   const out: { dim: Dim; values: string[] }[] = []
   for (const dim of ['color', 'size', 'option'] as const) {
-    const values = [...new Set(variants.map((v) => v[dim]).filter((x): x is string => Boolean(x)))]
+    const seen = [...new Set(variants.map((v) => v[dim]).filter((x): x is string => Boolean(x)))]
+    const values = dim === 'size' ? sortSizes(seen) : seen
     if (values.length) out.push({ dim, values })
   }
   return out

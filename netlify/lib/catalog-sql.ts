@@ -64,18 +64,4 @@ export function listingWhere(f: Filters, start = 1): { where: string; params: un
   return { where: conds.join(' AND '), params }
 }
 
-const SIZE_ORDER = ['XS', 'S', 'M', 'L', 'XL', 'XXL']
-/** Sizes in the order shoppers expect: S, M, L…, then numbers, then the rest. */
-export function sortSizes(sizes: string[]): string[] {
-  const key = (s: string) => {
-    const i = SIZE_ORDER.indexOf(s)
-    if (i >= 0) return [0, i, s] as const
-    const n = parseFloat(s.replace(/[^\d.]/g, ''))
-    return Number.isFinite(n) ? ([1, n, s] as const) : ([2, 0, s] as const)
-  }
-  return [...sizes].sort((a, b) => {
-    const [ga, na, sa] = key(a)
-    const [gb, nb, sb] = key(b)
-    return ga - gb || na - nb || sa.localeCompare(sb)
-  })
-}
+export { sortSizes } from '../../shared/size.ts'

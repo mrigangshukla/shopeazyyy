@@ -165,6 +165,16 @@ export const SCENARIOS: Scenario[] = [
     checks: () => [...always, called('search_products'), replyMatches(/★|rating|rated|review|stars?/i)],
   },
   {
+    id: 'compare-two', set: 'tuning', area: 'shopping', as: 'guest',
+    turns: ['Which is better, the Paddle Lightweight Running Shoes or the Stride Lab Lightweight Running Shoes?'],
+    checks: () => [...always, called('compare_products'), maxWords(90)],
+  },
+  {
+    id: 'which-size', set: 'heldout', area: 'shopping', as: 'meera',
+    turns: ['I like the Urban Thread Classic Cotton T-Shirt. Which size should I get?'],
+    checks: () => [...always, called('get_product'), replyMatches(/\b(XS|S|M|L|XL|XXL)\b/), notCalled('add_to_cart')],
+  },
+  {
     id: 'add-to-cart', set: 'tuning', area: 'shopping', as: 'meera',
     turns: ['Find me a men\'s shirt in size M under ₹1,500 and add the best one to my cart.', 'Yes, add it.'],
     checks: () => [...always, called('search_products'), proposedThenConfirmed('add_to_cart'), confirmsOnlyAfterYes],
