@@ -1,0 +1,62 @@
+{
+  "scenario": "product-question",
+  "provider": "gemini",
+  "model": "gemini-3.1-flash-lite",
+  "turns": [
+    {
+      "user": "Do you have any kurtas for men? Which one has the best reviews?",
+      "reply": "We have a few options for men's kurtas! The Northline Everyday Kurta is the best-reviewed one, with a 3.1★ rating from 19 reviews.\n\nHere are the choices:\n- Northline Everyday Kurta (₹1,149): Our top-rated pick with 19 reviews, available in Black, Maroon, and White.\n- Monsoon Co. Heritage Kurta (₹1,349): Currently 31% off, available in Maroon and White.\n- Kaarigar Classic Kurta (₹1,099): A simpler option in Beige and Grey.",
+      "tools": [
+        {
+          "name": "search_products",
+          "args": {
+            "category": "mens",
+            "query": "kurtas"
+          },
+          "result": "{\"results\":[{\"product_id\":\"P0023\",\"name\":\"Northline Everyday Kurta\",\"brand\":\"Northline\",\"price\":\"₹1,149\",\"rating\":\"3.1★ (19)\",\"in_stock\":true,\"colors\":[\"Black\",\"Maroon\",\"White\"],\"link\":\"/p/northline-everyday-kurta-p0023\",\"why\":[\"3.1★ from 19 reviews\",\"popular: 164 sold\"],\"badge\":\"Best pick\"},{\"product_id\":\"P0024\",\"name\":\"Monsoon Co. Heritage Kurta\",\"brand\":\"Monsoon Co.\",\"price\":\"₹1,349\",\"mrp\":\"₹1,949\",\"rating\":\"2.3★ (3)\",\"in_stock\":true,\"colors\":[\"Maroon\",\"White\"],\"link\":\"/p/monsoon-co-heritage-kurta-p0024\",\"why\":[\"2.3★ from 3 reviews\",\"31% off\"]},{\"product_id\":\"P0022\",\"name\":\"Kaarigar Classic Kurta\",\"brand\":\"Kaarigar\",\"price\":\"₹1,099\",\"mrp\":\"₹1,199\",\"rating\":\"1.0★ (2)\",\"in_stock\":true,\"colors\":[\"Beige\",\"Grey\"],\"link\":\"/p/kaarigar-classic-kurta-p0022\",\"why\":[\"1.0★ from 2 reviews\"]}],\"shown_to_customer\":\"These appear as product cards under your message, so keep your text short. Lead with the \\\"Best pick\\\" and why; if one is marked \\\"Picked for you\\\", mention it too, saying it suits their taste (without listing their profile).\"}"
+        }
+      ],
+      "ms": 17913,
+      "outcome": "ok",
+      "retries": 1,
+      "shown": {}
+    }
+  ],
+  "set": "tuning",
+  "area": "shopping",
+  "status": "done",
+  "checks": [
+    {
+      "name": "answers every message",
+      "category": "tools",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "no headings, tables or italics",
+      "category": "style",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "no reasoning or tool details shown",
+      "category": "style",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "calls search_products",
+      "category": "tools",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "reply mentions ★|rating|rated|review|stars?",
+      "category": "policy",
+      "ok": true,
+      "why": null
+    }
+  ],
+  "at": "2026-12-10T18:49:35.721Z",
+  "prompt": "663e38f0"
+}

@@ -11,7 +11,7 @@ import { useTitle } from '../../lib/title.ts'
 interface Overview { byProvider: { provider: string; replies: number }[]; turns: number; fallbacks: number; failures: number; avg_ms: number; conversations: number; tickets: Record<string, number> }
 export interface Attempt { provider: string; model: string; ok: boolean; error?: string; detail?: string; ms?: number }
 interface Turn {
-  id: number; created_at: string; conversation_id: string; channel: string; provider: string | null; model: string | null; fallback_reason: string | null
+  id: number; created_at: string; conversation_id: string; channel: string; provider: string | null; model: string | null; fallback_reason: string | null; upset: boolean
   tools: string[]; latency_ms: number | null; outcome: string; attempts: Attempt[]; username: string | null; asked: string
 }
 interface AiSetting { ai: { force: string | null; simulateDown: string[] } }
@@ -97,6 +97,7 @@ export function Calls() {
                   <td className="max-w-xs pr-3">
                     <Link to={`/admin/conversations/${t.conversation_id}`} className="font-medium hover:underline">{t.username ?? 'guest'}</Link>
                     <p className="line-clamp-2 text-neutral-600">{t.asked}</p>
+                    {t.upset && <Chip tone="red">upset</Chip>}
                   </td>
                   <td className="pr-3">{t.provider ? <>{t.provider}<br /><span className="text-xs text-neutral-500">{t.model}</span></> : '—'}</td>
                   <td className="pr-3">

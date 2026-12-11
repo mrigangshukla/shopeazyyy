@@ -1,6 +1,8 @@
 // /api/chat: talk to Sylvie.
 //   POST /api/chat  {message, conversationId?, token?, channel?} → newline-delimited JSON events (see shared/chat.ts)
 //   GET  /api/chat?conversationId=&token=                        → the conversation so far, to restore the widget
+//   (POST may carry a photo for photo search: see netlify/lib/ai/look.ts)
+//   GET  /api/chat/opener                                        → Sylvie's first words for a signed-in customer (shared/opener.ts)
 // Signed-in customers' conversations belong to their account. Guests get a random token for their
 // conversation (only its hash is stored), so nobody else can read or continue it.
 import { createHash, randomBytes } from 'node:crypto'
@@ -8,7 +10,11 @@ import type { Config } from '@netlify/functions'
 import { chatSchema, type ChatEvent, type ChatHistory, type Channel } from '../../shared/chat.ts'
 import { runTurn, type TurnResult } from '../lib/ai/agent.ts'
 import type { Message } from '../lib/ai/client.ts'
-import { systemPrompt, toModelHistory, withLanguageHint, type StoredMessage } from '../lib/ai/context.ts'
+import { lookAtPhoto } from '../lib/ai/look.ts'
+import { photoNote } from '../../shared/photo.ts'
+import { loadOpener } from '../lib/opener.ts'
+import { detectUpset } from '../../shared/upset.ts'
+import { systemPrompt, toModelHistory, withLanguageHint, languageHint, type StoredMessage } from '../lib/ai/context.ts'
 import { loadCustomer } from '../lib/ai/customer.ts'
 import { buildChain, chainOptionsFrom } from '../lib/ai/providers.ts'
 import { coolingMap, type CoolingRow } from '../lib/ai/quota.ts'
@@ -17,7 +23,7 @@ import { db } from '../lib/db.ts'
 import { body, handle, HttpError, json } from '../lib/http.ts'
 import { currentUser, type UserRow } from '../lib/session.ts'
 
-export const config: Config = { path: ['/api/chat'] }
+export const config: Config = { path: ['/api/chat', '/api/chat/opener'] }
 
 const sha256 = (s: string) => createHash('sha256').update(s).digest('hex')
 
@@ -94,14 +100,32 @@ async function chat(req: Request): Promise<Response> {
   }
   const conv = c
 
+  // Photo search: a vision model says what's in the photo; only that description is saved, inside
+  // the customer's message, and Sylvie searches from it. The photo itself goes no further.
+  let stored = input.message
+  let looked = false
+  if (input.photo) {
+    const [s, cool] = (await sql.transaction([
+      sql`SELECT value FROM settings WHERE key = 'ai'`,
+      sql`SELECT provider, model, cooling_until AS until FROM model_status WHERE cooling_until > now()`,
+    ])) as [{ value: unknown }[], CoolingRow[]]
+    const o = chainOptionsFrom(s[0]?.value)
+    const seen = await lookAtPhoto({ chain: buildChain(o), photo: input.photo, coolingUntil: coolingMap(cool), simulateDown: o.simulateDown })
+    stored = `${photoNote(seen?.look ?? null)}\n${input.message}`
+    looked = Boolean(seen)
+  }
+
   const [, [turn], rows, settings, cooling] = (await sql.transaction([
-    sql`INSERT INTO messages (conversation_id, role, content) VALUES (${conv.id}, 'customer', ${input.message})`,
+    sql`INSERT INTO messages (conversation_id, role, content) VALUES (${conv.id}, 'customer', ${stored})`,
     sql`INSERT INTO chat_turns (conversation_id, channel) VALUES (${conv.id}, ${input.channel}) RETURNING id`,
     sql`SELECT role, content, tool_calls, tool_call_id FROM messages WHERE conversation_id = ${conv.id} ORDER BY id`,
     sql`SELECT value FROM settings WHERE key = 'ai'`,
     sql`SELECT provider, model, cooling_until AS until FROM model_status WHERE cooling_until > now()`,
   ])) as [unknown, { id: string }[], StoredMessage[], { value: unknown }[], CoolingRow[]]
   const turnId = Number(turn.id)
+  // Earlier customer messages: everything but the one just saved.
+  const upset = detectUpset(input.message, rows.filter((r) => r.role === 'customer').slice(0, -1).map((r) => r.content))
+  if (upset.upset) await sql`UPDATE chat_turns SET upset = true WHERE id = ${turnId}`
   const { customer, persona } = await loadCustomer(user, conv)
   // The admin page's switches (force a provider, pretend one is out of quota).
   const opts = chainOptionsFrom(settings[0]?.value)
@@ -120,13 +144,15 @@ async function chat(req: Request): Promise<Response> {
         }
         const result: TurnResult = await runTurn({
           chain, simulateDown: opts.simulateDown, coolingUntil: coolingMap(cooling),
-          systemFor: (p) => systemPrompt(p, input.channel, { ...customer, verifiedOrders: ctx.conversation.verifiedOrders }, new Date(), input.message),
+          systemFor: (p) => systemPrompt(p, input.channel, { ...customer, verifiedOrders: ctx.conversation.verifiedOrders }, new Date(), input.message, upset.upset ? upset.signals : undefined),
           history: withLanguageHint(toModelHistory(rows)),
+          languageHint: languageHint(input.message),
           tools: toolSpecs(ctx),
           runTool: (call) => runTool(ctx, call),
           onEvent: send,
         })
 
+        if (looked) result.tools.unshift('look_at_photo')
         let added: Message[] = result.added
         let ticketId: string | undefined
         if (result.outcome === 'all_failed') {
@@ -177,6 +203,10 @@ async function save(turnId: number, conversationId: string, added: Message[], r:
 
 export default async (req: Request): Promise<Response> =>
   handle(async () => {
+    if (req.method === 'GET' && new URL(req.url).pathname.endsWith('/opener')) {
+      const user = await currentUser(req)
+      return json({ opener: user ? await loadOpener(db(), user.id) : null }, 200, { 'cache-control': 'no-store' })
+    }
     if (req.method === 'GET') return history(req)
     if (req.method === 'POST') return chat(req)
     throw new HttpError(405, 'Method not allowed')

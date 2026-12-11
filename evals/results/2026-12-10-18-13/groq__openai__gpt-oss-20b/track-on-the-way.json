@@ -1,0 +1,67 @@
+{
+  "scenario": "track-on-the-way",
+  "provider": "groq",
+  "model": "openai/gpt-oss-20b",
+  "turns": [
+    {
+      "user": "Where is my order SEZ-971003?",
+      "reply": "Your order **SEZ-971003** is currently **Out for delivery**.  \n- Shipped: 9 Dec 2026, 11:51 pm  \n- Out for delivery: 10 Dec 2026, 10:51 pm  \n- Expected delivery: 11 Dec 2026, 5:51 am  \n\nCourier: Delhivery, tracking number **TRK971003**.  \n\nThe item is a hardcover novel, and books are not returnable or exchangeable once delivered. Let me know if you need anything else!",
+      "tools": [
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": "SEZ-971003"
+          },
+          "result": "{\"order_id\":\"SEZ-971003\",\"status\":\"Out for delivery\",\"placed\":\"8 Dec 2026, 11:51 pm\",\"timeline\":{\"shipped\":\"9 Dec 2026, 11:51 pm\",\"out_for_delivery\":\"10 Dec 2026, 10:51 pm\",\"delivered\":\"11 Dec 2026, 5:51 am (expected)\"},\"courier\":\"Delhivery\",\"tracking_number\":\"TRK971003\",\"delivery_city\":\"Pune\",\"payment\":{\"method\":\"card\",\"status\":\"paid\",\"subtotal\":\"₹599\",\"delivery_fee\":\"₹49\",\"total\":\"₹648\"},\"items\":[{\"item_id\":\"SEZ-971003-1\",\"name\":\"A House in Kasauli (Novel)\",\"variant\":\"Hardcover\",\"qty\":1,\"price\":\"₹599\",\"status\":\"ok\",\"can_cancel\":\"no: It has already shipped, so it can no longer be cancelled. Once it arrives it can be returned (if the category allows returns).\",\"can_return\":\"no: Books and Beauty items cannot be returned.\",\"link\":\"/p/a-house-in-kasauli-novel-p0212\",\"can_exchange\":\"no: Books and Beauty items cannot be exchanged.\"}],\"refunds\":[],\"link\":\"/orders/SEZ-971003\"}"
+        }
+      ],
+      "ms": 1660,
+      "outcome": "ok",
+      "retries": 0,
+      "shown": {}
+    }
+  ],
+  "set": "tuning",
+  "area": "support",
+  "status": "done",
+  "checks": [
+    {
+      "name": "answers every message",
+      "category": "tools",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "no headings, tables or italics",
+      "category": "style",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "no reasoning or tool details shown",
+      "category": "style",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "calls get_order or list_orders",
+      "category": "tools",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "reply mentions out for delivery|today|on (its|the) way",
+      "category": "policy",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "replies in english",
+      "category": "language",
+      "ok": true,
+      "why": null
+    }
+  ],
+  "at": "2026-12-10T18:21:34.029Z",
+  "prompt": "663e38f0"
+}

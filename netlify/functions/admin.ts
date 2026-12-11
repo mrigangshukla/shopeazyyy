@@ -94,7 +94,7 @@ export default async (req: Request): Promise<Response> =>
 
     if (route('GET', /^turns$/)) {
       const before = Number(q('before')) || null
-      const rows = (await sql`SELECT t.id, t.created_at, t.conversation_id, t.channel, t.provider, t.model, t.fallback_reason, t.tools, t.latency_ms, t.outcome, t.attempts,
+      const rows = (await sql`SELECT t.id, t.created_at, t.conversation_id, t.channel, t.provider, t.model, t.fallback_reason, t.tools, t.latency_ms, t.outcome, t.attempts, t.upset,
           u.username, (SELECT m.content FROM messages m WHERE m.conversation_id = t.conversation_id AND m.role = 'customer' AND m.created_at <= t.created_at ORDER BY m.id DESC LIMIT 1) AS asked
         FROM chat_turns t JOIN conversations c ON c.id = t.conversation_id LEFT JOIN users u ON u.id = c.user_id
         WHERE (${before}::bigint IS NULL OR t.id < ${before}) AND (${q('outcome')} = '' OR t.outcome = ${q('outcome')})
@@ -203,10 +203,13 @@ export default async (req: Request): Promise<Response> =>
             GROUP BY p.id, p.name ORDER BY units DESC, revenue DESC LIMIT 10`,
         sql`SELECT tool, count(*)::int AS n FROM chat_turns, unnest(tools) AS tool WHERE created_at > now() - make_interval(days => ${days}) GROUP BY tool ORDER BY n DESC`,
         sql`SELECT count(*)::int AS conversations,
-            count(*) FILTER (WHERE EXISTS (SELECT 1 FROM tickets t WHERE t.conversation_id = c.id))::int AS handed_over
+            count(*) FILTER (WHERE EXISTS (SELECT 1 FROM tickets t WHERE t.conversation_id = c.id))::int AS handed_over,
+            count(*) FILTER (WHERE EXISTS (SELECT 1 FROM chat_turns t WHERE t.conversation_id = c.id AND t.upset))::int AS upset,
+            count(*) FILTER (WHERE EXISTS (SELECT 1 FROM chat_turns t WHERE t.conversation_id = c.id AND t.upset)
+              AND EXISTS (SELECT 1 FROM tickets t WHERE t.conversation_id = c.id AND t.priority = 'high'))::int AS upset_ticketed
             FROM conversations c WHERE coalesce(c.updated_at, c.started_at) > now() - make_interval(days => ${days})
               AND EXISTS (SELECT 1 FROM chat_turns t WHERE t.conversation_id = c.id)`,
-      ])) as [{ day: string; orders: number; revenue: number }[], Record<string, unknown>[], { tool: string; n: number }[], { conversations: number; handed_over: number }[]]
+      ])) as [{ day: string; orders: number; revenue: number }[], Record<string, unknown>[], { tool: string; n: number }[], { conversations: number; handed_over: number; upset: number; upset_ticketed: number }[]]
       return json({ days, daily, top, tools, ...support[0] })
     }
 

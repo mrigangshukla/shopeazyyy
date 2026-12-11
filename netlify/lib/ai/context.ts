@@ -53,14 +53,18 @@ export function describeCustomer(c: CustomerContext): string {
   return lines.join('\n')
 }
 
-/** `latest` is the customer's newest message: its language decides the reply's (see shared/language.ts). */
-export function systemPrompt(provider: ProviderId, channel: Channel, customer: CustomerContext, now = new Date(), latest?: string): string {
+/**
+ * `latest` is the customer's newest message: its language decides the reply's (see shared/language.ts).
+ * `upset`: what shared/upset.ts noticed in it, if the customer seems upset.
+ */
+export function systemPrompt(provider: ProviderId, channel: Channel, customer: CustomerContext, now = new Date(), latest?: string, upset?: string[]): string {
   const time = now.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: 'numeric', minute: '2-digit' })
   return [
     PROMPTS.base,
     PROMPTS[provider] ?? '',
     `## This conversation\nNow: ${time} (India).\n${CHANNEL_NOTES[channel]}\n${describeCustomer(customer)}`,
     latest === undefined ? '' : `## Language for this reply\n${LANGUAGE_RULE[detectLanguage(latest)]}`,
+    upset?.length ? `## The customer seems upset\nNoticed: ${upset.join(', ')}. Follow "Upset customers" above.` : '',
   ].filter(Boolean).join('\n\n')
 }
 
@@ -89,6 +93,9 @@ const HINT: Record<Language, string> = { english: 'Reply in English.', hinglish:
  * Adds a short language hint to the latest customer message, in the copy sent to the model only.
  * Small models follow the language of a long conversation over a rule at the top of the prompt.
  */
+/** The hint for a customer message ("Reply in English."), also repeated after tool results (see runTurn). */
+export const languageHint = (text: string) => HINT[detectLanguage(text)]
+
 export function withLanguageHint(history: Message[]): Message[] {
   const i = history.findLastIndex((m) => m.role === 'user')
   if (i < 0) return history

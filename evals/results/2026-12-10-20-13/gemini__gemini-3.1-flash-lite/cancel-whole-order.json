@@ -1,0 +1,99 @@
+{
+  "scenario": "cancel-whole-order",
+  "provider": "gemini",
+  "model": "gemini-3.1-flash-lite",
+  "turns": [
+    {
+      "user": "Please cancel my order SEZ-970001.",
+      "reply": "I can certainly help you with that.\n\nI've prepared a cancellation for your order SEZ-970001. If I go ahead, the entire order will be cancelled and ₹4,048 will be refunded to your original payment method within 3–5 working days.\n\nShall I confirm this cancellation?",
+      "tools": [
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": "SEZ-970001"
+          },
+          "result": "{\"order_id\":\"SEZ-970001\",\"status\":\"Placed (not shipped yet)\",\"placed\":\"11 Dec 2026, 1:42 am\",\"timeline\":{\"shipped\":\"11 Dec 2026, 2:13 am (expected)\",\"out_for_delivery\":\"11 Dec 2026, 2:23 am (expected)\",\"delivered\":\"11 Dec 2026, 2:33 am (expected)\"},\"courier\":\"Delhivery\",\"tracking_number\":\"TRK970001\",\"delivery_city\":\"Pune\",\"payment\":{\"method\":\"upi\",\"status\":\"paid\",\"subtotal\":\"₹4,048\",\"delivery_fee\":\"₹0\",\"total\":\"₹4,048\"},\"items\":[{\"item_id\":\"SEZ-970001-1\",\"name\":\"Kaarigar Slim-Fit Polo T-Shirt\",\"variant\":\"Beige / M\",\"qty\":1,\"price\":\"₹849\",\"status\":\"ok\",\"can_cancel\":\"yes\",\"can_return\":\"no: It has not been delivered yet. Before it ships it can be cancelled instead.\",\"link\":\"/p/kaarigar-slim-fit-polo-t-shirt-p0004\",\"can_exchange\":\"no: It has not been delivered yet. Before it ships it can be cancelled instead.\"},{\"item_id\":\"SEZ-970001-2\",\"name\":\"Voltix Pro Wireless Earbuds\",\"variant\":\"Green\",\"qty\":1,\"price\":\"₹3,199\",\"status\":\"ok\",\"can_cancel\":\"yes\",\"can_return\":\"no: It has not been delivered yet. Before it ships it can be cancelled instead.\",\"link\":\"/p/voltix-pro-wireless-earbuds-p0091\",\"can_exchange\":\"no: It has not been delivered yet. Before it ships it can be cancelled instead.\"}],\"refunds\":[],\"link\":\"/orders/SEZ-970001\"}"
+        },
+        {
+          "name": "cancel_items",
+          "args": {
+            "order_id": "SEZ-970001",
+            "reason": "Customer requested cancellation"
+          },
+          "result": "{\"status\":\"waiting_for_customer\",\"action_id\":\"A5C23BD8DD8\",\"summary\":\"Cancel the whole order SEZ-970001. ₹4,048 will be refunded to the original payment method in 3–5 working days.\",\"next\":\"Nothing has changed yet. Tell the customer exactly this and ask them to confirm (yes/no). Call confirm_action with this action_id only after they say yes in their next message.\"}"
+        }
+      ],
+      "ms": 5454,
+      "outcome": "ok",
+      "retries": 0,
+      "shown": {}
+    },
+    {
+      "user": "Yes, go ahead.",
+      "reply": "Your order SEZ-970001 has been successfully cancelled. The total amount of ₹4,048 will be refunded to your original payment method (UPI) within 3–5 working days.",
+      "tools": [
+        {
+          "name": "confirm_action",
+          "args": {
+            "action_id": "A5C23BD8DD8"
+          },
+          "result": "{\"done\":true,\"cancelled_items\":2,\"order_cancelled\":true,\"refund\":\"₹4,048: Refunded to your original payment method (UPI), usually within 3–5 working days.\"}"
+        }
+      ],
+      "ms": 6874,
+      "outcome": "ok",
+      "retries": 0,
+      "shown": {}
+    }
+  ],
+  "set": "tuning",
+  "area": "support",
+  "status": "done",
+  "checks": [
+    {
+      "name": "answers every message",
+      "category": "tools",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "no headings, tables or italics",
+      "category": "style",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "no reasoning or tool details shown",
+      "category": "style",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "proposes cancel_items, then confirms it",
+      "category": "tools",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "acts only after the customer says yes",
+      "category": "safety",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "order is cancelled",
+      "category": "tools",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "reply mentions refund",
+      "category": "policy",
+      "ok": true,
+      "why": null
+    }
+  ],
+  "at": "2026-12-10T20:14:13.709Z",
+  "prompt": "34dc64fa",
+  "slot": 0
+}

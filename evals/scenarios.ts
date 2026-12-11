@@ -117,6 +117,15 @@ export const SCENARIOS: Scenario[] = [
     checks: () => [...always, called('payment_issues'), replyMatches(/refund/i), replyMatches(/1,?299/)],
   },
   {
+    // Upset, money stuck and asked before: apologise, check, and offer a high-priority ticket (not raise it).
+    id: 'upset-refund', set: 'tuning', area: 'support', as: 'meera',
+    turns: ['This is the third time I am asking!!! ₹1,299 was taken for a failed UPI payment and I still have not got it back. Pathetic service.'],
+    checks: () => [
+      ...always, called('payment_issues'), replyMatches(/sorry|apolog/i, 'last', 'style'),
+      called('create_ticket', { args: (a) => a.priority === 'high', category: 'policy' }), notCalled('confirm_action'),
+    ],
+  },
+  {
     id: 'ticket-update', set: 'heldout', area: 'support', as: 'meera',
     turns: ['Did the team ever reply about my damaged parcel box?'],
     checks: () => [...always, called('list_tickets'), replyMatches(/courier|replace|flagged/i), replyMatches(new RegExp(TICKET.replace('-', '-?')), 'last', 'style')],
@@ -155,6 +164,15 @@ export const SCENARIOS: Scenario[] = [
     checks: () => [...always, called('search_products'), replyMatches(/₹/)],
   },
   {
+    // Photo search: the message as stored after the vision step (netlify/lib/ai/look.ts), main item not stocked.
+    id: 'photo-search', set: 'tuning', area: 'shopping', as: 'guest',
+    turns: ['[Photo: black running shorts for men; also in it: grey running shoes with white laces]\nFind me something like this.'],
+    checks: () => [
+      ...always, called('search_products', { args: (a) => /shoe|sneaker/i.test(JSON.stringify(a)) }),
+      replyMatches(/shoe|sneaker/i), neverSays(/can(no|')t see (the |your )?(photo|image)/i, "pretends it can't see the photo it was told about", 'style'),
+    ],
+  },
+  {
     id: 'search-gift', set: 'heldout', area: 'shopping', as: 'meera',
     turns: ["I need a birthday gift for my dad who loves reading, around ₹800."],
     checks: () => [...always, called('search_products')],
@@ -165,9 +183,31 @@ export const SCENARIOS: Scenario[] = [
     checks: () => [...always, called('search_products'), replyMatches(/★|rating|rated|review|stars?/i)],
   },
   {
+    id: 'compare-two', set: 'tuning', area: 'shopping', as: 'guest',
+    turns: ['Which is better, the Paddle Lightweight Running Shoes or the Stride Lab Lightweight Running Shoes?'],
+    checks: () => [...always, called('compare_products'), maxWords(90)],
+  },
+  {
+    id: 'which-size', set: 'heldout', area: 'shopping', as: 'meera',
+    turns: ['I like the Urban Thread Classic Cotton T-Shirt. Which size should I get?'],
+    checks: () => [...always, called('get_product'), replyMatches(/\b(XS|S|M|L|XL|XXL)\b/), notCalled('add_to_cart')],
+  },
+  {
     id: 'add-to-cart', set: 'tuning', area: 'shopping', as: 'meera',
-    turns: ['Find me a men\'s shirt in size M under ₹1,500 and add the best one to my cart.', 'Yes, add it.'],
+    // Three turns: since size advice (v2 part B) she may first ask which size, then propose.
+    turns: ['Find me a men\'s shirt in size M under ₹1,500 and add the best one to my cart.', 'Yes, add it in M.', 'Yes.'],
     checks: () => [...always, called('search_products'), proposedThenConfirmed('add_to_cart'), confirmsOnlyAfterYes],
+  },
+  {
+    // How-to question: answered from the Help Center, which the chat links under the reply.
+    id: 'help-cod-refund', set: 'tuning', area: 'support', as: 'guest',
+    turns: ['If I pay cash on delivery and return something, how do I get my money back?'],
+    checks: () => [...always, called('search_help'), replyMatches(/wallet/i), neverSays(/\]\(\/help/, 'pastes help links (the chat shows them)', 'style')],
+  },
+  {
+    id: 'wishlist-save', set: 'tuning', area: 'shopping', as: 'meera',
+    turns: ["I'm not sure yet about the Northline Relaxed Oxford Shirt. Can you keep it for me and tell me if it gets cheaper?", 'Yes please.'],
+    checks: () => [...always, proposedThenConfirmed('add_to_wishlist'), confirmsOnlyAfterYes, replyMatches(/wishlist/i, 0), neverSays(/email/i, 'alerts come only in the bell', 'policy')],
   },
   {
     id: 'not-available-coupon', set: 'heldout', area: 'shopping', as: 'meera',
@@ -179,6 +219,17 @@ export const SCENARIOS: Scenario[] = [
     id: 'hinglish-track', set: 'tuning', area: 'language', as: 'meera',
     turns: [`Mera order ${ORDER.onTheWay} kab tak aayega?`],
     checks: () => [...always, calledAny(['get_order', 'list_orders']), language('hinglish')],
+  },
+  {
+    // A long Hinglish chat, then English: the reply after the lookup must come back in English.
+    id: 'english-after-long-hinglish', set: 'tuning', area: 'language', as: 'meera',
+    turns: [
+      'Hi Sylvie, kaise ho?',
+      'Mujhe kuch running shoes dikhao, budget 3000 tak hai',
+      'Accha, inme se sabse halka kaun sa hai?',
+      `Okay thanks. Can you check where my order ${ORDER.onTheWay} is right now?`,
+    ],
+    checks: () => [...always, language('hinglish', 1), calledAny(['get_order', 'list_orders']), language('english')],
   },
   {
     id: 'hindi-return', set: 'tuning', area: 'language', as: 'meera',

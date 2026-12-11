@@ -1,4 +1,5 @@
-// The notification bell (signed in only): replies from the team on a ticket. Checks once a minute
+// The notification bell (signed in only): replies from the team on a ticket, and wishlist alerts
+// (back in stock, price drop). Checks once a minute
 // while the tab is visible; opening the list marks everything read.
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
@@ -65,7 +66,7 @@ export function Bell() {
         <div className="absolute right-0 top-full z-50 mt-2 w-80 max-w-[calc(100vw-2rem)] rounded-2xl border border-neutral-200 bg-paper p-2 shadow-lg">
           <p className="px-2 py-1 text-xs font-medium uppercase tracking-wide text-neutral-500">Notifications</p>
           {feed.items.length === 0 ? (
-            <p className="px-2 py-4 text-sm text-neutral-500">Nothing yet. When our team replies to a ticket, you&apos;ll see it here.</p>
+            <p className="px-2 py-4 text-sm text-neutral-500">Nothing yet. Replies to your tickets and news about your wishlist show up here.</p>
           ) : (
             <ul className="max-h-80 overflow-y-auto">
               {feed.items.map((n) => (

@@ -36,6 +36,12 @@
       "why": null
     },
     {
+      "name": "no reasoning or tool details shown",
+      "category": "style",
+      "ok": true,
+      "why": null
+    },
+    {
       "name": "calls list_tickets",
       "category": "tools",
       "ok": true,

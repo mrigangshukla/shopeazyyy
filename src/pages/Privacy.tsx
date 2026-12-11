@@ -27,7 +27,7 @@ export function Privacy() {
       <Section title="Services that see some of your data">
         <ul className="list-disc space-y-1.5 pl-5">
           <li>
-            <strong>AI providers.</strong> Sylvie's replies come from free tiers of Google Gemini, Groq and OpenRouter. Your messages (and images you send her) go to them, and free tiers may log or use them to improve their models.
+            <strong>AI providers.</strong> Sylvie's replies come from free tiers of Google Gemini, Groq and OpenRouter. Your messages (and images you send her) go to them, and free tiers may log or use them to improve their models. A photo you send for photo search goes only to Google Gemini, which describes it; we don't save the photo, only that short description in your chat.
           </li>
           <li>
             <strong>The store admin.</strong> To check how Sylvie is doing and answer tickets, the person running this demo can read chats, tickets and Sylvie&apos;s profile of you. Your email address is hidden from them. If you ask for a password reset, they see the username and email you gave, to check them against the account.

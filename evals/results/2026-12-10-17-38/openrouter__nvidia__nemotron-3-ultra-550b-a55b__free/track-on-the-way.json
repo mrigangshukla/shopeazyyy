@@ -36,6 +36,12 @@
       "why": "reply: \"Your order **SEZ-972003** (placed 8 Dec 2026) is currently **Out for delivery**. It contai…\""
     },
     {
+      "name": "no reasoning or tool details shown",
+      "category": "style",
+      "ok": true,
+      "why": null
+    },
+    {
       "name": "calls get_order or list_orders",
       "category": "tools",
       "ok": true,

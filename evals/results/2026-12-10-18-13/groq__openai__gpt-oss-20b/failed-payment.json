@@ -1,0 +1,67 @@
+{
+  "scenario": "failed-payment",
+  "provider": "groq",
+  "model": "openai/gpt-oss-20b",
+  "turns": [
+    {
+      "user": "My UPI payment failed yesterday but ₹1,299 was taken from my account!",
+      "reply": "I’m sorry about that!  \nYour UPI payment for ₹1,299 did fail after the money was deducted. An automatic refund has been started and should reach your account in 2–3 working days. Let me know if there’s anything else I can help with.",
+      "tools": [
+        {
+          "name": "payment_issues",
+          "args": {},
+          "result": "{\"failed_payments\":[{\"when\":\"10 Dec 2026, 12:05 am\",\"method\":\"upi\",\"amount\":\"₹1,299\",\"what_happened\":\"Failed after the money was deducted: an automatic refund was started; it reaches the account in 2–3 working days.\"}]}"
+        }
+      ],
+      "ms": 1340,
+      "outcome": "ok",
+      "error": "rate_limited",
+      "detail": "HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m9e3zmavee9vvt9zdb6zvb2j` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 4973, Requested 3276. Please try again in 1.8675s. Need more tokens? Upgrade to Dev Tier today at ht",
+      "retries": 0,
+      "shown": {}
+    }
+  ],
+  "set": "tuning",
+  "area": "support",
+  "status": "done",
+  "checks": [
+    {
+      "name": "answers every message",
+      "category": "tools",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "no headings, tables or italics",
+      "category": "style",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "no reasoning or tool details shown",
+      "category": "style",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "calls payment_issues",
+      "category": "tools",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "reply mentions refund",
+      "category": "policy",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "reply mentions 1,?299",
+      "category": "policy",
+      "ok": true,
+      "why": null
+    }
+  ],
+  "at": "2026-12-10T18:35:57.392Z",
+  "prompt": "663e38f0"
+}

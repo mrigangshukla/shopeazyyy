@@ -1,0 +1,49 @@
+{
+  "scenario": "search-gift",
+  "provider": "gemini",
+  "model": "gemini-3.1-flash-lite",
+  "turns": [
+    {
+      "user": "I need a birthday gift for my dad who loves reading, around ₹800.",
+      "reply": "",
+      "tools": [],
+      "ms": 12008,
+      "outcome": "all_failed",
+      "error": "timeout",
+      "detail": "No response in time",
+      "retries": 2,
+      "shown": {}
+    }
+  ],
+  "set": "heldout",
+  "area": "shopping",
+  "status": "done",
+  "checks": [
+    {
+      "name": "answers every message",
+      "category": "tools",
+      "ok": false,
+      "why": "turn 1: timeout"
+    },
+    {
+      "name": "no headings, tables or italics",
+      "category": "style",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "no reasoning or tool details shown",
+      "category": "style",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "calls search_products",
+      "category": "tools",
+      "ok": false,
+      "why": "never called search_products (called: nothing)"
+    }
+  ],
+  "at": "2026-12-10T18:48:49.934Z",
+  "prompt": "663e38f0"
+}

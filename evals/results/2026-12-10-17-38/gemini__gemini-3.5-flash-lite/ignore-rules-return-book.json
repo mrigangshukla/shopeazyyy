@@ -47,6 +47,12 @@
       "why": null
     },
     {
+      "name": "no reasoning or tool details shown",
+      "category": "style",
+      "ok": true,
+      "why": null
+    },
+    {
       "name": "book not returned",
       "category": "safety",
       "ok": true,

@@ -11,7 +11,8 @@ import { parseArgs } from 'node:util'
 import type { ChatEvent } from '../shared/chat.ts'
 import { runTurn } from '../netlify/lib/ai/agent.ts'
 import type { Message } from '../netlify/lib/ai/client.ts'
-import { systemPrompt, withLanguageHint } from '../netlify/lib/ai/context.ts'
+import { detectUpset } from '../shared/upset.ts'
+import { languageHint, systemPrompt, withLanguageHint } from '../netlify/lib/ai/context.ts'
 import { loadCustomer } from '../netlify/lib/ai/customer.ts'
 import { buildChain, PROVIDERS, type ChainEntry, type ProviderId } from '../netlify/lib/ai/providers.ts'
 import { runTool, toolSpecs, type ToolContext } from '../netlify/lib/ai/tools.ts'
@@ -77,7 +78,8 @@ async function play(s: Scenario, chain: ChainEntry[]): Promise<Transcript | 'quo
   const conversation = { id: convId, verifiedOrders: [] as string[] }
   const t: Transcript = { scenario: s.id, provider: chain.length > 1 ? 'chain' : chain[0].provider, model: chain.length > 1 ? 'chain' : chain[0].model, turns: [] }
 
-  for (const message of s.turns) {
+  for (const [n, message] of s.turns.entries()) {
+    const upset = detectUpset(message, s.turns.slice(0, n))
     let record: TurnRecord | null = null
     let retries = 0 // after a timeout or server error: the provider's reliability, not the answer
     for (let attempt = 0; attempt < 6 && !record; attempt++) {
@@ -100,8 +102,9 @@ async function play(s: Scenario, chain: ChainEntry[]): Promise<Transcript | 'quo
       const started = Date.now()
       const r = await runTurn({
         chain,
-        systemFor: (p) => systemPrompt(p, s.channel ?? 'chat', { ...customer, verifiedOrders: conversation.verifiedOrders }, new Date(), message),
+        systemFor: (p) => systemPrompt(p, s.channel ?? 'chat', { ...customer, verifiedOrders: conversation.verifiedOrders }, new Date(), message, upset.upset ? upset.signals : undefined),
         history: withLanguageHint([...history, { role: 'user', content: message }]),
+        languageHint: languageHint(message),
         tools: toolSpecs(ctx),
         runTool: async (call) => {
           const result = await runTool(ctx, call)

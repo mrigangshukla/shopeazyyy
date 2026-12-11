@@ -36,6 +36,12 @@
       "why": "reply: \"Your recent orders are:\n\n- **SEZ‑971001** – Placed 10 Dec 2026, ₹3,798 – Northline Premium…\""
     },
     {
+      "name": "no reasoning or tool details shown",
+      "category": "style",
+      "ok": true,
+      "why": null
+    },
+    {
       "name": "calls list_orders",
       "category": "tools",
       "ok": true,

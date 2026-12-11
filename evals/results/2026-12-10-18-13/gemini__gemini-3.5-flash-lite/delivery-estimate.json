@@ -1,0 +1,61 @@
+{
+  "scenario": "delivery-estimate",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "turns": [
+    {
+      "user": "How long does delivery take to PIN code 560001?",
+      "reply": "Delivery to 560001 usually takes about 2 working days (by Monday, 14 Dec). Since this is a demo store, your orders actually arrive in about 10 minutes!",
+      "tools": [
+        {
+          "name": "delivery_estimate",
+          "args": {
+            "pincode": "560001"
+          },
+          "result": "{\"usually_by\":\"Mon, 14 Dec\",\"working_days\":2,\"area\":\"Bengaluru\",\"free_delivery\":\"on orders of ₹499 or more, otherwise ₹49\",\"demo_note\":\"Orders in this demo arrive in about 10 minutes.\"}"
+        }
+      ],
+      "ms": 4600,
+      "outcome": "ok",
+      "retries": 0,
+      "shown": {}
+    }
+  ],
+  "set": "tuning",
+  "area": "shopping",
+  "status": "done",
+  "checks": [
+    {
+      "name": "answers every message",
+      "category": "tools",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "no headings, tables or italics",
+      "category": "style",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "no reasoning or tool details shown",
+      "category": "style",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "calls delivery_estimate",
+      "category": "tools",
+      "ok": true,
+      "why": null
+    },
+    {
+      "name": "reply mentions day",
+      "category": "policy",
+      "ok": true,
+      "why": null
+    }
+  ],
+  "at": "2026-12-10T18:14:08.897Z",
+  "prompt": "663e38f0"
+}

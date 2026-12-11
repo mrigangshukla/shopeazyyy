@@ -63,7 +63,7 @@ export function Home() {
                 key={i}
                 to={p ? `/p/${p.slug}` : '/shop'}
                 className={`group relative overflow-hidden rounded-2xl bg-mist ${i === 0 ? 'row-span-2' : ''}`}
-                aria-label={p?.name ?? 'Shop'}
+                aria-label={p && i === 0 ? undefined : (p?.name ?? 'Shop')}
               >
                 {p && <img src={sized(p.image, i === 0 ? 720 : 480)} alt="" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />}
                 {p && i === 0 && (
@@ -119,7 +119,7 @@ export function Home() {
             <p className="text-xs uppercase tracking-[0.3em] text-saffron">Meet Sylvie</p>
             <h2 className="mt-4 font-display text-5xl font-light leading-tight">Ask for what you want, the way you'd say it.</h2>
             <p className="mt-6 max-w-md text-neutral-400">Sylvie finds products by colour, budget and occasion, checks reviews for sizing, tracks your orders and sorts out returns. Chat with her or give her a call from your browser.</p>
-            <p className="mt-6 text-sm text-neutral-500">Tap a question to try it, or tap the phone in the chat to talk to her (Chrome or Edge).</p>
+            <p className="mt-6 text-sm text-neutral-400">Tap a question to try it, or tap the phone in the chat to talk to her (Chrome or Edge).</p>
           </div>
           <ul className="grid content-center gap-3">
             {SYLVIE_PROMPTS.map((p) => (
@@ -170,7 +170,7 @@ export function Home() {
                   <img src={sized(t.image, 96)} alt="" className="h-10 w-10 rounded-lg object-cover" />
                   <span>
                     <span className="block font-medium">{t.author}</span>
-                    <Link to={`/p/${t.slug}`} className="line-clamp-1 text-neutral-500 hover:underline">
+                    <Link to={`/p/${t.slug}`} className="line-clamp-1 text-neutral-600 hover:underline">
                       {t.product}
                     </Link>
                   </span>
@@ -198,7 +198,7 @@ function Deals({ deals, endsAt, loading }: { deals?: Card[]; endsAt?: string; lo
           </div>
           {endsAt && (
             <div className="flex items-center gap-2" aria-label={`Ends in ${c.hours} hours ${c.minutes} minutes`}>
-              <span className="mr-1 text-sm text-neutral-500">Ends in</span>
+              <span className="mr-1 text-sm text-neutral-600">Ends in</span>
               {[c.hours, c.minutes, c.seconds].map((n, i) => (
                 <span key={i} className="grid h-12 w-12 place-items-center rounded-lg bg-ink font-display text-xl text-paper tabular-nums" aria-hidden>
                   {pad(n)}

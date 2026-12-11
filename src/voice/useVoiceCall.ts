@@ -1,10 +1,12 @@
 // A voice call with Sylvie using the browser's own speech APIs (Chrome and Edge): speech
 // recognition turns the customer's words into text, Sylvie answers through the normal chat
-// (channel 'voice'), and speech synthesis reads her reply sentence by sentence as it streams in.
+// (channel 'voice'), and speech synthesis reads her reply sentence by sentence. Each model step's
+// text is held until that step ends: if it turns into a tool call it was the model thinking aloud,
+// and spoken words can't be taken back. During the lookup she says a short "one sec" instead.
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
 import type { ChatEvent } from '../../shared/chat.ts'
 import { useChat } from '../chat/context.ts'
-import { callReducer, initialCall, speakable, takeSentences, type CallState } from './call.ts'
+import { callReducer, fillerFor, initialCall, speakable, takeSentences, type CallState } from './call.ts'
 
 // Minimal typing for the (prefixed) Web Speech recognition API.
 interface RecognitionResult { isFinal: boolean; 0: { transcript: string } }
@@ -129,18 +131,22 @@ export function useVoiceCall(): VoiceCall {
     window.speechSynthesis.cancel()
     const myTurn = ++turn.current
     buffer.current = ''
+    let filled = false
     dispatch({ type: 'heard' })
     const onEvent = (e: ChatEvent) => {
       if (myTurn !== turn.current) return
       if (e.type === 'text') {
         buffer.current += e.delta
-        const { sentences, rest } = takeSentences(buffer.current)
-        buffer.current = rest
-        for (const s of sentences) speak(s, myTurn)
       } else if (e.type === 'reset') {
         buffer.current = ''
+      } else if (e.type === 'tool') {
+        buffer.current = ''
+        if (!filled) speak(fillerFor(e.name), myTurn)
+        filled = true
       } else if (e.type === 'done') {
-        speak(buffer.current, myTurn)
+        const { sentences, rest } = takeSentences(`${buffer.current}
+`)
+        for (const s of [...sentences, rest]) speak(s, myTurn)
         buffer.current = ''
         dispatch({ type: 'replyDone' })
       } else if (e.type === 'error') {
@@ -170,6 +176,9 @@ export function useVoiceCall(): VoiceCall {
         else interim += res[0].transcript
       }
       dispatch({ type: 'interim', text: (finalText + interim).trim() })
+      // One utterance per round: once its final words are in, end the round now rather than
+      // waiting for the browser to notice the silence.
+      if (finalText.trim() && !interim) r.stop()
     }
     r.onerror = (e) => {
       if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {

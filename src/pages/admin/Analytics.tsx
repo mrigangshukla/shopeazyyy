@@ -12,6 +12,9 @@ interface Data {
   tools: { tool: string; n: number }[]
   conversations: number
   handed_over: number
+  /** Chats where the customer seemed upset, and how many of those got a high-priority ticket. */
+  upset: number
+  upset_ticketed: number
 }
 
 const rupees = (n: number) => `₹${n.toLocaleString('en-IN')}`
@@ -60,11 +63,12 @@ export function Analytics() {
       </div>
       {!data ? <p className="text-neutral-500">Loading…</p> : (
         <>
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
             <Stat label="Sales" value={rupees(revenue)} note="not counting cancelled orders" />
             <Stat label="Orders" value={orders.toLocaleString('en-IN')} />
             <Stat label="Chats with Sylvie" value={data.conversations.toLocaleString('en-IN')} note="with at least one reply logged" />
             <Stat label="Solved without a human" value={solved === null ? '—' : `${solved}%`} note={`${data.handed_over} handed to the team`} />
+            <Stat label="Upset customers" value={data.upset.toLocaleString('en-IN')} note={`${data.upset_ticketed} got a high-priority ticket`} />
           </div>
 
           <Card title="Sales per day (IST)" action={<button onClick={() => setTable((t) => !t)} className="text-sm underline">{table ? 'Show chart' : 'Show table'}</button>}>

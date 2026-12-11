@@ -3,8 +3,10 @@
 // token that proves it's theirs) in localStorage; signing out forgets it.
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { Channel, ChatEvent, ChatHistory } from '../../shared/chat.ts'
+import { DEFAULT_PHOTO_ASK } from '../../shared/photo.ts'
 import { useAuth } from '../auth/context.ts'
 import { useCart } from '../cart/context.ts'
+import { reloadWishlist } from '../lib/wishlist.ts'
 import { ChatContext, type Bubble, type ChatState } from './context.ts'
 import { applyEvent, emptyReply, readEvents, type Reply } from './stream.ts'
 
@@ -15,6 +17,8 @@ export interface SendOptions {
   onEvent?: (e: ChatEvent) => void
   /** Don't open the chat panel (the Ask AI results page shows the answer itself). */
   quiet?: boolean
+  /** Photo search: a shrunk JPEG data: URL (src/lib/photo.ts). Shown in this tab only, never stored. */
+  photo?: string
 }
 interface Saved { userId: string | null; id: string | null; token?: string }
 
@@ -87,7 +91,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
   }, [authLoading, userId])
 
   const send = useCallback(async (raw: string, channel: Channel = 'chat', opts: SendOptions = {}) => {
-    const text = raw.trim()
+    const text = raw.trim() || (opts.photo ? DEFAULT_PHOTO_ASK : '')
     if (!text || busy) {
       opts.onEvent?.({ type: 'error', message: busy ? 'Sylvie is still answering.' : 'Nothing to send.' })
       return
@@ -96,8 +100,8 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     setBusy(true)
     setDraft('')
     const sylvieKey = nextKey()
-    setBubbles((bs) => [...bs, { key: nextKey(), role: 'customer', text }, { key: sylvieKey, role: 'sylvie', text: '', reply: emptyReply() }])
-    let reply: Reply = emptyReply()
+    let reply: Reply = opts.photo ? { ...emptyReply(), status: 'Looking at your photo…' } : emptyReply()
+    setBubbles((bs) => [...bs, { key: nextKey(), role: 'customer', text, photo: opts.photo }, { key: sylvieKey, role: 'sylvie', text: '', reply }])
     const fail = (message: string) => {
       update({ ...reply, status: null, done: true, error: message })
       opts.onEvent?.({ type: 'error', message })
@@ -111,7 +115,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
         method: 'POST',
         credentials: 'same-origin',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ message: text, channel, conversationId: conv.current.id ?? undefined, token: conv.current.token }),
+        body: JSON.stringify({ message: text, channel, conversationId: conv.current.id ?? undefined, token: conv.current.token, photo: opts.photo }),
       })
       if (!res.ok) {
         const data = (await res.json().catch(() => ({}))) as { error?: string }
@@ -134,7 +138,10 @@ export function ChatProvider({ children }: { children: ReactNode }) {
           opts.onEvent?.({ type: 'done', provider: null, model: null })
         } else fail('The reply was cut off. Please try again.')
       }
-      if (reply.tools.includes('confirm_action')) void refreshCart()
+      if (reply.tools.includes('confirm_action')) {
+        void refreshCart()
+        reloadWishlist()
+      }
     } catch {
       fail('Could not reach Sylvie. Check your connection and try again.')
     } finally {
