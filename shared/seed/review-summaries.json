@@ -278,6 +278,22 @@
   "model": "gemini-3.1-flash-lite"
  },
  {
+  "product_id": "P0114",
+  "summary": {
+   "cons": [
+    "Delayed delivery times",
+    "Underwhelming features"
+   ],
+   "line": "Most buyers feel the mechanical keyboard offers reliable performance and a premium feel, though some find it average.",
+   "pros": [
+    "Premium build quality",
+    "Good performance"
+   ]
+  },
+  "review_count": 21,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
   "product_id": "P0117",
   "summary": {
    "cons": [
