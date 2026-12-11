@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { WishButton } from '../../components/WishButton.tsx'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { sized } from '../../../shared/images.ts'
 import { FREE_DELIVERY_THRESHOLD } from '../../../shared/orders.ts'
@@ -210,6 +211,7 @@ function ProductView({ p }: { p: ProductDetail }) {
           <div className="flex flex-wrap items-center gap-x-4">
             <AskSylvie text={`About the ${p.name}: `} label="Ask Sylvie about this" />
             <CompareButton id={p.id} />
+            <WishButton productId={p.id} name={p.name} withLabel className="mt-4 rounded-full border border-neutral-300 px-4 py-2 text-sm hover:border-ink" />
           </div>
 
           <div className="mt-8">

@@ -28,6 +28,8 @@ export const emptyReply = (): Reply => ({ text: '', mark: 0, status: 'Thinking�
 
 const TOOL_STATUS: Record<string, string> = {
   search_products: 'Searching products…',
+  get_wishlist: 'Checking your wishlist…',
+  add_to_wishlist: 'Getting that ready…',
   get_product: 'Looking at the product…',
   list_orders: 'Checking your orders…',
   get_order: 'Checking your order…',

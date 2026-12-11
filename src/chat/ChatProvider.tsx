@@ -6,6 +6,7 @@ import type { Channel, ChatEvent, ChatHistory } from '../../shared/chat.ts'
 import { DEFAULT_PHOTO_ASK } from '../../shared/photo.ts'
 import { useAuth } from '../auth/context.ts'
 import { useCart } from '../cart/context.ts'
+import { reloadWishlist } from '../lib/wishlist.ts'
 import { ChatContext, type Bubble, type ChatState } from './context.ts'
 import { applyEvent, emptyReply, readEvents, type Reply } from './stream.ts'
 
@@ -137,7 +138,10 @@ export function ChatProvider({ children }: { children: ReactNode }) {
           opts.onEvent?.({ type: 'done', provider: null, model: null })
         } else fail('The reply was cut off. Please try again.')
       }
-      if (reply.tools.includes('confirm_action')) void refreshCart()
+      if (reply.tools.includes('confirm_action')) {
+        void refreshCart()
+        reloadWishlist()
+      }
     } catch {
       fail('Could not reach Sylvie. Check your connection and try again.')
     } finally {

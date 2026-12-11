@@ -2,6 +2,7 @@
 // changes something only *proposes* it (stored in agent_actions with the turn that proposed it).
 // confirm_action runs it only from a later turn, i.e. after the customer has replied, and checks
 // the rules again at that moment (the order may have shipped in between).
+import { addToWishlist, WishlistError } from '../wishlist.ts'
 import { randomBytes } from 'node:crypto'
 import { MAX_QTY } from '../../../shared/shop.ts'
 import { canExchange, canReturn, refundRoute, refundWords, RETURN_PICKUP_MINUTES } from '../../../shared/policy.ts'
@@ -9,7 +10,7 @@ import { ExchangeError, requestExchange } from '../exchange.ts'
 import type { ToolContext } from './tools.ts'
 import { loadItems, loadOrder, orderTimes, ToolError } from './tools.ts'
 
-export type ActionKind = 'cancel_items' | 'return_item' | 'exchange_item' | 'add_to_cart' | 'create_ticket'
+export type ActionKind = 'cancel_items' | 'return_item' | 'exchange_item' | 'add_to_cart' | 'add_to_wishlist' | 'create_ticket'
 const EXPIRES_MINUTES = 30
 
 interface ActionRow { id: string; turn_id: string | number; kind: ActionKind; args: Record<string, unknown>; summary: string; status: string; created_at: string }
@@ -118,6 +119,16 @@ async function execute(ctx: ToolContext, a: ActionRow): Promise<Record<string, u
         RETURNING qty`
       if (!rows.length) throw new ToolError('It sold out a moment ago.')
       return { in_cart_now: `${rows[0].qty} of this item`, next: 'They can check out from the cart (top right). You never place orders yourself.' }
+    }
+    case 'add_to_wishlist': {
+      if (!ctx.user) throw new ToolError('Only signed-in customers have a wishlist.')
+      try {
+        const p = await addToWishlist(ctx.sql, ctx.user.id, String(args.product_id))
+        return { saved: p.name, next: 'It is in "My wishlist" (the heart at the top). The bell tells them if it comes back in stock or its price drops.' }
+      } catch (err) {
+        if (err instanceof WishlistError) throw new ToolError(err.message)
+        throw err
+      }
     }
     case 'create_ticket': {
       const userId = ctx.user?.id ?? (args.order_id

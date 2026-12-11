@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import { WishButton } from './WishButton.tsx'
 import { sized } from '../../shared/images.ts'
 import { discountPercent, type ProductCard as Card } from '../../shared/shop.ts'
 import { formatINR } from '../lib/format.ts'
@@ -43,7 +44,10 @@ export function Price({ price, mrp, size = 'md' }: { price: number; mrp: number;
 }
 
 export function ProductCard({ p, eager = false }: { p: Card; eager?: boolean }) {
+  // The heart sits beside the link (not inside it): a button inside a link isn't valid.
   return (
+    <div className="relative">
+    <WishButton productId={p.id} name={p.name} className="absolute right-2 top-2 z-10 rounded-full bg-paper/90 p-2 shadow-sm hover:bg-paper" />
     <Link to={`/p/${p.slug}`} className="group block">
       <div className="relative aspect-[4/5] overflow-hidden rounded-xl bg-mist">
         <img
@@ -73,6 +77,7 @@ export function ProductCard({ p, eager = false }: { p: Card; eager?: boolean }) 
         <Price price={p.price} mrp={p.mrp} />
       </div>
     </Link>
+    </div>
   )
 }
 

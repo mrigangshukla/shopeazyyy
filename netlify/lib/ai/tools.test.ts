@@ -29,6 +29,9 @@ describe('identity', () => {
     expect(names(null)).not.toContain('payment_issues')
     const signedIn = names({ id: 'U1' } as UserRow)
     expect(signedIn).toContain('add_to_cart')
+    expect(names(null)).not.toContain('add_to_wishlist')
+    expect(names(null)).not.toContain('get_wishlist')
+    expect(signedIn).toEqual(expect.arrayContaining(['add_to_wishlist', 'get_wishlist']))
     expect(signedIn).not.toContain('verify_order')
   })
   it("refuses tools the customer can't use, and bad arguments, before running anything", async () => {

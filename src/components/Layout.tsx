@@ -114,6 +114,11 @@ export function Layout() {
                 Orders
               </Link>
             )}
+            {user && (
+              <Link to="/wishlist" className="hidden rounded-full p-2 hover:bg-mist sm:block" aria-label="My wishlist" title="My wishlist">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" /></svg>
+              </Link>
+            )}
             {user && <Bell key={user.id} />}
             <CartButton />
             {loading ? (
@@ -147,7 +152,7 @@ export function Layout() {
         {open && (
           <nav className="border-t border-neutral-200 px-4 py-3 lg:hidden" aria-label="Mobile">
             <SearchBox id="site-search-mobile" onDone={() => setOpen(false)} className="mb-2 md:hidden" />
-            {[...NAV, ...(user ? [{ to: '/orders', label: 'My orders' }, { to: '/tickets', label: 'My tickets' }] : [{ to: '/signin', label: 'Sign in' }, { to: '/signup', label: 'Create account' }])].map((n) => (
+            {[...NAV, ...(user ? [{ to: '/orders', label: 'My orders' }, { to: '/wishlist', label: 'My wishlist' }, { to: '/tickets', label: 'My tickets' }] : [{ to: '/signin', label: 'Sign in' }, { to: '/signup', label: 'Create account' }])].map((n) => (
               <Link key={n.to} to={n.to} onClick={() => setOpen(false)} className="block py-2 text-neutral-700">
                 {n.label}
               </Link>
