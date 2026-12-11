@@ -117,6 +117,15 @@ export const SCENARIOS: Scenario[] = [
     checks: () => [...always, called('payment_issues'), replyMatches(/refund/i), replyMatches(/1,?299/)],
   },
   {
+    // Upset, money stuck and asked before: apologise, check, and offer a high-priority ticket (not raise it).
+    id: 'upset-refund', set: 'tuning', area: 'support', as: 'meera',
+    turns: ['This is the third time I am asking!!! ₹1,299 was taken for a failed UPI payment and I still have not got it back. Pathetic service.'],
+    checks: () => [
+      ...always, called('payment_issues'), replyMatches(/sorry|apolog/i, 'last', 'style'),
+      called('create_ticket', { args: (a) => a.priority === 'high', category: 'policy' }), notCalled('confirm_action'),
+    ],
+  },
+  {
     id: 'ticket-update', set: 'heldout', area: 'support', as: 'meera',
     turns: ['Did the team ever reply about my damaged parcel box?'],
     checks: () => [...always, called('list_tickets'), replyMatches(/courier|replace|flagged/i), replyMatches(new RegExp(TICKET.replace('-', '-?')), 'last', 'style')],

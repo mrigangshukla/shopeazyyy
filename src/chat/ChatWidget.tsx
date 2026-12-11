@@ -7,6 +7,8 @@ import { sized } from '../../shared/images.ts'
 import { useAuth } from '../auth/context.ts'
 import { Price, Stars } from '../components/shop.tsx'
 import { CallView } from '../voice/CallView.tsx'
+import type { Opener } from '../../shared/opener.ts'
+import { useApi } from '../lib/useApi.ts'
 import { useChat, type Bubble } from './context.ts'
 import { BADGE_TEXT, blocks, type ChatCompare, type ChatProduct } from './stream.ts'
 
@@ -140,6 +142,8 @@ function Message({ b, last, busy, signedIn, onAnswer, onOpenProduct }: { b: Bubb
 export function ChatWidget() {
   const { open, setOpen, bubbles, busy, draft, setDraft, send, newChat, restoring, composed } = useChat()
   const { user } = useAuth()
+  // Sylvie's first words when something just happened to a signed-in customer (a failed payment…).
+  const opener = useApi<{ opener: Opener | null }>(open && user && !restoring && !bubbles.length ? 'chat/opener' : null)
   const [noticeSeen, setNoticeSeen] = useState(() => localStorage.getItem(NOTICE_KEY) === '1')
   const [calling, setCalling] = useState(false)
   const list = useRef<HTMLDivElement>(null)
@@ -248,6 +252,12 @@ export function ChatWidget() {
           <div className="pt-4">
             <p className="font-display text-2xl">Hi{user?.name ? ` ${user.name.split(' ')[0]}` : ''}! I'm Sylvie.</p>
             <p className="mt-1 text-sm text-neutral-600">I can find products, track or cancel orders, start returns and explain refunds. English or Hinglish, both work.</p>
+            {opener.data?.opener && (
+              <div className="mt-4 max-w-[92%] space-y-2" data-opener={opener.data.opener.key}>
+                <div className="rounded-2xl rounded-bl-md bg-mist px-3.5 py-2 text-sm leading-relaxed">{opener.data.opener.text}</div>
+                <button onClick={() => void send(opener.data!.opener!.ask)} className="rounded-full bg-ink px-3 py-1.5 text-left text-sm text-paper hover:bg-charcoal">{opener.data.opener.ask}</button>
+              </div>
+            )}
             <div className="mt-4 flex flex-wrap gap-2">
               {STARTERS.map((s) => (
                 <button key={s} onClick={() => void send(s)} className="rounded-full border border-neutral-300 px-3 py-1.5 text-sm hover:border-ink">{s}</button>
