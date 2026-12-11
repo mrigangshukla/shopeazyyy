@@ -124,7 +124,7 @@ function Editor({ data, onSaved, message, setMessage }: { data: PersonaResponse;
         {data.recent.length ? (
           <ul className="space-y-2 text-sm">
             {data.recent.map((r) => (
-              <li key={r.at} className="rounded-xl bg-mist p-3"><span className="text-xs text-neutral-500">{date(r.at)} · {r.channel === 'voice' ? 'call' : r.channel}</span><br />{r.summary}</li>
+              <li key={r.at} className="rounded-xl bg-mist p-3"><span className="text-xs text-neutral-600">{date(r.at)} · {r.channel === 'voice' ? 'call' : r.channel}</span><br />{r.summary}</li>
             ))}
           </ul>
         ) : <p className="text-sm text-neutral-600">None yet.</p>}
