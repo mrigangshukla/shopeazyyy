@@ -66,7 +66,7 @@ async function listing(search: URLSearchParams): Promise<ProductList> {
 
 async function home() {
   const sql = db()
-  const [cats, deals, arrivals, best, testimonials] = (await sql.transaction([
+  const [cats, deals, arrivals, best, testimonials, shops] = (await sql.transaction([
     sql.query(`SELECT c.id, c.name, c.returnable, count(p.id)::int AS count,
         (SELECT p2.image FROM products p2 WHERE p2.category_id = c.id AND p2.listed ORDER BY p2.sales_count DESC LIMIT 1) AS image
       FROM categories c LEFT JOIN products p ON p.category_id = c.id AND p.listed
@@ -82,7 +82,9 @@ async function home() {
       FROM reviews rv JOIN products p ON p.id = rv.product_id
       WHERE rv.rating = 5 AND rv.verified AND length(rv.body) > 55 AND p.listed
       ORDER BY md5(to_char(now() AT TIME ZONE 'Asia/Kolkata', 'YYYY-MM-DD') || rv.id) LIMIT 6`),
-  ])) as [Record<string, unknown>[], CardRow[], (CardRow & { rn: number })[], CardRow[], Record<string, unknown>[]]
+    // The store's own nine shops; visitors' shops aren't advertised on the home page.
+    sql`SELECT slug, name FROM sellers WHERE is_seed ORDER BY name`,
+  ])) as [Record<string, unknown>[], CardRow[], (CardRow & { rn: number })[], CardRow[], Record<string, unknown>[], { slug: string; name: string }[]]
 
   const newArrivals: Record<string, ReturnType<typeof toCard>[]> = {}
   for (const r of arrivals) (newArrivals[r.category_id] ??= []).push(toCard(r))
@@ -92,6 +94,7 @@ async function home() {
     dealsEndAt: nextMidnightIST().toISOString(),
     newArrivals,
     bestsellers: best.map(toCard),
+    shops,
     testimonials: testimonials.map((t) => ({ author: t.author_name, title: t.title, body: t.body, rating: t.rating, product: t.product, slug: t.slug, image: t.image })),
   }
 }

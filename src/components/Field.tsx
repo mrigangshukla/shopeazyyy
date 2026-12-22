@@ -61,7 +61,7 @@ export function Button({ loading, children, variant = 'primary', className = '',
   return (
     <button
       disabled={loading || rest.disabled}
-      className={`inline-flex items-center justify-center rounded-lg px-5 py-2.5 text-[15px] font-medium transition disabled:cursor-not-allowed disabled:opacity-60 ${styles} ${className}`}
+      className={`inline-flex items-center justify-center rounded-full px-6 py-2.5 text-[15px] font-medium transition disabled:cursor-not-allowed disabled:opacity-60 ${styles} ${className}`}
       {...rest}
     >
       {loading ? 'Please wait…' : children}

@@ -42,7 +42,7 @@ export function CartDrawer() {
         role="dialog"
         aria-modal="true"
         aria-label="Your cart"
-        className={`absolute right-0 top-0 flex h-full w-full max-w-md flex-col bg-paper shadow-2xl outline-none transition-transform duration-300 ${open ? 'translate-x-0' : 'translate-x-full'}`}
+        className={`absolute right-0 top-0 flex h-full w-full max-w-md flex-col bg-paper outline-none transition-transform duration-300 ${open ? 'translate-x-0 shadow-2xl' : 'translate-x-full'}`}
       >
         <div className="flex items-center justify-between border-b border-neutral-200 px-5 py-4">
           <h2 className="font-display text-2xl">Your cart</h2>
