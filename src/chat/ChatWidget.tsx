@@ -232,7 +232,7 @@ export function ChatWidget() {
     return (
       <button
         onClick={() => setOpen(true)}
-        className="fixed bottom-20 right-4 z-40 flex items-center gap-2 rounded-full bg-ink py-3 pl-3 pr-5 text-sm font-medium text-paper shadow-lg hover:bg-charcoal"
+        className="fixed bottom-20 right-4 z-40 flex items-center gap-2 rounded-full bg-ink py-3 pl-3 pr-5 text-sm font-medium text-paper shadow-lg ring-1 ring-white/25 hover:bg-charcoal"
       >
         <span className="grid h-7 w-7 place-items-center rounded-full bg-saffron font-display text-base text-ink" aria-hidden>S</span>
         Ask Sylvie
