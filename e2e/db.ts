@@ -19,6 +19,7 @@ export const newToken = () => randomBytes(32).toString('base64url')
 /** Shared between setup, the tests and teardown. */
 export const AUTH_DIR = 'e2e/.auth'
 export const STATE_FILE = `${AUTH_DIR}/state.json`
+export const E2E_CHAT = 'CVe2elive'
 export const E2E_USER = { id: 'UE2E', username: 'e2e-shopper', email: 'e2e-shopper@example.test', name: 'Test Shopper' }
 
 export type E2EState = {

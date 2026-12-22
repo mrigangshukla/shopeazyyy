@@ -13,6 +13,9 @@
 //   POST orders/:id/advance            move an order to its next step now
 //   POST restock {productId?}          seed shops' stock back to base stock (one product, or all)
 //   POST reset-demo                    the nightly reset, now
+//   POST presence                      heartbeat while /admin is open ("Talk to a person" checks it)
+//   GET  live · GET live/:id?after     live chats; one chat's messages since `after` (netlify/lib/live.ts)
+//   POST live/:id/join · live/:id/leave · live/:id/message {text}   take over, hand back to Sylvie, reply
 // Customer emails are always masked.
 import type { Config } from '@netlify/functions'
 import { randomBytes } from 'node:crypto'
@@ -26,6 +29,7 @@ import { destroy } from '../lib/cloudinary.ts'
 import { db } from '../lib/db.ts'
 import { resetDemoAccounts } from '../lib/demo-reset.ts'
 import { body, handle, HttpError, isSecure, json } from '../lib/http.ts'
+import { handBack, heartbeat, join, liveConversation, liveList, teamMessage } from '../lib/live.ts'
 import { hideUpload, type UploadRow } from '../lib/uploads.ts'
 
 export const config: Config = { path: ['/api/admin', '/api/admin/*'] }
@@ -301,6 +305,19 @@ export default async (req: Request): Promise<Response> =>
     }
 
     if (route('POST', /^reset-demo$/)) return json(await resetDemoAccounts(sql))
+
+    if (route('POST', /^presence$/)) {
+      await heartbeat(sql)
+      return json({ ok: true })
+    }
+    if (route('GET', /^live$/)) return json({ conversations: await liveList(sql) }, 200, { 'cache-control': 'no-store' })
+    if ((m = route('GET', /^live\/([\w-]+)$/))) return json(await liveConversation(sql, m[1], Math.max(0, Number(q('after')) || 0)), 200, { 'cache-control': 'no-store' })
+    if ((m = route('POST', /^live\/([\w-]+)\/join$/))) return json({ message: await join(sql, m[1]) })
+    if ((m = route('POST', /^live\/([\w-]+)\/leave$/))) return json({ message: await handBack(sql, m[1]) })
+    if ((m = route('POST', /^live\/([\w-]+)\/message$/))) {
+      const { text } = await body(req, z.object({ text: z.string().trim().min(1, 'Type a message').max(2000) }))
+      return json({ message: await teamMessage(sql, m[1], text) })
+    }
 
     throw new HttpError(404, 'Not found')
   })

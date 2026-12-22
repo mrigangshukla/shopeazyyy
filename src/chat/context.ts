@@ -1,11 +1,14 @@
 import { createContext, useContext } from 'react'
 import type { Channel, ChatEvent } from '../../shared/chat.ts'
+import type { LiveState } from '../../shared/live.ts'
 import type { Reply } from './stream.ts'
 
 export interface Bubble {
   key: string
   role: 'customer' | 'sylvie' | 'admin'
   text: string
+  /** The stored message's id, when known (restored history and live updates), to avoid showing one twice. */
+  id?: number
   /** Sylvie's live reply (cards, pending action, status); absent for restored history. */
   reply?: Reply
   /** A photo the customer sent this session (data: URL, kept in memory only). */
@@ -28,6 +31,10 @@ export interface ChatState {
   composed: number
   newChat: () => void
   restoring: boolean
+  /** Who answers now: Sylvie, waiting for a person, or a team member (shared/live.ts). */
+  live: LiveState
+  /** "Talk to a person". */
+  requestHuman: () => Promise<void>
 }
 
 export const ChatContext = createContext<ChatState | null>(null)
