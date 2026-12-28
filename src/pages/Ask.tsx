@@ -17,7 +17,7 @@ const answered = new Map<string, Reply>()
 function Feature({ p }: { p: ChatProduct }) {
   const why = p.why.filter((w) => !w.includes('★'))
   return (
-    <Link to={`/p/${p.slug}`} className="group grid overflow-hidden rounded-2xl border border-neutral-200 bg-paper hover:border-ink sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+    <Link to={`/p/${p.slug}`} className="group grid overflow-hidden rounded-[20px] border border-neutral-200 bg-paper hover:border-ink sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
       <div className="relative aspect-[4/3] bg-mist sm:aspect-auto sm:min-h-72">
         <img src={sized(p.image, 720)} alt="" className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]" />
       </div>
@@ -27,8 +27,8 @@ function Feature({ p }: { p: ChatProduct }) {
             <span key={b} className={`rounded-full px-2.5 py-1 text-xs font-semibold ${b === 'best_pick' ? 'bg-saffron text-ink' : 'bg-ink text-paper'}`}>{BADGE_TEXT[b]}</span>
           ))}
         </span>
-        <p className="text-xs uppercase tracking-wider text-neutral-500">{p.sellerName}</p>
-        <h2 className="font-display text-2xl leading-tight group-hover:underline group-hover:underline-offset-4">{p.name}</h2>
+        <p className="text-xs text-neutral-600">{p.sellerName}</p>
+        <h2 className="text-2xl leading-tight font-bold group-hover:underline group-hover:underline-offset-4">{p.name}</h2>
         {p.reviewCount > 0 && (
           <p className="flex items-center gap-1.5 text-sm text-neutral-600"><Stars rating={p.rating} size={14} /> {p.rating.toFixed(1)} ({p.reviewCount} reviews)</p>
         )}
@@ -84,7 +84,7 @@ export function Ask() {
   if (!key) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-16 text-center">
-        <h1 className="font-display text-3xl">Ask Sylvie for anything you'd like to buy.</h1>
+        <h1 className="page-title">Ask Sylvie for anything you'd like to buy.</h1>
         <p className="mt-2 text-neutral-600">Turn on "Ask AI" in the search bar and describe it the way you'd say it.</p>
       </div>
     )
@@ -97,18 +97,18 @@ export function Ask() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:py-12">
-      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-saffron-ink">✦ Sylvie's picks</p>
+      <p className="text-sm font-medium text-saffron-ink">✦ Sylvie's picks</p>
       {photo ? (
         <div className="mt-3 flex items-end gap-4">
-          <img src={photo} alt="Your photo" className="h-28 w-28 rounded-2xl object-cover sm:h-36 sm:w-36" />
-          <h1 className="font-display text-3xl leading-tight sm:text-5xl">Things like this</h1>
+          <img src={photo} alt="Your photo" className="h-28 w-28 rounded-[20px] object-cover sm:h-36 sm:w-36" />
+          <h1 className="page-title">Things like this</h1>
         </div>
       ) : (
-        <h1 className="mt-2 font-display text-3xl leading-tight sm:text-5xl">“{q}”</h1>
+        <h1 className="mt-2 text-3xl leading-tight font-bold break-words sm:text-4xl">“{q}”</h1>
       )}
 
-      <div className="mt-6 flex gap-3 rounded-2xl bg-mist p-4 sm:p-5" aria-live="polite">
-        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-saffron font-display text-lg" aria-hidden>S</span>
+      <div className="mt-6 flex gap-3 rounded-[20px] bg-mist p-4 sm:p-5" aria-live="polite">
+        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-saffron text-lg font-bold" aria-hidden>S</span>
         <div className="min-w-0 flex-1 text-[15px] leading-relaxed">
           {reply?.text && <ReplyText text={reply.text} />}
           {working && (
@@ -137,7 +137,7 @@ export function Ask() {
 
       {rest.length > 0 && (
         <section className="mt-10">
-          <h2 className="font-display text-2xl">{featured.length ? 'Also worth a look' : 'What she found'}</h2>
+          <h2 className="text-2xl font-bold">{featured.length ? 'Also worth a look' : 'What she found'}</h2>
           <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-4">
             {rest.map((p) => (
               <div key={p.id}>

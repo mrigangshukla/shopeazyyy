@@ -4,6 +4,7 @@ import { AuthProvider } from './auth/AuthContext.tsx'
 import { CartProvider } from './cart/CartProvider.tsx'
 import { ChatProvider } from './chat/ChatProvider.tsx'
 import { Layout } from './components/Layout.tsx'
+import { Cart } from './pages/Cart.tsx'
 import { Home } from './pages/Home.tsx'
 import { NotFound } from './pages/NotFound.tsx'
 import { Product } from './pages/product/Product.tsx'
@@ -63,6 +64,7 @@ export default function App() {
               <Route path="wishlist" element={<Wishlist />} />
               <Route path="help" element={<Help />} />
               <Route path="help/:slug" element={<HelpArticle />} />
+              <Route path="cart" element={<Cart />} />
               <Route path="checkout" element={<Checkout />} />
               <Route path="orders" element={<Orders />} />
               <Route path="orders/:id" element={<Order />} />

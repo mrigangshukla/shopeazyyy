@@ -18,7 +18,15 @@ test.describe('signed in', () => {
 
     const cart = page.getByRole('dialog', { name: 'Your cart' })
     await expect(cart.getByText(product.name)).toBeVisible()
-    await cart.getByRole('button', { name: 'Checkout' }).click()
+    // through the full cart page, which can change the quantity too
+    await cart.getByRole('link', { name: 'View full cart' }).click()
+    await expect(page.getByRole('heading', { level: 1, name: 'Your cart' })).toBeVisible()
+    const items = page.getByRole('region', { name: 'Items' })
+    await items.getByRole('button', { name: `One more ${product.name}` }).click()
+    await expect(items.getByRole('group', { name: `Quantity of ${product.name}` })).toContainText('2')
+    await items.getByRole('button', { name: `One fewer ${product.name}` }).click()
+    await expect(items.getByRole('group', { name: `Quantity of ${product.name}` })).toContainText('1')
+    await page.getByRole('link', { name: 'Go to checkout' }).click()
 
     await expect(page.getByRole('heading', { name: 'Checkout' })).toBeVisible()
     await expect(page.getByRole('radiogroup', { name: 'Delivery address' }).getByText('12 Test Lane')).toBeVisible()

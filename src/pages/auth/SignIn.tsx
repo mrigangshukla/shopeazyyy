@@ -84,7 +84,7 @@ export function SignIn() {
               type="button"
               onClick={() => go(d.username, DEMO_PASSWORD, d.username)}
               disabled={busy !== null}
-              className="rounded-lg border border-neutral-300 px-3 py-2.5 text-left transition hover:border-ink disabled:opacity-60"
+              className="rounded-xl border border-neutral-300 px-3 py-2.5 text-left transition hover:border-ink disabled:opacity-60"
             >
               <span className="block text-sm font-medium">{busy === d.username ? 'Signing in…' : d.name}</span>
               <span className="block text-xs text-neutral-500">{d.about}</span>

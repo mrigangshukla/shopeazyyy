@@ -17,7 +17,7 @@ async function check(page: Page, path: string) {
 }
 
 const PUBLIC = ['/', '/shop', '/shop/womens', `/p/${product.slug}`, '/help', '/help/returns', '/signin', '/signup', '/forgot-password', '/privacy', '/tickets/lookup', '/no-such-page']
-const SIGNED_IN = ['/account', '/orders', '/wishlist', '/tickets', '/checkout', '/account/sylvie']
+const SIGNED_IN = ['/account', '/orders', '/wishlist', '/tickets', '/cart', '/checkout', '/account/sylvie']
 const ADMIN = ['/admin', '/admin/live', '/admin/tickets', '/admin/customers', '/admin/analytics', '/admin/providers', '/admin/settings']
 
 for (const path of PUBLIC) test(`a11y ${path}`, ({ page }) => check(page, path))
