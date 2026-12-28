@@ -48,6 +48,8 @@ export function ChatProvider({ children }: { children: ReactNode }) {
   const conv = useRef<Saved>({ userId: null, id: null })
   /** The newest stored message this tab has shown, for the live poll's `after`. */
   const lastId = useRef(0)
+  /** Something was sent (or a new chat started) since the saved chat began loading. */
+  const touched = useRef(false)
   const userId = user?.id ?? null
 
   /** Adds stored messages (live updates) that aren't on screen yet. */
@@ -65,6 +67,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (authLoading) return
     let cancelled = false
+    touched.current = false
     // State is set from a microtask, not synchronously inside the effect.
     const later = (fn: () => void) => queueMicrotask(() => { if (!cancelled) fn() })
     let saved = load()
@@ -86,7 +89,8 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     fetch(`/api/chat?${params}`, { credentials: 'same-origin' })
       .then((r) => (r.ok ? (r.json() as Promise<ChatHistory>) : null))
       .then((h) => {
-        if (cancelled || !h) return
+        // Too late to show the saved chat: it would wipe what they just wrote. It's all there on the next visit.
+        if (cancelled || !h || touched.current) return
         if (!h.conversationId) {
           conv.current = { userId, id: null }
           setBubbles([])
@@ -115,6 +119,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
       return
     }
     if (!opts.quiet) setOpen(true)
+    touched.current = true
     setBusy(true)
     setDraft('')
     const sylvieKey = nextKey()
@@ -231,6 +236,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
 
   const newChat = useCallback(() => {
     if (busy) return
+    touched.current = true
     conv.current = { userId, id: null }
     save(conv.current)
     lastId.current = 0

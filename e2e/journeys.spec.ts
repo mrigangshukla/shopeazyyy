@@ -83,6 +83,31 @@ test.describe('signed in', () => {
     await chat.getByRole('link', { name: 'Returns' }).click()
     await expect(page).toHaveURL(/\/help\/returns$/)
   })
+
+  test('a message sent before the saved chat has loaded stays on screen', async ({ page }) => {
+    let release = () => {}
+    const held = new Promise<void>((r) => { release = r })
+    await page.route(/\/api\/chat(\?|$)/, async (route) => {
+      if (route.request().method() === 'POST') {
+        const events = [{ type: 'start', conversationId: 'CVE2E' }, { type: 'text', delta: 'Happy to help.' }, { type: 'done', provider: 'test', model: 'canned' }]
+        return route.fulfill({ status: 200, contentType: 'application/x-ndjson', body: events.map((e) => JSON.stringify(e)).join('\n') + '\n' })
+      }
+      await held
+      await route.continue()
+    })
+    await page.goto('/')
+    await page.getByRole('button', { name: 'Ask Sylvie', exact: true }).last().click()
+    const chat = page.getByRole('dialog', { name: 'Chat with Sylvie' })
+    await chat.getByRole('textbox').fill('Hello there')
+    await chat.getByRole('button', { name: 'Send' }).click()
+    await expect(chat.getByText('Happy to help.')).toBeVisible()
+    const loaded = page.waitForResponse((r) => /\/api\/chat(\?|$)/.test(r.url()) && r.request().method() === 'GET')
+    release()
+    await (await loaded).finished()
+    await page.waitForTimeout(300)
+    await expect(chat.getByText('Hello there')).toBeVisible()
+    await expect(chat.getByText('Happy to help.')).toBeVisible()
+  })
 })
 
 test('sign in with a demo account', async ({ page }) => {
