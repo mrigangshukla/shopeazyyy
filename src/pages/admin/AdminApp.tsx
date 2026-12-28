@@ -26,15 +26,15 @@ export default function AdminApp() {
     const t = setInterval(beat, HEARTBEAT_MS)
     return () => clearInterval(t)
   }, [signedIn])
-  if (loading && !data && !error) return <p className="p-8 text-neutral-500">Loading…</p>
+  if (loading && !data && !error) return <p className="p-8 text-neutral-600">Loading…</p>
   if (!data) return error?.status === 401 ? <SignIn onDone={refetch} /> : <p className="p-8 text-red-700">{error?.message}</p>
 
-  const tab = ({ isActive }: { isActive: boolean }) => `rounded-lg px-3 py-1.5 text-sm ${isActive ? 'bg-ink text-white' : 'hover:bg-neutral-100'}`
+  const tab = ({ isActive }: { isActive: boolean }) => `rounded-full px-3.5 py-1.5 text-sm ${isActive ? 'bg-ink text-white' : 'hover:bg-neutral-100'}`
   return (
-    <div className="min-h-screen bg-neutral-50 text-ink">
+    <div className="min-h-screen bg-mist text-ink">
       <header className="border-b border-neutral-200 bg-white">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-2 px-4 py-3">
-          <span className="mr-4 font-serif text-xl">ShopEazyyy admin</span>
+          <span className="mr-4 text-lg"><span className="heavy">ShopEazyyy</span> admin</span>
           <nav className="flex flex-wrap gap-1" aria-label="Admin">
             <NavLink to="/admin" end className={tab}>Calls</NavLink>
             <NavLink to="/admin/live" className={tab}>Live</NavLink>
@@ -88,13 +88,13 @@ function SignIn({ onDone }: { onDone: () => void }) {
     }
   }
   return (
-    <div className="flex min-h-screen items-center justify-center bg-neutral-50 px-4">
-      <form onSubmit={submit} className="w-full max-w-sm space-y-4 rounded-2xl border border-neutral-200 bg-white p-6">
-        <h1 className="font-serif text-2xl">Admin sign-in</h1>
+    <div className="flex min-h-screen items-center justify-center bg-mist px-4">
+      <form onSubmit={submit} className="w-full max-w-sm space-y-4 rounded-[20px] border border-neutral-200 bg-white p-6">
+        <h1 className="text-2xl font-bold">Admin sign-in</h1>
         <div>
           <label htmlFor="admin-pw" className="block text-sm font-medium">Admin password</label>
           <input id="admin-pw" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)}
-            className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2" />
+            className="mt-1 w-full rounded-full border border-neutral-300 px-4 py-2" />
         </div>
         {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
         <button disabled={busy || !password} className={`${btnDark} w-full py-2`}>{busy ? 'Checking…' : 'Sign in'}</button>

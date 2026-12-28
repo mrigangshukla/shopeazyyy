@@ -8,10 +8,10 @@ export function Chip({ children, tone = 'grey' }: { children: ReactNode; tone?: 
 
 export function Card({ title, children, action }: { title?: string; children: ReactNode; action?: ReactNode }) {
   return (
-    <section className="rounded-xl border border-neutral-200 bg-white p-4">
+    <section className="rounded-[20px] border border-neutral-200 bg-white p-4 sm:p-5">
       {(title || action) && (
-        <div className="mb-3 flex items-center justify-between gap-2">
-          {title && <h2 className="font-medium">{title}</h2>}
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          {title && <h2 className="text-lg font-bold">{title}</h2>}
           {action}
         </div>
       )}

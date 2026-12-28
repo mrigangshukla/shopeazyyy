@@ -43,8 +43,7 @@ function DashboardView() {
     return (
       <div className="mx-auto grid max-w-6xl gap-12 px-4 py-12 sm:px-6 lg:grid-cols-[1fr_1.2fr]">
         <div>
-          <p className="text-xs uppercase tracking-[0.3em] text-saffron-ink">Sell on ShopEazyyy</p>
-          <h1 className="mt-3 font-display text-5xl font-light leading-tight">Open your own shop in a minute.</h1>
+          <h1 className="page-title">Open your own shop in a minute.</h1>
           <ul className="mt-8 space-y-4 text-neutral-700">
             <li>
               <strong className="text-ink">Listings go live straight away.</strong> Add photos, prices, sizes and stock.
@@ -56,12 +55,12 @@ function DashboardView() {
               <strong className="text-ink">See your sales.</strong> Orders and earnings after a {COMMISSION * 100}% commission.
             </li>
           </ul>
-          <p className="mt-8 rounded-lg bg-mist p-4 text-sm text-neutral-600">
+          <p className="mt-8 rounded-xl bg-mist p-4 text-sm text-neutral-600">
             This is a demo: no one is really paid, and nothing ships. Please don't list anything you wouldn't want strangers to see, and only use photos you have the right to use.
           </p>
         </div>
-        <div className="rounded-2xl border border-neutral-200 p-6 sm:p-8">
-          <h2 className="text-lg font-medium">Your shop</h2>
+        <div className="rounded-[20px] border border-neutral-200 p-6 sm:p-8">
+          <h2 className="text-xl font-bold">Your shop</h2>
           <div className="mt-5">
             <ShopForm onSaved={refetch} />
           </div>
@@ -74,22 +73,22 @@ function DashboardView() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-4">
+        <div className="flex min-w-0 items-center gap-4">
           {shop.logo ? (
-            <img src={sized(shop.logo, 160)} alt="" className="h-16 w-16 rounded-full bg-mist object-cover" />
+            <img src={sized(shop.logo, 160)} alt="" className="h-16 w-16 shrink-0 rounded-full bg-mist object-cover" />
           ) : (
-            <span className="grid h-16 w-16 place-items-center rounded-full bg-ink font-display text-2xl text-paper">{shop.name.charAt(0)}</span>
+            <span className="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-ink text-2xl font-bold text-paper">{shop.name.charAt(0)}</span>
           )}
           <div>
-            <p className="text-xs uppercase tracking-[0.3em] text-saffron-ink">Seller dashboard</p>
-            <h1 className="font-display text-4xl font-light">{shop.name}</h1>
+            <p className="text-sm text-neutral-600">Seller dashboard</p>
+            <h1 className="page-title">{shop.name}</h1>
           </div>
         </div>
         <div className="flex gap-3">
-          <Link to={`/shops/${shop.slug}`} className="rounded-lg border border-neutral-300 px-4 py-2.5 text-sm font-medium hover:border-ink">
+          <Link to={`/shops/${shop.slug}`} className="rounded-full border border-neutral-300 px-4 py-2.5 text-sm font-medium hover:border-ink">
             View shop
           </Link>
-          <Link to="/sell/listings/new" className="rounded-lg bg-ink px-4 py-2.5 text-sm font-medium text-paper hover:bg-charcoal">
+          <Link to="/sell/listings/new" className="rounded-full bg-ink px-4 py-2.5 text-sm font-medium text-paper hover:bg-charcoal">
             + Add listing
           </Link>
         </div>
@@ -132,9 +131,9 @@ function DashboardView() {
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-2xl bg-mist p-5">
+    <div className="rounded-[20px] bg-mist p-5">
       <dt className="text-sm text-neutral-500">{label}</dt>
-      <dd className="mt-1 font-display text-3xl">{value}</dd>
+      <dd className="mt-1 text-3xl font-bold">{value}</dd>
     </div>
   )
 }
@@ -145,10 +144,10 @@ function Listings({ listings, onChange }: { listings: SellerListing[]; onChange:
 
   if (!listings.length) {
     return (
-      <div className="rounded-2xl border border-dashed border-neutral-300 p-10 text-center">
-        <p className="font-display text-2xl font-light">No listings yet</p>
+      <div className="rounded-[20px] border border-dashed border-neutral-300 p-10 text-center">
+        <p className="text-2xl font-bold">No listings yet</p>
         <p className="mt-2 text-neutral-600">Add your first product. It goes on sale as soon as you save it.</p>
-        <Link to="/sell/listings/new" className="mt-6 inline-block rounded-lg bg-ink px-5 py-2.5 text-sm font-medium text-paper">
+        <Link to="/sell/listings/new" className="mt-6 inline-block rounded-full bg-ink px-5 py-2.5 text-sm font-medium text-paper">
           + Add listing
         </Link>
       </div>
@@ -174,7 +173,7 @@ function Listings({ listings, onChange }: { listings: SellerListing[]; onChange:
       <ul className="mt-2 divide-y divide-neutral-200 border-y border-neutral-200">
         {listings.map((l) => (
           <li key={l.id} className="flex flex-wrap items-center gap-4 py-4">
-            <img src={sized(l.image, 160)} alt="" className="h-20 w-16 rounded-lg bg-mist object-cover" />
+            <img src={sized(l.image, 160)} alt="" className="h-20 w-20 rounded-xl bg-mist object-cover" />
             <div className="min-w-48 flex-1 text-sm">
               <Link to={`/p/${l.slug}`} className="font-medium hover:underline">
                 {l.name}
@@ -188,21 +187,21 @@ function Listings({ listings, onChange }: { listings: SellerListing[]; onChange:
                 ) : l.paused ? (
                   <span className="rounded-full bg-neutral-100 px-2 py-0.5 text-xs font-medium text-neutral-600">Paused</span>
                 ) : l.stock === 0 ? (
-                  <span className="rounded-full bg-saffron/15 px-2 py-0.5 text-xs font-medium">Live, sold out</span>
+                  <span className="rounded-full bg-neutral-200 px-2 py-0.5 text-xs font-medium">Live, sold out</span>
                 ) : (
                   <span className="rounded-full bg-green-50 px-2 py-0.5 text-xs font-medium text-green-700">Live</span>
                 )}
               </p>
             </div>
             <div className="flex flex-wrap gap-2 text-sm">
-              <Link to={`/sell/listings/${l.id}`} className="rounded-lg border border-neutral-300 px-3 py-1.5 hover:border-ink">
+              <Link to={`/sell/listings/${l.id}`} className="rounded-full border border-neutral-300 px-3 py-1.5 hover:border-ink">
                 Edit
               </Link>
               {!l.hidden && (
                 <button
                   disabled={busy === l.id}
                   onClick={() => act(l.id, () => api(`seller/listings/${l.id}/pause`, { body: { paused: !l.paused } }))}
-                  className="rounded-lg border border-neutral-300 px-3 py-1.5 hover:border-ink disabled:opacity-50"
+                  className="rounded-full border border-neutral-300 px-3 py-1.5 hover:border-ink disabled:opacity-50"
                 >
                   {l.paused ? 'Put back on sale' : 'Pause'}
                 </button>
@@ -223,14 +222,14 @@ function DeleteButton({ name, disabled, onConfirm }: { name: string; disabled: b
   const [asking, setAsking] = useState(false)
   if (!asking)
     return (
-      <button disabled={disabled} onClick={() => setAsking(true)} className="rounded-lg px-3 py-1.5 text-red-700 underline disabled:opacity-50">
+      <button disabled={disabled} onClick={() => setAsking(true)} className="rounded-full px-3 py-1.5 text-red-700 underline disabled:opacity-50">
         Delete
       </button>
     )
   return (
     <span className="flex items-center gap-2" role="group" aria-label={`Delete ${name}?`}>
       <span className="text-red-700">Delete for good?</span>
-      <button onClick={onConfirm} className="rounded-lg bg-red-600 px-3 py-1.5 text-white">
+      <button onClick={onConfirm} className="rounded-full bg-red-600 px-3 py-1.5 text-white">
         Yes, delete
       </button>
       <button onClick={() => setAsking(false)} className="px-2 py-1.5 underline">
@@ -243,7 +242,7 @@ function DeleteButton({ name, disabled, onConfirm }: { name: string; disabled: b
 function Orders({ orders }: { orders: SellerOrderLine[] }) {
   if (!orders.length) return <p className="py-10 text-center text-neutral-600">No orders yet. They'll show up here as soon as someone buys from you.</p>
   return (
-    <div className="overflow-x-auto">
+    <div className="relative overflow-x-auto rounded-[20px] border border-neutral-200 px-5 py-2">
       <table className="w-full min-w-[640px] text-left text-sm">
         <thead className="border-b border-neutral-200 text-neutral-500">
           <tr>
@@ -283,7 +282,7 @@ function Orders({ orders }: { orders: SellerOrderLine[] }) {
 
 function EarningsView({ e }: { e: Earnings }) {
   return (
-    <div className="max-w-md">
+    <div className="max-w-md rounded-[20px] border border-neutral-200 p-6">
       <dl className="space-y-3 text-sm">
         <Row label="Sales" value={formatINR(e.gross)} />
         <Row label={`Store commission (${COMMISSION * 100}%)`} value={`−${formatINR(e.commission)}`} />

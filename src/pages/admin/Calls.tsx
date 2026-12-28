@@ -67,7 +67,7 @@ export function Calls() {
                 <ul className="flex flex-wrap gap-4 text-sm">
                   {o.byProvider.map((p) => <li key={p.provider}><strong className="font-medium">{p.provider}</strong> {p.replies}</li>)}
                 </ul>
-              ) : <p className="text-sm text-neutral-500">No chats in the last 24 hours.</p>}
+              ) : <p className="text-sm text-neutral-600">No chats in the last 24 hours.</p>}
             </Card>
           </div>
         </div>
@@ -76,18 +76,18 @@ export function Calls() {
       <Card title="Call log" action={
         <div className="flex flex-wrap gap-2 text-sm">
           <label className="sr-only" htmlFor="f-outcome">Outcome</label>
-          <select id="f-outcome" value={filter.outcome} onChange={(e) => setFilter({ ...filter, outcome: e.target.value })} className="rounded-lg border border-neutral-300 px-2 py-1">
+          <select id="f-outcome" value={filter.outcome} onChange={(e) => setFilter({ ...filter, outcome: e.target.value })} className="rounded-xl border border-neutral-300 px-2 py-1">
             <option value="">All outcomes</option><option value="ok">OK</option><option value="all_failed">All AIs failed</option><option value="error">Error</option>
           </select>
           <label className="sr-only" htmlFor="f-provider">Provider</label>
-          <select id="f-provider" value={filter.provider} onChange={(e) => setFilter({ ...filter, provider: e.target.value })} className="rounded-lg border border-neutral-300 px-2 py-1">
+          <select id="f-provider" value={filter.provider} onChange={(e) => setFilter({ ...filter, provider: e.target.value })} className="rounded-xl border border-neutral-300 px-2 py-1">
             <option value="">All providers</option><option value="gemini">Gemini</option><option value="groq">Groq</option><option value="openrouter">OpenRouter</option><option value="fallback">Only fallbacks</option>
           </select>
         </div>
       }>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[760px] text-left text-sm">
-            <thead className="text-xs text-neutral-500">
+            <thead className="text-xs text-neutral-600">
               <tr><th className="py-2 pr-3 font-normal">When</th><th className="pr-3 font-normal">Who / asked</th><th className="pr-3 font-normal">Answered by</th><th className="pr-3 font-normal">Attempts</th><th className="pr-3 font-normal">Tools</th><th className="pr-3 font-normal">Time</th><th className="font-normal">Outcome</th></tr>
             </thead>
             <tbody className="divide-y divide-neutral-100 align-top">
@@ -99,7 +99,7 @@ export function Calls() {
                     <p className="line-clamp-2 text-neutral-600">{t.asked}</p>
                     {t.upset && <Chip tone="red">upset</Chip>}
                   </td>
-                  <td className="pr-3">{t.provider ? <>{t.provider}<br /><span className="text-xs text-neutral-500">{t.model}</span></> : '—'}</td>
+                  <td className="pr-3">{t.provider ? <>{t.provider}<br /><span className="text-xs text-neutral-600">{t.model}</span></> : '—'}</td>
                   <td className="pr-3">
                     <Attempts attempts={t.attempts} />
                     {t.fallback_reason && <p className="mt-1 text-xs text-amber-800">fell back: {t.fallback_reason}</p>}
@@ -112,7 +112,7 @@ export function Calls() {
             </tbody>
           </table>
         </div>
-        {!turns.length && !loading && <p className="py-4 text-sm text-neutral-500">Nothing here yet.</p>}
+        {!turns.length && !loading && <p className="py-4 text-sm text-neutral-600">Nothing here yet.</p>}
         {more && turns.length > 0 && <button onClick={() => void older()} disabled={loading} className={`${btn} mt-3`}>{loading ? 'Loading…' : 'Older'}</button>}
       </Card>
     </div>
@@ -133,10 +133,10 @@ export function Attempts({ attempts }: { attempts: Attempt[] }) {
 
 function Stat({ label, value, note }: { label: string; value: string | number; note: string }) {
   return (
-    <div className="rounded-xl border border-neutral-200 bg-white p-4">
-      <p className="text-xs text-neutral-500">{label}</p>
-      <p className="mt-1 text-2xl font-medium">{value}</p>
-      <p className="text-xs text-neutral-500">{note}</p>
+    <div className="rounded-[20px] border border-neutral-200 bg-white p-4">
+      <p className="text-xs text-neutral-600">{label}</p>
+      <p className="mt-1 text-2xl font-bold">{value}</p>
+      <p className="text-xs text-neutral-600">{note}</p>
     </div>
   )
 }

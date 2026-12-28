@@ -45,24 +45,24 @@ export function Live() {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="font-serif text-2xl">Live chats</h1>
+        <h1 className="page-title">Live chats</h1>
         <p className="text-sm text-neutral-600">Chats from the last {LIVE_WINDOW_MINUTES} minutes. Customers who asked for a person come first. While this page (or any admin page) is open, "Talk to a person" in the chat reaches you.</p>
       </div>
       {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
       <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         <Card title="Now">
-          {!rows ? <p className="text-sm text-neutral-500">Loading…</p> : !rows.length ? <p className="text-sm text-neutral-500">No chats right now.</p> : (
+          {!rows ? <p className="text-sm text-neutral-600">Loading…</p> : !rows.length ? <p className="text-sm text-neutral-600">No chats right now.</p> : (
             <ul className="-mx-2 divide-y divide-neutral-100">
               {rows.map((r) => (
                 <li key={r.id}>
                   <Link to={`/admin/live/${r.id}`} aria-current={r.id === id ? 'true' : undefined}
-                    className={`block rounded-lg px-2 py-2.5 hover:bg-neutral-50 ${r.id === id ? 'bg-neutral-100' : ''}`}>
+                    className={`block rounded-xl px-2 py-2.5 hover:bg-neutral-50 ${r.id === id ? 'bg-neutral-100' : ''}`}>
                     <span className="flex flex-wrap items-center gap-2 text-sm">
                       <span className="font-medium">{r.username ?? 'Guest'}</span>
                       <StateChip live={r.live} />
                       {r.upset && <Chip tone="red">upset</Chip>}
                       {r.channel !== 'chat' && <Chip>{r.channel}</Chip>}
-                      <span className="ml-auto text-xs text-neutral-500">{when(r.updated_at)}</span>
+                      <span className="ml-auto text-xs text-neutral-600">{when(r.updated_at)}</span>
                     </span>
                     <span className="mt-1 block truncate text-sm text-neutral-600">{r.last_message ?? r.topic ?? '…'}</span>
                   </Link>
@@ -71,7 +71,7 @@ export function Live() {
             </ul>
           )}
         </Card>
-        {id ? <Conversation key={id} id={id} onChange={load} /> : <Card><p className="text-sm text-neutral-500">Pick a chat to watch it live.</p></Card>}
+        {id ? <Conversation key={id} id={id} onChange={load} /> : <Card><p className="text-sm text-neutral-600">Pick a chat to watch it live.</p></Card>}
       </div>
     </div>
   )
@@ -129,7 +129,7 @@ function Conversation({ id, onChange }: { id: string; onChange: () => void }) {
     if (text.trim()) void act('message', { text })
   }
 
-  if (!d) return <Card>{error ? <p role="alert" className="text-sm text-red-700">{error}</p> : <p className="text-sm text-neutral-500">Loading…</p>}</Card>
+  if (!d) return <Card>{error ? <p role="alert" className="text-sm text-red-700">{error}</p> : <p className="text-sm text-neutral-600">Loading…</p>}</Card>
   const mine = d.live === 'human'
   return (
     <Card
@@ -141,11 +141,11 @@ function Conversation({ id, onChange }: { id: string; onChange: () => void }) {
         </span>
       }
     >
-      {d.verified_orders.length > 0 && <p className="mb-2 text-xs text-neutral-500">Proved they own: {d.verified_orders.join(', ')}</p>}
-      <div ref={list} className="max-h-[55vh] space-y-2 overflow-y-auto rounded-lg bg-neutral-50 p-3" aria-live="polite">
+      {d.verified_orders.length > 0 && <p className="mb-2 text-xs text-neutral-600">Proved they own: {d.verified_orders.join(', ')}</p>}
+      <div ref={list} className="max-h-[55vh] space-y-2 overflow-y-auto rounded-xl bg-neutral-50 p-3" aria-live="polite">
         {d.messages.map((m) => (
           <div key={m.id} className={`max-w-[85%] rounded-2xl px-3 py-2 text-sm ${m.role === 'customer' ? 'ml-auto bg-ink text-white' : m.role === 'admin' ? 'border border-amber-300 bg-amber-50' : 'bg-white'}`}>
-            <span className={`block text-xs ${m.role === 'customer' ? 'text-neutral-300' : 'text-neutral-500'}`}>
+            <span className={`block text-xs ${m.role === 'customer' ? 'text-neutral-300' : 'text-neutral-600'}`}>
               {m.role === 'customer' ? 'Customer' : m.role === 'admin' ? 'Team' : 'Sylvie'} · {when(m.at)}
             </span>
             <span className="whitespace-pre-wrap">{m.content}</span>
@@ -158,7 +158,7 @@ function Conversation({ id, onChange }: { id: string; onChange: () => void }) {
           <label htmlFor="live-reply" className="sr-only">Reply to the customer</label>
           <textarea id="live-reply" rows={3} value={text} maxLength={2000} onChange={(e) => setText(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); if (text.trim()) void act('message', { text }) } }}
-            placeholder="Write to the customer… (Enter sends, Shift+Enter for a new line)" className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm" />
+            placeholder="Write to the customer… (Enter sends, Shift+Enter for a new line)" className="w-full rounded-xl border border-neutral-300 px-3 py-2 text-sm" />
           <div className="flex flex-wrap gap-2">
             <button disabled={busy || !text.trim()} className={btnDark}>Send</button>
             <button type="button" disabled={busy} onClick={() => void act('leave')} className={btn}>Hand back to Sylvie</button>
@@ -167,7 +167,7 @@ function Conversation({ id, onChange }: { id: string; onChange: () => void }) {
       ) : (
         <div className="mt-3 flex flex-wrap items-center gap-3">
           <button disabled={busy} onClick={() => void act('join')} className={btnDark}>Join and take over</button>
-          <span className="text-xs text-neutral-500">Sylvie stops answering until you hand back. The customer sees that a team member joined.</span>
+          <span className="text-xs text-neutral-600">Sylvie stops answering until you hand back. The customer sees that a team member joined.</span>
         </div>
       )}
     </Card>
