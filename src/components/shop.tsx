@@ -25,6 +25,15 @@ export function Stars({ rating, size = 14, className = '' }: { rating: number; s
   )
 }
 
+export function VerifiedTick() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" role="img" aria-label="Verified purchase" className="shrink-0">
+      <circle cx="12" cy="12" r="10" fill="#15803d" />
+      <path d="M7 12l4 4 6-7" fill="none" stroke="#fff" strokeWidth="2" />
+    </svg>
+  )
+}
+
 export function Price({ price, mrp, size = 'md' }: { price: number; mrp: number; size?: 'md' | 'lg' }) {
   const off = discountPercent(price, mrp)
   return (

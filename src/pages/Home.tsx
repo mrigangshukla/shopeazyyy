@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 import { sized } from '../../shared/images.ts'
 import type { ProductCard as Card } from '../../shared/shop.ts'
 import { useChat } from '../chat/context.ts'
-import { ProductGrid, Stars } from '../components/shop.tsx'
+import { ProductGrid, Stars, VerifiedTick } from '../components/shop.tsx'
 import { pad, useCountdown } from '../lib/countdown.ts'
 import { useApi } from '../lib/useApi.ts'
 
@@ -247,10 +247,7 @@ function Testimonials({ items }: { items: Testimonial[] }) {
             <Stars rating={t.rating} size={20} />
             <p className="mt-4 flex items-center gap-1.5 text-lg font-bold">
               {t.author}
-              <svg width="20" height="20" viewBox="0 0 24 24" role="img" aria-label="Verified purchase">
-                <circle cx="12" cy="12" r="10" fill="#15803d" />
-                <path d="M7 12l4 4 6-7" fill="none" stroke="#fff" strokeWidth="2" />
-              </svg>
+              <VerifiedTick />
             </p>
             <p className="mt-2 flex-1 text-neutral-600">“{t.body}”</p>
             <Link to={`/p/${t.slug}`} className="mt-5 flex items-center gap-3 text-sm font-medium hover:underline">

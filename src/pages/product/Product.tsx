@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { WishButton } from '../../components/WishButton.tsx'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { sized } from '../../../shared/images.ts'
@@ -6,9 +6,11 @@ import { FREE_DELIVERY_THRESHOLD } from '../../../shared/orders.ts'
 import { discountPercent, MAX_QTY, type ProductDetail, type Review } from '../../../shared/shop.ts'
 import { useCart } from '../../cart/context.ts'
 import { AskSylvie } from '../../chat/AskSylvie.tsx'
+import { ColorDot } from '../../components/ColorDot.tsx'
 import { PinCheck } from '../../components/PinCheck.tsx'
 import { ReportButton } from '../../components/ReportButton.tsx'
-import { Price, Stars } from '../../components/shop.tsx'
+import { Price, ProductGrid, Stars, VerifiedTick } from '../../components/shop.tsx'
+import { Tabs } from '../../components/Tabs.tsx'
 import { WriteReview } from './WriteReview.tsx'
 import { api } from '../../lib/api.ts'
 import { formatINR } from '../../lib/format.ts'
@@ -17,6 +19,8 @@ import { useApi } from '../../lib/useApi.ts'
 import { useTitle } from '../../lib/title.ts'
 import { NotFound } from '../NotFound.tsx'
 import { dimensions, findVariant, initialSelection, isAvailable, type Dim, type Selection } from './variants.ts'
+
+type TabId = 'details' | 'reviews' | 'delivery'
 
 const DIM_LABEL: Record<Dim, string> = { color: 'Colour', size: 'Size', option: 'Option' }
 
@@ -46,9 +50,17 @@ function ProductView({ p }: { p: ProductDetail }) {
   // never more than what's in stock for the chosen variant
   const qty = Math.max(1, Math.min(wantQty, variant?.stock || 1))
   const [params] = useSearchParams()
+  const [tab, setTab] = useState<TabId>(() => (window.location.hash === '#reviews' ? 'reviews' : 'details'))
+  const tabsRef = useRef<HTMLDivElement>(null)
   const justListed = params.get('listed') === '1'
 
   useTitle(p.name)
+
+  const showReviews = () => {
+    setTab('reviews')
+    tabsRef.current?.scrollIntoView({ block: 'start' })
+    document.getElementById('tab-reviews')?.focus({ preventScroll: true })
+  }
 
   const go = async (mode: 'add' | 'buy') => {
     if (!variant) return setMsg(`Choose a ${DIM_LABEL[missing?.dim ?? 'size'].toLowerCase()} first.`)
@@ -65,7 +77,7 @@ function ProductView({ p }: { p: ProductDetail }) {
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
       <nav aria-label="Breadcrumb" className="text-sm text-neutral-500">
         <Link to="/" className="hover:text-ink">
           Home
@@ -84,17 +96,20 @@ function ProductView({ p }: { p: ProductDetail }) {
       )}
 
       <div className="mt-6 grid grid-cols-1 gap-10 lg:grid-cols-2">
-        <div>
-          <div className="aspect-[4/5] overflow-hidden rounded-2xl bg-mist">
-            <img src={sized(image, 1000)} alt={p.name} className="h-full w-full object-cover" />
+        <div className={gallery.length > 1 ? 'min-w-0 lg:grid lg:grid-cols-[110px_1fr] lg:items-start lg:gap-3.5' : ''}>
+          <div className="lg:order-2">
+            <div className="aspect-square overflow-hidden rounded-[20px] bg-mist">
+              <img src={sized(image, 1000)} alt={p.name} className="h-full w-full object-cover" />
+            </div>
+            {/* photos in visitors' shops were uploaded by people, so anyone can report them */}
+            {!p.seller.isSeed && <ReportButton key={image} url={image} className="mt-2" />}
           </div>
-          {/* photos in visitors' shops were uploaded by people, so anyone can report them */}
-          {!p.seller.isSeed && <ReportButton key={image} url={image} className="mt-2" />}
+          {/* only sellers' listings can have several photos; the store's own products have one */}
           {gallery.length > 1 && (
-            <div className="mt-3 flex gap-3">
-              {gallery.map((g) => (
-                <button key={g} onClick={() => setImage(g)} className={`h-20 w-16 overflow-hidden rounded-lg border-2 ${g === image ? 'border-ink' : 'border-transparent'}`} aria-label="Show this photo">
-                  <img src={sized(g, 160)} alt="" className="h-full w-full object-cover" />
+            <div className="mt-3 flex gap-3 overflow-x-auto p-0.5 lg:mt-0 lg:flex-col lg:overflow-visible lg:p-0">
+              {gallery.map((g, i) => (
+                <button key={g} onClick={() => setImage(g)} aria-pressed={g === image} className={`aspect-square w-24 shrink-0 overflow-hidden rounded-[20px] border-2 lg:w-full ${g === image ? 'border-ink' : 'border-transparent'}`} aria-label={`Show photo ${i + 1} of ${gallery.length}`}>
+                  <img src={sized(g, 240)} alt="" className="h-full w-full object-cover" />
                 </button>
               ))}
             </div>
@@ -102,47 +117,50 @@ function ProductView({ p }: { p: ProductDetail }) {
         </div>
 
         <div>
-          <p className="text-sm uppercase tracking-wider text-neutral-500">
+          <h1 className="text-3xl leading-tight font-bold break-words lg:text-[2.5rem]">{p.name}</h1>
+          <p className="mt-2 text-sm text-neutral-600">
             {p.brand} · sold by{' '}
-            <Link to={`/shops/${p.seller.slug}`} className="text-ink underline-offset-4 hover:underline">
+            <Link to={`/shops/${p.seller.slug}`} className="font-medium text-ink underline underline-offset-4">
               {p.seller.name}
             </Link>
             , {p.seller.city}
           </p>
-          <h1 className="mt-2 font-display text-4xl font-light leading-tight">{p.name}</h1>
           {p.reviewCount > 0 && (
-            <a href="#reviews" className="mt-3 inline-flex items-center gap-2 text-sm text-neutral-600 hover:text-ink">
-              <Stars rating={p.rating} /> {p.rating.toFixed(1)} · {p.reviewCount} reviews
-            </a>
+            <button onClick={showReviews} className="mt-3 inline-flex items-center gap-2 text-sm text-neutral-600 hover:text-ink hover:underline">
+              <Stars rating={p.rating} size={20} /> {p.rating.toFixed(1)} · {p.reviewCount} reviews
+            </button>
           )}
-          <div className="mt-5">
+          <div className="mt-4">
             <Price price={price} mrp={mrp} size="lg" />
             {discountPercent(price, mrp) > 0 && <p className="mt-1 text-sm text-neutral-500">Inclusive of all taxes. You save {formatINR(mrp - price)}.</p>}
           </div>
+          <p className="mt-4 leading-relaxed text-neutral-600">{p.description}</p>
 
-          <div className="mt-8 space-y-6">
+          <div className="mt-6 space-y-6 border-t border-neutral-200 pt-6 empty:hidden">
             {dims.map(({ dim, values }) => (
               <fieldset key={dim} className="min-w-0">
-                <legend className="mb-2 text-sm">
+                <legend className="mb-3 text-[15px]">
                   <span className="font-medium">{dim === 'option' ? (p.optionLabel ?? 'Option') : DIM_LABEL[dim]}</span>
-                  {sel[dim] && <span className="text-neutral-500">: {sel[dim]}</span>}
+                  {sel[dim] && <span className="text-neutral-600">: {sel[dim]}</span>}
                 </legend>
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-3">
                   {values.map((value) => {
                     const on = sel[dim] === value
                     const ok = isAvailable(p.variants, sel, dim, value)
                     const delta = dim !== 'color' && dims.length === 1 ? (p.variants.find((v) => v[dim] === value)?.price ?? p.price) - p.price : 0
+                    const pick = () => {
+                      setMsg(null)
+                      // picking a value that's sold out with the current choice clears the clashing choice
+                      setSel((s) => (ok ? { ...s, [dim]: value } : { [dim]: value }))
+                    }
+                    if (dim === 'color') return <ColorDot key={value} color={value} on={on} soldOut={!ok} onClick={pick} />
                     return (
                       <button
                         key={value}
                         type="button"
                         aria-pressed={on}
-                        onClick={() => {
-                          setMsg(null)
-                          // picking a value that's sold out with the current choice clears the clashing choice
-                          setSel((s) => (ok ? { ...s, [dim]: value } : { [dim]: value }))
-                        }}
-                        className={`relative min-w-12 rounded-lg border px-3 py-2 text-sm transition ${on ? 'border-ink bg-ink text-paper' : 'border-neutral-300 hover:border-ink'} ${!ok && !on ? 'text-neutral-400 line-through decoration-neutral-400' : ''}`}
+                        onClick={pick}
+                        className={`min-w-14 rounded-full px-5 py-2.5 text-[15px] transition ${on ? 'bg-ink text-paper' : 'bg-mist text-neutral-600 hover:bg-neutral-200'} ${ok ? '' : 'line-through'}`}
                       >
                         {value}
                         {delta > 0 && <span className="ml-1 text-xs opacity-70">+{formatINR(delta)}</span>}
@@ -171,7 +189,7 @@ function ProductView({ p }: { p: ProductDetail }) {
           </p>
 
           <div className="mt-4 flex flex-wrap items-center gap-3">
-            <div className="flex items-center rounded-lg border border-neutral-300" aria-label="Quantity">
+            <div role="group" className="flex items-center rounded-full bg-mist px-2" aria-label="Quantity">
               <button className="px-3 py-3 disabled:opacity-40" onClick={() => setQty(qty - 1)} disabled={qty <= 1} aria-label="One fewer">
                 −
               </button>
@@ -182,10 +200,10 @@ function ProductView({ p }: { p: ProductDetail }) {
                 +
               </button>
             </div>
-            <button onClick={() => go('add')} disabled={busy !== null || variant?.stock === 0} className="flex-1 rounded-lg bg-ink px-6 py-3.5 font-medium text-paper hover:bg-charcoal disabled:opacity-50">
+            <button onClick={() => go('add')} disabled={busy !== null || variant?.stock === 0} className="flex-1 rounded-full bg-ink px-6 py-3.5 font-medium whitespace-nowrap text-paper hover:bg-charcoal disabled:opacity-50">
               {busy === 'add' ? 'Adding…' : 'Add to cart'}
             </button>
-            <button onClick={() => go('buy')} disabled={busy !== null || variant?.stock === 0} className="rounded-lg border border-ink px-6 py-3.5 font-medium hover:bg-mist disabled:opacity-50">
+            <button onClick={() => go('buy')} disabled={busy !== null || variant?.stock === 0} className="flex-1 rounded-full border border-ink px-6 py-3.5 font-medium whitespace-nowrap hover:bg-mist disabled:opacity-50">
               {busy === 'buy' ? 'One moment…' : 'Buy now'}
             </button>
           </div>
@@ -195,34 +213,96 @@ function ProductView({ p }: { p: ProductDetail }) {
             </p>
           )}
 
-          <ul className="mt-8 space-y-3 rounded-2xl bg-mist p-5 text-sm">
-            <li>
-              <strong>Delivery:</strong> {price * qty > FREE_DELIVERY_THRESHOLD ? 'Free delivery on this order.' : `₹49, or free on orders over ₹${FREE_DELIVERY_THRESHOLD}.`}
-              <PinCheck />
-            </li>
-            <li>
-              <strong>Returns:</strong> {p.returnable ? '7-day returns and exchanges.' : `${p.categoryName} can't be returned once delivered, for hygiene and copyright reasons.`}
-            </li>
-            <li>
-              <strong>Payment:</strong> UPI, cards or cash on delivery.
-            </li>
-          </ul>
+          <p className="mt-5 text-sm text-neutral-600">
+            {price * qty > FREE_DELIVERY_THRESHOLD ? 'Free delivery on this order.' : `Delivery ₹49, or free on orders over ₹${FREE_DELIVERY_THRESHOLD}.`} {p.returnable ? '7-day returns.' : 'No returns on this item.'}
+          </p>
 
           <div className="flex flex-wrap items-center gap-x-4">
             <AskSylvie text={`About the ${p.name}: `} label="Ask Sylvie about this" />
             <CompareButton id={p.id} />
             <WishButton productId={p.id} name={p.name} withLabel className="mt-4 rounded-full border border-neutral-300 px-4 py-2 text-sm hover:border-ink" />
           </div>
-
-          <div className="mt-8">
-            <h2 className="text-sm font-medium">About this item</h2>
-            <p className="mt-2 leading-relaxed text-neutral-700">{p.description}</p>
-          </div>
         </div>
       </div>
 
-      <Reviews p={p} />
+      <div ref={tabsRef} className="mt-14 scroll-mt-24">
+        <Tabs<TabId>
+          label="About this product"
+          value={tab}
+          onChange={setTab}
+          tabs={[
+            { id: 'details', label: 'Details', content: <Details p={p} dims={dims} /> },
+            { id: 'reviews', label: 'Reviews', content: <Reviews p={p} /> },
+            { id: 'delivery', label: <>Delivery <span className="hidden sm:inline">&amp; returns</span></>, content: <Delivery p={p} total={price * qty} /> },
+          ]}
+        />
+      </div>
+
+      {p.similar.length > 0 && (
+        <section className="mt-16" aria-labelledby="similar-h">
+          <h2 id="similar-h" className="heavy text-center text-3xl uppercase sm:text-5xl">
+            You might also like
+          </h2>
+          <div className="mt-8 lg:mt-12">
+            <ProductGrid products={p.similar} />
+          </div>
+        </section>
+      )}
     </div>
+  )
+}
+
+function Row({ name, children }: { name: string; children: ReactNode }) {
+  return (
+    <div className="grid grid-cols-[6.5rem_1fr] gap-4 border-b border-neutral-200 py-4 last:border-0 sm:grid-cols-[14rem_1fr]">
+      <dt className="text-neutral-600">{name}</dt>
+      <dd className="min-w-0 font-medium break-words">{children}</dd>
+    </div>
+  )
+}
+
+function Details({ p, dims }: { p: ProductDetail; dims: ReturnType<typeof dimensions> }) {
+  return (
+    <dl className="mx-auto max-w-4xl">
+      <Row name="Type">{p.type}</Row>
+      <Row name="Brand">{p.brand}</Row>
+      {dims.map(({ dim, values }) => (
+        <Row key={dim} name={dim === 'option' ? (p.optionLabel ?? 'Options') : dim === 'color' ? 'Colours' : 'Sizes'}>
+          {values.join(', ')}
+        </Row>
+      ))}
+      <Row name="Category">
+        <Link to={`/shop/${p.categoryId}`} className="underline underline-offset-4">
+          {p.categoryName}
+        </Link>
+      </Row>
+      <Row name="Sold by">
+        <Link to={`/shops/${p.seller.slug}`} className="underline underline-offset-4">
+          {p.seller.name}
+        </Link>
+        , {p.seller.city}
+      </Row>
+    </dl>
+  )
+}
+
+function Delivery({ p, total }: { p: ProductDetail; total: number }) {
+  return (
+    <dl className="mx-auto max-w-4xl">
+      <Row name="Delivery">
+        {total > FREE_DELIVERY_THRESHOLD ? 'Free delivery on this order.' : `₹49, or free on orders over ₹${FREE_DELIVERY_THRESHOLD}.`}
+        <div className="font-normal">
+          <PinCheck />
+        </div>
+      </Row>
+      <Row name="Returns">
+        {p.returnable ? '7-day returns and exchanges.' : `${p.categoryName} can't be returned once delivered, for hygiene and copyright reasons.`}{' '}
+        <Link to="/help/returns" className="underline underline-offset-4">
+          How returns work
+        </Link>
+      </Row>
+      <Row name="Payment">UPI, cards or cash on delivery.</Row>
+    </dl>
   )
 }
 
@@ -257,8 +337,8 @@ function CompareButton({ id }: { id: string }) {
 
 function CustomersSay({ s }: { s: NonNullable<ProductDetail['reviewSummary']> }) {
   return (
-    <div className="mt-6 max-w-3xl rounded-2xl bg-mist p-5">
-      <h3 className="text-sm font-medium">Customers say</h3>
+    <div className="rounded-[20px] bg-mist p-6">
+      <h2 className="text-xl font-bold">Customers say</h2>
       <p className="mt-1 leading-relaxed text-neutral-700">{s.line}</p>
       <ul className="mt-3 flex flex-wrap gap-2 text-sm" aria-label="What customers like and dislike">
         {s.pros.map((x) => (
@@ -276,7 +356,7 @@ function CustomersSay({ s }: { s: NonNullable<ProductDetail['reviewSummary']> })
           </li>
         ))}
       </ul>
-      <p className="mt-3 text-xs text-neutral-500">Summarised by Sylvie from {s.count} reviews. It can get things wrong: the reviews below are the real thing.</p>
+      <p className="mt-3 text-xs text-neutral-600">Summarised by Sylvie from {s.count} reviews. It can get things wrong: the reviews below are the real thing.</p>
     </div>
   )
 }
@@ -301,11 +381,55 @@ function Reviews({ p }: { p: ProductDetail }) {
   }
 
   return (
-    <section id="reviews" className="mt-20 border-t border-neutral-200 pt-12" aria-labelledby="rev-h">
-      <h2 id="rev-h" className="font-display text-4xl font-light">
-        Reviews
-      </h2>
-      {p.reviewSummary && <CustomersSay s={p.reviewSummary} />}
+    <section aria-label="Reviews">
+      {p.reviewCount > 0 && (
+        <div className={`mb-10 grid gap-5 ${p.reviewSummary ? 'lg:grid-cols-[380px_1fr]' : 'max-w-md'}`}>
+          {/* the summary comes from the server; a review just posted shows up in it on the next visit */}
+          <div className="rounded-[20px] border border-neutral-200 p-6">
+            <div className="flex items-center gap-4">
+              <p className="text-5xl font-bold">{p.rating.toFixed(1)}</p>
+              <div>
+                <Stars rating={p.rating} size={20} />
+                <p className="text-sm text-neutral-600">{total} reviews</p>
+              </div>
+            </div>
+            <ul className="mt-5 space-y-2">
+              {([5, 4, 3, 2, 1] as const).map((r) => (
+                <li key={r} className="flex items-center gap-3 text-sm">
+                  <span className="w-6">{r}★</span>
+                  <span className="h-2 flex-1 overflow-hidden rounded-full bg-mist">
+                    <span className="block h-full rounded-full bg-saffron" style={{ width: `${(p.ratingBreakdown[r] / total) * 100}%` }} />
+                  </span>
+                  <span className="w-8 text-right text-neutral-600">{p.ratingBreakdown[r]}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          {p.reviewSummary && <CustomersSay s={p.reviewSummary} />}
+        </div>
+      )}
+
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-2xl font-bold">
+          All reviews <span className="text-base font-normal text-neutral-600">({total})</span>
+        </h2>
+        {reviews.length > 0 && (
+          <select
+            aria-label="Sort reviews"
+            value={sort}
+            onChange={(e) => {
+              const s = e.target.value as typeof sort
+              setSort(s)
+              load(s, 0)
+            }}
+            className="rounded-full border-r-12 border-transparent bg-mist py-2.5 pl-4 text-sm font-medium"
+          >
+            <option value="new">Newest</option>
+            <option value="high">Highest rated</option>
+            <option value="low">Lowest rated</option>
+          </select>
+        )}
+      </div>
       <WriteReview
         p={p}
         onPosted={(r) => {
@@ -316,75 +440,40 @@ function Reviews({ p }: { p: ProductDetail }) {
       {reviews.length === 0 ? (
         <p className="mt-4 text-neutral-600">No reviews yet. Buy it and be the first to review it.</p>
       ) : (
-        <div className="mt-8 grid grid-cols-1 gap-12 lg:grid-cols-[280px_1fr]">
-          {/* the summary comes from the server; a review just posted shows up in it on the next visit */}
-          <div hidden={p.reviewCount === 0}>
-            <p className="font-display text-6xl">{p.rating.toFixed(1)}</p>
-            <Stars rating={p.rating} size={18} className="mt-2" />
-            <p className="mt-1 text-sm text-neutral-500">{total} reviews</p>
-            <ul className="mt-6 space-y-2">
-              {([5, 4, 3, 2, 1] as const).map((r) => (
-                <li key={r} className="flex items-center gap-3 text-sm">
-                  <span className="w-6">{r}★</span>
-                  <span className="h-2 flex-1 overflow-hidden rounded-full bg-mist">
-                    <span className="block h-full rounded-full bg-saffron" style={{ width: `${(p.ratingBreakdown[r] / total) * 100}%` }} />
-                  </span>
-                  <span className="w-8 text-right text-neutral-500">{p.ratingBreakdown[r]}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div>
-            <label className="flex items-center gap-2 text-sm">
-              <span className="text-neutral-500">Sort</span>
-              <select
-                value={sort}
-                onChange={(e) => {
-                  const s = e.target.value as typeof sort
-                  setSort(s)
-                  load(s, 0)
-                }}
-                className="rounded-full border border-neutral-300 bg-paper px-3 py-1.5"
-              >
-                <option value="new">Newest</option>
-                <option value="high">Highest rated</option>
-                <option value="low">Lowest rated</option>
-              </select>
-            </label>
-            <ul className="mt-6 divide-y divide-neutral-200">
-              {reviews.map((r) => (
-                <li key={r.id} className="py-6">
-                  <div className="flex items-center gap-3">
-                    <Stars rating={r.rating} size={13} />
-                    <p className="font-medium">{r.title}</p>
-                  </div>
-                  <p className="mt-2 text-neutral-700">{r.body}</p>
-                  {r.images.length > 0 && (
-                    <ul className="mt-3 flex flex-wrap gap-3" aria-label="Photos from this review">
-                      {r.images.map((img) => (
-                        <li key={img}>
-                          <a href={sized(img, 1600)} target="_blank" rel="noreferrer">
-                            <img src={sized(img, 200)} alt={`Photo from ${r.author}`} className="h-24 w-24 rounded-lg bg-mist object-cover" loading="lazy" />
-                          </a>
-                          <ReportButton url={img} className="mt-1" />
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                  <p className="mt-2 text-xs text-neutral-500">
-                    {r.author} · {new Date(r.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
-                    {r.verified && <span className="ml-2 text-green-700">✓ Verified purchase</span>}
-                  </p>
-                </li>
-              ))}
-            </ul>
-            {more && (
-              <button onClick={() => load(sort, reviews.length)} disabled={busy} className="mt-4 rounded-full border border-neutral-300 px-5 py-2 text-sm hover:border-ink disabled:opacity-50">
-                {busy ? 'Loading…' : 'Show more reviews'}
+        <>
+          <ul className="mt-6 grid gap-5 md:grid-cols-2">
+            {reviews.map((r) => (
+              <li key={r.id} className="flex min-w-0 flex-col rounded-[20px] border border-neutral-200 p-6">
+                <Stars rating={r.rating} size={20} />
+                <p className="mt-3 flex items-center gap-1.5 text-lg font-bold">
+                  {r.author} {r.verified && <VerifiedTick />}
+                </p>
+                <p className="mt-2 font-medium break-words">{r.title}</p>
+                <p className="mt-1 flex-1 break-words text-neutral-600">{r.body}</p>
+                {r.images.length > 0 && (
+                  <ul className="mt-4 flex flex-wrap gap-3" aria-label="Photos from this review">
+                    {r.images.map((img) => (
+                      <li key={img}>
+                        <a href={sized(img, 1600)} target="_blank" rel="noreferrer">
+                          <img src={sized(img, 200)} alt={`Photo from ${r.author}`} className="h-24 w-24 rounded-xl bg-mist object-cover" loading="lazy" />
+                        </a>
+                        <ReportButton url={img} className="mt-1" />
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <p className="mt-5 text-sm text-neutral-600">Posted on {new Date(r.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
+              </li>
+            ))}
+          </ul>
+          {more && (
+            <div className="mt-8 text-center">
+              <button onClick={() => load(sort, reviews.length)} disabled={busy} className="rounded-full border border-neutral-300 px-10 py-3.5 font-medium hover:border-ink disabled:opacity-50">
+                {busy ? 'Loading…' : 'Load more reviews'}
               </button>
-            )}
-          </div>
-        </div>
+            </div>
+          )}
+        </>
       )}
     </section>
   )
@@ -393,7 +482,7 @@ function Reviews({ p }: { p: ProductDetail }) {
 function ProductSkeleton() {
   return (
     <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-2" aria-busy="true">
-      <div className="aspect-[4/5] animate-pulse rounded-2xl bg-mist" />
+      <div className="aspect-square animate-pulse rounded-[20px] bg-mist" />
       <div className="space-y-4">
         <div className="h-4 w-1/3 animate-pulse rounded bg-mist" />
         <div className="h-10 w-4/5 animate-pulse rounded bg-mist" />
