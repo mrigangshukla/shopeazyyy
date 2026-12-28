@@ -5,5 +5,5 @@ export const when = (iso: string | null | undefined) =>
 
 export const outcomeTone = (o: string) => (o === 'ok' ? 'green' : o === 'pending' ? 'grey' : 'red') as 'green' | 'grey' | 'red'
 
-export const btn = 'rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm hover:border-ink disabled:opacity-40'
-export const btnDark = 'rounded-lg bg-ink px-3 py-1.5 text-sm font-medium text-white disabled:opacity-40'
+export const btn = 'rounded-full border border-neutral-300 bg-white px-4 py-1.5 text-sm hover:border-ink disabled:opacity-40'
+export const btnDark = 'rounded-full bg-ink px-4 py-1.5 text-sm font-medium text-white disabled:opacity-40'

@@ -54,7 +54,7 @@ export function ShopForm({ shop, onSaved }: { shop?: SellerShop; onSaved: (s: Se
           value={f.description}
           onChange={(e) => setF({ ...f, description: e.target.value })}
           aria-invalid={errors.description ? true : undefined}
-          className={`mt-1.5 w-full rounded-lg border bg-paper px-3.5 py-2.5 text-[15px] ${errors.description ? 'border-red-500' : 'border-neutral-300'}`}
+          className={`mt-1.5 w-full rounded-xl border bg-paper px-3.5 py-2.5 text-[15px] ${errors.description ? 'border-red-500' : 'border-neutral-300'}`}
           placeholder="What you sell and what makes it special, in a sentence or two."
         />
         {errors.description && <p className="mt-1.5 text-sm text-red-600">{errors.description}</p>}
