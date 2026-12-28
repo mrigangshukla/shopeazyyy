@@ -234,7 +234,7 @@ export function ChatWidget() {
         onClick={() => setOpen(true)}
         className="fixed bottom-20 right-4 z-40 flex items-center gap-2 rounded-full bg-ink py-3 pl-3 pr-5 text-sm font-medium text-paper shadow-lg ring-1 ring-white/25 hover:bg-charcoal"
       >
-        <span className="grid h-7 w-7 place-items-center rounded-full bg-saffron font-display text-base text-ink" aria-hidden>S</span>
+        <span className="grid h-7 w-7 place-items-center rounded-full bg-saffron text-base font-bold text-ink" aria-hidden>S</span>
         Ask Sylvie
       </button>
     )
@@ -244,12 +244,12 @@ export function ChatWidget() {
     <section
       role="dialog"
       aria-label="Chat with Sylvie"
-      className="fixed inset-0 z-50 flex flex-col bg-paper pb-20 sm:inset-auto sm:bottom-20 sm:right-4 sm:pb-0 sm:h-[min(640px,calc(100vh-6rem))] sm:w-[400px] sm:overflow-hidden sm:rounded-2xl sm:border sm:border-neutral-200 sm:shadow-2xl"
+      className="fixed inset-0 z-50 flex flex-col bg-paper pb-20 sm:inset-auto sm:bottom-20 sm:right-4 sm:pb-0 sm:h-[min(640px,calc(100vh-6rem))] sm:w-[400px] sm:overflow-hidden sm:rounded-[20px] sm:border sm:border-neutral-200 sm:shadow-2xl"
     >
       <header className="flex items-center gap-2 border-b sm:gap-3 border-neutral-200 px-4 py-3">
-        <span className="grid h-9 w-9 place-items-center rounded-full bg-saffron font-display text-lg" aria-hidden>S</span>
+        <span className="grid h-9 w-9 place-items-center rounded-full bg-saffron text-lg font-bold" aria-hidden>S</span>
         <div className="min-w-0 flex-1">
-          <h2 className="font-medium leading-tight">Sylvie</h2>
+          <h2 className="font-bold leading-tight">Sylvie</h2>
           <p className="truncate text-xs text-neutral-500">{calling ? 'On a call' : live === 'human' ? 'With the ShopEazyyy team' : 'Shopping help and order support'}</p>
         </div>
         {!calling && (
@@ -277,7 +277,7 @@ export function ChatWidget() {
         {restoring && !bubbles.length && <p className="text-center text-sm text-neutral-500">Loading your chat…</p>}
         {!restoring && !bubbles.length && (
           <div className="pt-4">
-            <p className="font-display text-2xl">Hi{user?.name ? ` ${user.name.split(' ')[0]}` : ''}! I'm Sylvie.</p>
+            <p className="text-2xl font-bold">Hi{user?.name ? ` ${user.name.split(' ')[0]}` : ''}! I'm Sylvie.</p>
             <p className="mt-1 text-sm text-neutral-600">I can find products, track or cancel orders, start returns and explain refunds. English or Hinglish, both work.</p>
             {opener.data?.opener && (
               <div className="mt-4 max-w-[92%] space-y-2" data-opener={opener.data.opener.key}>
@@ -343,7 +343,7 @@ export function ChatWidget() {
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={onKeyDown}
           placeholder={photo ? 'Add a note, or just send…' : live === 'human' ? 'Message the team…' : 'Message Sylvie…'}
-          className="max-h-32 min-h-10 flex-1 resize-none rounded-2xl border border-neutral-300 bg-mist px-3.5 py-2 text-sm outline-none focus:border-ink focus:bg-paper"
+          className="max-h-32 min-h-10 flex-1 resize-none rounded-[20px] border border-transparent bg-mist px-3.5 py-2 text-sm outline-none focus:border-ink focus:bg-paper"
         />
         <button type="submit" disabled={busy || (!draft.trim() && !photo)} className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-ink text-paper disabled:opacity-40" aria-label="Send">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><path d="M5 12h14M13 6l6 6-6 6" /></svg>

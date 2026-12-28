@@ -23,7 +23,7 @@ export function Field({ label, error, hint, type = 'text', className = '', ...re
           type={isPassword && show ? 'text' : type}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy}
-          className={`w-full rounded-lg border bg-paper px-3.5 py-2.5 text-[15px] outline-none transition placeholder:text-neutral-400 focus:border-ink focus:ring-2 focus:ring-ink/10 ${
+          className={`w-full rounded-full border bg-paper px-4 py-2.5 text-[15px] outline-none transition placeholder:text-neutral-400 focus:border-ink focus:ring-2 focus:ring-ink/10 ${
             error ? 'border-red-500' : 'border-neutral-300'
           } ${isPassword ? 'pr-16' : ''}`}
           {...rest}
@@ -32,7 +32,7 @@ export function Field({ label, error, hint, type = 'text', className = '', ...re
           <button
             type="button"
             onClick={() => setShow((s) => !s)}
-            className="absolute inset-y-0 right-0 px-3 text-xs font-medium text-neutral-500 hover:text-ink"
+            className="absolute inset-y-0 right-0 px-4 text-xs font-medium text-neutral-500 hover:text-ink"
             aria-label={show ? 'Hide password' : 'Show password'}
           >
             {show ? 'Hide' : 'Show'}
@@ -72,7 +72,7 @@ export function Button({ loading, children, variant = 'primary', className = '',
 export function FormError({ message }: { message?: string }) {
   if (!message) return null
   return (
-    <div role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+    <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
       {message}
     </div>
   )

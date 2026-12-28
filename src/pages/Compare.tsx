@@ -40,8 +40,8 @@ export function Compare() {
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-5 py-10 sm:px-8">
-      <h1 className="font-display text-4xl font-light">Compare</h1>
+    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
+      <h1 className="page-title">Compare</h1>
       {!ids.length ? (
         <p className="mt-4 text-neutral-600">
           Nothing to compare yet. Tap <strong>Compare</strong> on up to {MAX_COMPARE} product pages, or ask Sylvie to compare a few for you. <Link to="/shop" className="underline">Browse the shop</Link>
@@ -49,9 +49,9 @@ export function Compare() {
       ) : error ? (
         <p className="mt-4 text-red-700" role="alert">{error.message}</p>
       ) : loading && !items.length ? (
-        <div className="mt-8 h-96 animate-pulse rounded-2xl bg-mist" aria-busy="true" />
+        <div className="mt-8 h-96 animate-pulse rounded-[20px] bg-mist" aria-busy="true" />
       ) : (
-        <div className="mt-8 overflow-x-auto">
+        <div className="relative mt-8 overflow-x-auto">
           <table className="w-full min-w-[640px] border-collapse text-left text-sm">
             <caption className="sr-only">Products side by side</caption>
             <thead>
@@ -60,8 +60,8 @@ export function Compare() {
                 {items.map((p) => (
                   <th key={p.id} scope="col" className="p-3 align-top font-normal">
                     <Link to={`/p/${p.slug}`} className="group block">
-                      <img src={sized(p.image, 320)} alt="" className="aspect-[4/5] w-full max-w-48 rounded-xl bg-mist object-cover" />
-                      <span className="mt-2 block font-medium group-hover:underline">{p.name}</span>
+                      <img src={sized(p.image, 320)} alt="" className="aspect-square w-full max-w-48 rounded-[20px] bg-mist object-cover" />
+                      <span className="mt-2 block font-bold group-hover:underline">{p.name}</span>
                     </Link>
                     <button onClick={() => remove(p.id)} className="mt-1 text-xs text-neutral-500 underline hover:text-ink">Remove</button>
                   </th>
@@ -75,7 +75,7 @@ export function Compare() {
                   {items.map((p) => (
                     <td key={p.id} className="p-3 align-top">
                       {r.cell(p)}
-                      {r.key && w[r.key] === p.id && <span className="mt-1 block text-xs font-semibold text-saffron-ink">{WIN[r.key]}</span>}
+                      {r.key && w[r.key] === p.id && <span className="mt-1 block text-xs font-semibold text-green-800">{WIN[r.key]}</span>}
                     </td>
                   ))}
                 </tr>

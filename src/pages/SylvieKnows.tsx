@@ -12,7 +12,7 @@ import { useTitle } from '../lib/title.ts'
 
 interface PersonaResponse { persona: PersonaData | null; updatedAt: string | null; learning: boolean; recent: { channel: string; summary: string; at: string }[] }
 
-const input = 'rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm'
+const input = 'rounded-xl border border-neutral-300 bg-white px-3 py-2 text-sm'
 
 export function SylvieKnows() {
   useTitle('What Sylvie knows about you')
@@ -60,7 +60,7 @@ function Editor({ data, onSaved, message, setMessage }: { data: PersonaResponse;
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
       <Link to="/account" className="text-sm text-neutral-600 hover:text-ink">← Your account</Link>
-      <h1 className="mt-3 font-serif text-4xl">What Sylvie knows about you</h1>
+      <h1 className="page-title mt-3">What Sylvie knows about you</h1>
       <p className="mt-3 text-sm text-neutral-600">
         Sylvie reads these notes at the start of every chat, to suggest things in your size and taste and to reply the way you like.
         She updates them from your chats about 10 minutes after one ends. Nothing about health, religion, caste, politics, money troubles or ID details is kept.
@@ -149,7 +149,7 @@ function Editor({ data, onSaved, message, setMessage }: { data: PersonaResponse;
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="mt-8 space-y-4 border-t border-neutral-200 pt-6">
-      <h2 className="text-lg font-medium">{title}</h2>
+      <h2 className="text-xl font-bold">{title}</h2>
       {children}
     </section>
   )

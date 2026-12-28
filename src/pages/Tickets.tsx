@@ -16,7 +16,7 @@ interface TicketData extends Omit<TicketSummary, 'lastFrom'> {
 }
 
 const STATUS: Record<Status, { text: string; chip: string }> = {
-  open: { text: 'Waiting for the team', chip: 'bg-saffron/20 text-ink' },
+  open: { text: 'Waiting for the team', chip: 'bg-neutral-200 text-ink' },
   answered: { text: 'Team replied', chip: 'bg-green-100 text-green-900' },
   closed: { text: 'Closed', chip: 'bg-mist text-neutral-600' },
 }
@@ -35,19 +35,19 @@ export function Tickets() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
-      <p className="text-xs uppercase tracking-[0.3em] text-saffron-ink">Your account</p>
-      <h1 className="mt-2 font-display text-4xl font-light">My tickets</h1>
+      <nav className="text-sm text-neutral-500" aria-label="Breadcrumb"><Link to="/account" className="hover:text-ink">Your account</Link> / <span className="text-ink">My tickets</span></nav>
+      <h1 className="page-title mt-3">My tickets</h1>
       <p className="mt-2 text-sm text-neutral-600">When Sylvie can't sort something out, she opens a ticket for our team. Their replies appear here, and Sylvie can read them too.</p>
 
       {error && <p className="mt-8 text-red-700">{error.message}</p>}
       {!data && !error && <p className="mt-8 text-neutral-500">Loading…</p>}
       {data && !data.tickets.length && (
-        <div className="mt-8 rounded-2xl bg-mist p-8 text-center text-sm text-neutral-600">No tickets. If something goes wrong with an order, ask Sylvie first.</div>
+        <div className="mt-8 rounded-[20px] bg-mist p-8 text-center text-sm text-neutral-600">No tickets. If something goes wrong with an order, ask Sylvie first.</div>
       )}
       <ul className="mt-6 space-y-3">
         {data?.tickets.map((t) => (
           <li key={t.id}>
-            <Link to={`/tickets/${t.id}`} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-neutral-200 p-5 hover:border-ink">
+            <Link to={`/tickets/${t.id}`} className="flex flex-wrap items-center justify-between gap-3 rounded-[20px] border border-neutral-200 p-5 hover:border-ink">
               <div className="min-w-0">
                 <p className="truncate font-medium">{t.subject}</p>
                 <p className="text-xs text-neutral-500">
@@ -107,14 +107,14 @@ export function Ticket() {
       <div className="mt-4 flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="text-sm text-neutral-500">Ticket {t.id}{t.orderId && <> · order <Link to={`/orders/${t.orderId}`} className="underline">{t.orderId}</Link></>}</p>
-          <h1 className="mt-1 font-display text-3xl font-light">{t.subject}</h1>
+          <h1 className="mt-1 text-2xl font-bold break-words sm:text-3xl">{t.subject}</h1>
         </div>
         <span className={`rounded-full px-3 py-1 text-xs font-medium ${STATUS[t.status].chip}`}>{STATUS[t.status].text}</span>
       </div>
 
       <ol className="mt-8 space-y-4">
         {t.messages.map((m) => (
-          <li key={m.id} className={`rounded-2xl p-4 text-sm ${m.author === 'customer' ? 'ml-8 bg-ink text-paper' : m.author === 'team' ? 'mr-8 border border-neutral-200' : 'mr-8 bg-mist'}`}>
+          <li key={m.id} className={`rounded-[20px] p-4 text-sm ${m.author === 'customer' ? 'ml-8 bg-ink text-paper' : m.author === 'team' ? 'mr-8 border border-neutral-200' : 'mr-8 bg-mist'}`}>
             <p className={`text-xs font-medium ${m.author === 'customer' ? 'text-neutral-400' : 'text-neutral-500'}`}>{AUTHOR[m.author]} · {time(m.createdAt)}</p>
             <p className="mt-1 whitespace-pre-wrap leading-relaxed">{m.body}</p>
           </li>
@@ -169,7 +169,7 @@ export function TicketLookup() {
   const field = 'mt-1 w-full rounded-xl border border-neutral-300 bg-mist p-3 text-sm outline-none focus:border-ink focus:bg-paper'
   return (
     <div className="mx-auto max-w-2xl px-4 py-10">
-      <h1 className="font-display text-3xl font-light">Open your ticket</h1>
+      <h1 className="page-title">Open your ticket</h1>
       {!ticket ? (
         <form onSubmit={open} className="mt-6 max-w-sm space-y-4">
           <p className="text-sm text-neutral-600">For a forgotten password: use the ticket number and PIN Sylvie showed you.</p>
@@ -193,7 +193,7 @@ export function TicketLookup() {
           </div>
           <ol className="mt-6 space-y-4">
             {ticket.messages.map((m) => (
-              <li key={m.id} className={`rounded-2xl p-4 text-sm ${m.author === 'team' ? 'mr-8 border border-neutral-200' : 'mr-8 bg-mist'}`}>
+              <li key={m.id} className={`rounded-[20px] p-4 text-sm ${m.author === 'team' ? 'mr-8 border border-neutral-200' : 'mr-8 bg-mist'}`}>
                 <p className="text-xs font-medium text-neutral-500">{AUTHOR[m.author]} · {time(m.createdAt)}</p>
                 <p className="mt-1 whitespace-pre-wrap leading-relaxed">{m.body}</p>
               </li>

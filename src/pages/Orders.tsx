@@ -20,8 +20,8 @@ const matches = (s: OrderStatus, f: Filter) => f === 'all' || (f === 'active' ? 
 
 const CHIP: Record<OrderStatus, string> = {
   placed: 'bg-mist text-ink',
-  shipped: 'bg-saffron/20 text-ink',
-  out_for_delivery: 'bg-saffron text-ink',
+  shipped: 'bg-neutral-200 text-ink',
+  out_for_delivery: 'bg-ink text-paper',
   delivered: 'bg-green-100 text-green-900',
   cancelled: 'bg-red-50 text-red-800',
 }
@@ -39,8 +39,8 @@ export function Orders() {
   const shown = orders.filter((o) => matches(o.status, filter))
   return (
     <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
-      <p className="text-xs uppercase tracking-[0.3em] text-saffron-ink">Your account</p>
-      <h1 className="mt-2 font-display text-4xl font-light">My orders</h1>
+      <nav className="text-sm text-neutral-500" aria-label="Breadcrumb"><Link to="/account" className="hover:text-ink">Your account</Link> / <span className="text-ink">My orders</span></nav>
+      <h1 className="page-title mt-3">My orders</h1>
 
       <div className="mt-6 flex flex-wrap gap-2" role="group" aria-label="Show orders">
         {FILTERS.map((f) => (
@@ -57,8 +57,8 @@ export function Orders() {
       {loading && !data && <p className="mt-10 text-neutral-500">Loading your orders…</p>}
       {error && <p className="mt-10 text-red-700">{error.message}</p>}
       {data && !orders.length && (
-        <div className="mt-10 rounded-2xl bg-mist p-8 text-center">
-          <p className="font-display text-2xl">No orders yet.</p>
+        <div className="mt-10 rounded-[20px] bg-mist p-8 text-center">
+          <p className="text-2xl font-bold">No orders yet.</p>
           <Link to="/shop" className="mt-4 inline-block rounded-full bg-ink px-5 py-2 text-sm font-medium text-paper">Start shopping</Link>
         </div>
       )}
@@ -69,17 +69,17 @@ export function Orders() {
           const count = o.items.reduce((n, i) => n + i.qty, 0)
           return (
             <li key={o.id}>
-              <Link to={`/orders/${o.id}`} className="block rounded-2xl border border-neutral-200 p-5 hover:border-ink">
+              <Link to={`/orders/${o.id}`} className="block rounded-[20px] border border-neutral-200 p-5 hover:border-ink">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <p className="text-sm font-medium">{o.id}</p>
+                    <p className="font-bold">{o.id}</p>
                     <p className="text-xs text-neutral-500">Placed {date(o.placedAt)} · {count} {count === 1 ? 'item' : 'items'} · {formatINR(o.total)}</p>
                   </div>
                   <span className={`rounded-full px-3 py-1 text-xs font-medium ${CHIP[o.status]}`}>{STATUS_TEXT[o.status]}</span>
                 </div>
                 <div className="mt-4 flex items-center gap-3">
                   {o.items.slice(0, 4).map((i, n) => (
-                    <img key={n} src={sized(i.image, 120)} alt="" className="h-16 w-14 rounded-lg bg-mist object-cover" loading="lazy" />
+                    <img key={n} src={sized(i.image, 120)} alt="" className="h-16 w-16 rounded-xl bg-mist object-cover" loading="lazy" />
                   ))}
                   {o.items.length > 4 && <span className="text-sm text-neutral-500">+{o.items.length - 4} more</span>}
                   <p className="ml-2 line-clamp-2 min-w-0 flex-1 text-sm text-neutral-700">{o.items.map((i) => i.name).join(', ')}</p>

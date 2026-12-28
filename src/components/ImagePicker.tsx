@@ -57,7 +57,7 @@ export function ImagePicker({ kind, value, onChange, max, label, error, onBusy }
       <ul className="mt-2 flex flex-wrap gap-3" aria-labelledby={`${id}-label`}>
         {value.map((url, i) => (
           <li key={url} className="relative">
-            <img src={sized(url, 240)} alt={`Photo ${i + 1}`} className="h-28 w-24 rounded-lg bg-mist object-cover" />
+            <img src={sized(url, 240)} alt={`Photo ${i + 1}`} className="h-28 w-24 rounded-xl bg-mist object-cover" />
             {max > 1 && i === 0 && <span className="absolute left-1 top-1 rounded bg-ink px-1.5 py-0.5 text-[10px] font-medium text-paper">Main</span>}
             <div className="mt-1 flex gap-2 text-xs">
               {max > 1 && i > 0 && (
@@ -72,13 +72,13 @@ export function ImagePicker({ kind, value, onChange, max, label, error, onBusy }
           </li>
         ))}
         {Array.from({ length: pending }, (_, i) => (
-          <li key={`p${i}`} className="grid h-28 w-24 animate-pulse place-items-center rounded-lg bg-mist text-xs text-neutral-500">
+          <li key={`p${i}`} className="grid h-28 w-24 animate-pulse place-items-center rounded-xl bg-mist text-xs text-neutral-500">
             Uploading…
           </li>
         ))}
         {value.length + pending < max && (
           <li>
-            <label htmlFor={id} className="grid h-28 w-24 cursor-pointer place-items-center rounded-lg border-2 border-dashed border-neutral-300 text-center text-xs text-neutral-600 hover:border-ink focus-within:border-ink">
+            <label htmlFor={id} className="grid h-28 w-24 cursor-pointer place-items-center rounded-xl border-2 border-dashed border-neutral-300 text-center text-xs text-neutral-600 hover:border-ink focus-within:border-ink">
               <span>
                 <span className="block text-2xl leading-none" aria-hidden>
                   +

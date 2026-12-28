@@ -3,9 +3,8 @@ import { useTitle } from '../lib/title.ts'
 export function Privacy() {
   useTitle('Privacy')
   return (
-    <article className="mx-auto max-w-2xl px-4 py-14 sm:px-6">
-      <p className="text-xs uppercase tracking-[0.3em] text-saffron-ink">Privacy</p>
-      <h1 className="mt-2 font-display text-4xl font-light">How ShopEazyyy handles your data</h1>
+    <article className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
+      <h1 className="page-title">How ShopEazyyy handles your data</h1>
       <p className="mt-4 text-neutral-600">ShopEazyyy is a portfolio demo, not a real shop. Nothing is ever shipped or charged. Please don't enter real personal details or reuse a real password.</p>
 
       <Section title="What we store">
@@ -66,7 +65,7 @@ export function Privacy() {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="mt-10 text-neutral-700">
-      <h2 className="mb-3 text-lg font-medium text-ink">{title}</h2>
+      <h2 className="mb-3 text-xl font-bold text-ink">{title}</h2>
       {children}
     </section>
   )

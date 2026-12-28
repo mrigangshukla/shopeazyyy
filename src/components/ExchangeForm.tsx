@@ -40,14 +40,14 @@ export function ExchangeForm({ orderId, item, onDone }: { orderId: string; item:
     <form onSubmit={submit} className="mt-3 space-y-3 rounded-xl border border-neutral-200 p-3">
       <div>
         <label htmlFor={`${field}-v`} className="block text-xs font-medium text-neutral-600">Exchange for</label>
-        <select id={`${field}-v`} required value={variantId} onChange={(e) => setVariantId(e.target.value)} className="mt-1 w-full rounded-lg border border-neutral-300 bg-white px-3 py-2">
+        <select id={`${field}-v`} required value={variantId} onChange={(e) => setVariantId(e.target.value)} className="mt-1 w-full rounded-xl border border-neutral-300 bg-white px-3 py-2">
           <option value="">Choose…</option>
           {options.map((o) => <option key={o.variantId} value={o.variantId}>{o.label}</option>)}
         </select>
       </div>
       <div>
         <label htmlFor={`${field}-r`} className="block text-xs font-medium text-neutral-600">Why? (e.g. too small)</label>
-        <input id={`${field}-r`} required minLength={2} maxLength={200} value={reason} onChange={(e) => setReason(e.target.value)} className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2" />
+        <input id={`${field}-r`} required minLength={2} maxLength={200} value={reason} onChange={(e) => setReason(e.target.value)} className="mt-1 w-full rounded-xl border border-neutral-300 px-3 py-2" />
       </div>
       <p className="text-xs text-neutral-500">Same price, nothing to pay. The courier brings the new one and collects this one (in this demo, in about 3 minutes).</p>
       {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
