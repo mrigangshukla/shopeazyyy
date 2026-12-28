@@ -2,6 +2,7 @@ import { Link, useParams, useSearchParams } from 'react-router'
 import { sized } from '../../shared/images.ts'
 import { filtersToParams, parseFilters, type ProductList } from '../../shared/shop.ts'
 import { ReportButton } from '../components/ReportButton.tsx'
+import { Pager } from '../components/Pager.tsx'
 import { ProductGrid, Stars } from '../components/shop.tsx'
 import { useApi } from '../lib/useApi.ts'
 import { NotFound } from './NotFound.tsx'
@@ -29,19 +30,19 @@ export function ShopPage() {
         / <span>Shops</span>
       </nav>
       {s ? (
-        <header className="mt-6 flex flex-wrap items-start gap-6 rounded-2xl bg-mist p-6 sm:p-8">
+        <header className="mt-6 flex flex-wrap items-start gap-6 rounded-[20px] bg-mist p-6 sm:p-8">
           <div>
             {s.logo ? (
               <img src={sized(s.logo, 200)} alt={`${s.name} logo`} className="h-24 w-24 rounded-full bg-paper object-cover" />
             ) : (
-              <span className="grid h-24 w-24 place-items-center rounded-full bg-ink font-display text-4xl text-paper" aria-hidden>
+              <span className="grid h-24 w-24 place-items-center rounded-full bg-ink text-4xl font-bold text-paper" aria-hidden>
                 {s.name.charAt(0)}
               </span>
             )}
             {s.logo && <ReportButton url={s.logo} className="mt-2" />}
           </div>
           <div className="min-w-0 flex-1">
-            <h1 className="font-display text-5xl font-light">{s.name}</h1>
+            <h1 className="heavy text-3xl break-words uppercase sm:text-5xl">{s.name}</h1>
             <p className="mt-2 text-sm text-neutral-600">
               {s.city} · {s.products} product{s.products === 1 ? '' : 's'} · selling since {new Date(s.since).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}
             </p>
@@ -51,11 +52,11 @@ export function ShopPage() {
               </p>
             )}
             <p className="mt-4 max-w-2xl text-neutral-700">{s.description}</p>
-            {!s.isSeed && <p className="mt-3 text-xs text-neutral-500">Opened by a visitor to this demo. Listings aren't checked before they go live; please report anything inappropriate.</p>}
+            {!s.isSeed && <p className="mt-3 text-xs text-neutral-600">Opened by a visitor to this demo. Listings aren't checked before they go live; please report anything inappropriate.</p>}
           </div>
         </header>
       ) : (
-        <div className="mt-6 h-40 animate-pulse rounded-2xl bg-mist" />
+        <div className="mt-6 h-40 animate-pulse rounded-[20px] bg-mist" />
       )}
 
       <div className="mt-10">
@@ -65,15 +66,7 @@ export function ShopPage() {
           <ProductGrid products={list.data?.items} loading={list.loading} />
         )}
       </div>
-      {list.data && list.data.pages > 1 && (
-        <nav className="mt-10 flex justify-center gap-2" aria-label="Pages">
-          {Array.from({ length: list.data.pages }, (_, i) => i + 1).map((n) => (
-            <button key={n} onClick={() => setParams(n === 1 ? {} : { page: String(n) })} aria-current={n === page ? 'page' : undefined} className={`h-10 w-10 rounded-lg text-sm ${n === page ? 'bg-ink text-paper' : 'border border-neutral-300 hover:border-ink'}`}>
-              {n}
-            </button>
-          ))}
-        </nav>
-      )}
+      {list.data && <Pager page={page} pages={list.data.pages} onPage={(n) => setParams(n === 1 ? {} : { page: String(n) })} />}
     </div>
   )
 }
