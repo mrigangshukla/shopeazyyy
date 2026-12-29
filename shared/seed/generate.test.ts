@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { generate, CUSTOMER_COUNT } from './generate.ts'
 
@@ -71,6 +72,13 @@ describe('seed generator', () => {
       expect(d.products.some((p) => p.seller_id === s.id)).toBe(true)
       expect(s.rating).toBeGreaterThan(0)
     }
+  })
+
+  it('uses the replaced photos that migration 016 switches the live products to', () => {
+    const inMigration = readFileSync('db/migrations/016_product_photos.sql', 'utf8').match(/'P\d{4}'/g)!.map((x) => x.slice(1, -1))
+    const inSeed = d.products.filter((p) => p.image.endsWith('-v2')).map((p) => p.id)
+    expect(inSeed).toHaveLength(102)
+    expect(inSeed.sort()).toEqual(inMigration.sort())
   })
 
   it('includes the three demo logins', () => {
