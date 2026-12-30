@@ -56,10 +56,10 @@ export function ReportButton({ url, className = '' }: { url: string; className?:
               </fieldset>
               {state === 'error' && <p className="mt-2 text-red-600">Could not send the report. Please try again.</p>}
               <div className="mt-3 flex gap-2">
-                <button disabled={state === 'sending'} className="rounded-lg bg-ink px-3 py-1.5 text-paper disabled:opacity-50">
+                <button disabled={state === 'sending'} className="rounded-full bg-ink px-3 py-1.5 text-paper disabled:opacity-50">
                   Report
                 </button>
-                <button type="button" onClick={() => setOpen(false)} className="rounded-lg px-3 py-1.5 underline">
+                <button type="button" onClick={() => setOpen(false)} className="rounded-xl px-3 py-1.5 underline">
                   Cancel
                 </button>
               </div>

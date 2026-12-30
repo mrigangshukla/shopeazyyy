@@ -1,6 +1,8 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { filtersToParams, parseFilters, SORTS, type Filters, type ProductList, type Sort } from '../../shared/shop.ts'
+import { ColorDot } from '../components/ColorDot.tsx'
+import { Pager } from '../components/Pager.tsx'
 import { ProductGrid } from '../components/shop.tsx'
 import { formatINR } from '../lib/format.ts'
 import { useApi } from '../lib/useApi.ts'
@@ -14,12 +16,6 @@ const PRICE_BANDS: { label: string; min?: number; max?: number }[] = [
   { label: '₹1,000 – ₹2,500', min: 1000, max: 2500 },
   { label: 'Over ₹2,500', min: 2500 },
 ]
-
-const SWATCH: Record<string, string> = {
-  Black: '#111', White: '#fff', Navy: '#1f2a44', Olive: '#6b7040', Grey: '#9ca3af', Maroon: '#6d1a28', 'Sky Blue': '#8ec5ff', Beige: '#e8dcc4',
-  Mustard: '#d6a21e', Pink: '#f4a7bb', Teal: '#14808a', Lavender: '#c4b5fd', Peach: '#f9c4a0', Tan: '#c79a6b', Brown: '#6b4226', Red: '#d62828',
-  Blue: '#2563eb', Green: '#15803d', Terracotta: '#c2593a', Sage: '#9caf88', Purple: '#7e22ce', Orange: '#f97316',
-}
 
 export function Shop() {
   const { category } = useParams()
@@ -54,7 +50,7 @@ export function Shop() {
   const sidebar = <FilterPanel filters={filters} facets={data?.facets} update={update} />
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
+    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
       <nav aria-label="Breadcrumb" className="text-sm text-neutral-500">
         <Link to="/" className="hover:text-ink">
           Home
@@ -67,18 +63,19 @@ export function Shop() {
       </nav>
       <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-5xl font-light">{filters.q ? `“${filters.q}”` : (catName ?? 'All products')}</h1>
+          {/* what someone typed stays in the plain bold face; our own titles are heavy */}
+          <h1 className={filters.q ? 'text-3xl font-bold break-words sm:text-4xl' : 'heavy text-3xl uppercase sm:text-4xl'}>{filters.q ? `“${filters.q}”` : (catName ?? 'All products')}</h1>
           <p className="mt-2 text-sm text-neutral-500" aria-live="polite">
             {data ? `${data.total} ${data.total === 1 ? 'product' : 'products'}` : ' '}
           </p>
         </div>
         <div className="flex items-center gap-3">
-          <button onClick={() => setDrawer(true)} className="rounded-full border border-neutral-300 px-4 py-2 text-sm lg:hidden">
+          <button onClick={() => setDrawer(true)} className="rounded-full bg-mist px-5 py-2.5 text-sm font-medium lg:hidden">
             Filters{active.length ? ` (${active.length})` : ''}
           </button>
           <label className="flex items-center gap-2 text-sm">
             <span className="hidden text-neutral-500 sm:inline">Sort by</span>
-            <select aria-label="Sort products" value={filters.sort} onChange={(e) => update({ sort: e.target.value as Sort })} className="rounded-full border border-neutral-300 bg-paper px-4 py-2 text-sm">
+            <select aria-label="Sort products" value={filters.sort} onChange={(e) => update({ sort: e.target.value as Sort })} className="rounded-full border-r-12 border-transparent bg-mist py-2.5 pl-4 text-sm font-medium">
               {Object.entries(SORTS).map(([k, v]) => (
                 <option key={k} value={k}>
                   {v}
@@ -113,56 +110,34 @@ export function Shop() {
         </div>
       )}
 
-      <div className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-[240px_1fr]">
-        <aside className="hidden lg:block" aria-label="Filters">
+      <div className="mt-8 grid grid-cols-1 gap-5 lg:grid-cols-[290px_1fr]">
+        <aside className="hidden self-start rounded-[20px] border border-neutral-200 px-6 py-5 lg:block" aria-label="Filters">
+          <div className="flex items-center justify-between border-b border-neutral-200 pb-5">
+            <h2 className="text-xl font-bold">Filters</h2>
+            <FilterIcon />
+          </div>
           {sidebar}
         </aside>
         <div>
           {error && <p className="rounded-lg bg-red-50 p-4 text-red-700">{error.message}</p>}
           {data && data.total === 0 ? (
-            <div className="rounded-2xl bg-mist px-6 py-16 text-center">
-              <p className="font-display text-2xl">Nothing matches that yet</p>
+            <div className="rounded-[20px] bg-mist px-6 py-16 text-center">
+              <p className="text-2xl font-bold">Nothing matches that yet</p>
               <p className="mt-2 text-neutral-600">Try removing a filter or searching for something broader.</p>
             </div>
           ) : (
             <div className={loading && data ? 'opacity-60 transition-opacity' : ''}>
-              <ProductGrid products={data?.items} loading={loading} columns="lg:grid-cols-3 xl:grid-cols-4" />
+              <ProductGrid products={data?.items} loading={loading} columns="lg:grid-cols-3" count={9} />
             </div>
           )}
-          {data && data.pages > 1 && (
-            <nav className="mt-12 flex items-center justify-center gap-2" aria-label="Pages">
-              <PageButton disabled={filters.page <= 1} onClick={() => update({ page: filters.page - 1 })}>
-                ← Previous
-              </PageButton>
-              <span className="px-3 text-sm text-neutral-500">
-                Page {filters.page} of {data.pages}
-              </span>
-              <PageButton disabled={filters.page >= data.pages} onClick={() => update({ page: filters.page + 1 })}>
-                Next →
-              </PageButton>
-            </nav>
-          )}
+          {data && <Pager page={filters.page} pages={data.pages} onPage={(page) => update({ page })} />}
         </div>
       </div>
 
       {drawer && (
-        <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Filters">
-          <div className="absolute inset-0 bg-ink/40" onClick={() => setDrawer(false)} />
-          <div className="absolute inset-y-0 left-0 flex w-full max-w-sm flex-col bg-paper">
-            <div className="flex items-center justify-between border-b border-neutral-200 px-5 py-4">
-              <h2 className="font-display text-2xl">Filters</h2>
-              <button onClick={() => setDrawer(false)} className="text-sm underline">
-                Done
-              </button>
-            </div>
-            <div className="flex-1 overflow-y-auto px-5 py-4">{sidebar}</div>
-            <div className="border-t border-neutral-200 p-4">
-              <button onClick={() => setDrawer(false)} className="w-full rounded-lg bg-ink py-3 font-medium text-paper">
-                Show {data?.total ?? ''} products
-              </button>
-            </div>
-          </div>
-        </div>
+        <FilterSheet onClose={() => setDrawer(false)} total={data?.total}>
+          {sidebar}
+        </FilterSheet>
       )}
     </div>
   )
@@ -175,29 +150,84 @@ function priceLabel(f: Filters) {
   return `Under ${formatINR((f.max ?? 0) + 1)}`
 }
 
-function PageButton({ children, ...rest }: React.ButtonHTMLAttributes<HTMLButtonElement>) {
+function FilterIcon() {
   return (
-    <button className="rounded-full border border-neutral-300 px-4 py-2 text-sm hover:border-ink disabled:opacity-40 disabled:hover:border-neutral-300" {...rest}>
-      {children}
-    </button>
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="text-neutral-500" aria-hidden>
+      <path d="M4 7h9M17 7h3M4 17h3M11 17h9" />
+      <circle cx="15" cy="7" r="2" />
+      <circle cx="9" cy="17" r="2" />
+    </svg>
+  )
+}
+
+/** On phones and tablets the filters come up from the bottom of the screen. */
+function FilterSheet({ onClose, total, children }: { onClose: () => void; total?: number; children: ReactNode }) {
+  const ref = useRef<HTMLDialogElement>(null)
+  useEffect(() => {
+    const el = ref.current
+    // a real modal: the browser keeps the focus inside and closes it on Escape
+    el?.showModal()
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = ''
+      el?.close()
+    }
+  }, [])
+  return (
+    <dialog
+      ref={ref}
+      aria-label="Filters"
+      onCancel={(e) => {
+        e.preventDefault()
+        onClose()
+      }}
+      onClick={(e) => e.target === e.currentTarget && onClose()}
+      className="m-0 mt-auto h-[88dvh] max-h-none w-full max-w-none rounded-t-[20px] bg-paper text-ink backdrop:bg-ink/50 lg:hidden"
+    >
+      <div className="flex h-full flex-col">
+        <div className="flex items-center justify-between border-b border-neutral-200 px-5 py-4">
+          <h2 className="text-xl font-bold">Filters</h2>
+          <button onClick={onClose} className="rounded-full p-2 hover:bg-mist" aria-label="Close filters">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
+        </div>
+        <div className="flex-1 overflow-y-auto px-5">{children}</div>
+        <div className="border-t border-neutral-200 p-4">
+          <button onClick={onClose} className="w-full rounded-full bg-ink py-3.5 font-medium text-paper">
+            Show {total ?? ''} {total === 1 ? 'product' : 'products'}
+          </button>
+        </div>
+      </div>
+    </dialog>
   )
 }
 
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <fieldset className="min-w-0 border-b border-neutral-200 py-5 first:pt-0">
-      <legend className="mb-3 text-sm font-medium">{title}</legend>
-      {children}
-    </fieldset>
+    <details open className="group min-w-0 border-b border-neutral-200 py-5 last:border-0">
+      <summary className="flex cursor-pointer list-none items-center justify-between text-lg font-bold [&::-webkit-details-marker]:hidden">
+        {title}
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="transition group-open:rotate-180" aria-hidden>
+          <path d="M5 9l7 7 7-7" />
+        </svg>
+      </summary>
+      <div role="group" aria-label={title} className="mt-4">
+        {children}
+      </div>
+    </details>
   )
 }
 
 function FilterPanel({ filters, facets, update }: { filters: Filters; facets?: ProductList['facets']; update: (p: Partial<Filters>) => void }) {
+  // the panel is on the page twice while the sheet is open: each copy needs its own radio group
+  const id = useId()
   const toggle = (list: string[], v: string) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v])
   return (
-    <div className="text-sm">
+    <div className="text-[15px]">
       <Group title="Category">
-        <ul className="space-y-1.5">
+        <ul className="space-y-2.5">
           <li>
             <Link to={{ pathname: '/shop', search: filters.q ? `?q=${encodeURIComponent(filters.q)}` : '' }} className={!filters.category ? 'font-medium' : 'text-neutral-600 hover:text-ink'}>
               All products
@@ -214,12 +244,12 @@ function FilterPanel({ filters, facets, update }: { filters: Filters; facets?: P
       </Group>
 
       <Group title="Price">
-        <div className="space-y-1.5">
+        <div className="space-y-2.5">
           {PRICE_BANDS.map((b) => {
             const on = filters.min === b.min && filters.max === b.max
             return (
               <label key={b.label} className="flex cursor-pointer items-center gap-2">
-                <input type="radio" name="price" checked={on} onChange={() => update({ min: b.min, max: b.max })} className="accent-ink" />
+                <input type="radio" name={`${id}-price`} checked={on} onChange={() => update({ min: b.min, max: b.max })} className="accent-ink" />
                 {b.label}
               </label>
             )
@@ -231,23 +261,10 @@ function FilterPanel({ filters, facets, update }: { filters: Filters; facets?: P
 
       {!!facets?.colors.length && (
         <Group title="Colour">
-          <div className="flex flex-wrap gap-2">
-            {facets.colors.map((c) => {
-              const on = filters.colors.includes(c)
-              return (
-                <button
-                  key={c}
-                  type="button"
-                  onClick={() => update({ colors: toggle(filters.colors, c) })}
-                  aria-pressed={on}
-                  title={c}
-                  className={`flex items-center gap-1.5 rounded-full border py-1 pl-1 pr-2.5 text-xs ${on ? 'border-ink bg-ink text-paper' : 'border-neutral-300 hover:border-ink'}`}
-                >
-                  <span className="h-4 w-4 rounded-full border border-neutral-300" style={{ background: SWATCH[c] ?? '#ccc' }} aria-hidden />
-                  {c}
-                </button>
-              )
-            })}
+          <div className="flex flex-wrap gap-3">
+            {facets.colors.map((c) => (
+              <ColorDot key={c} color={c} on={filters.colors.includes(c)} onClick={() => update({ colors: toggle(filters.colors, c) })} />
+            ))}
           </div>
         </Group>
       )}
@@ -263,7 +280,7 @@ function FilterPanel({ filters, facets, update }: { filters: Filters; facets?: P
                   type="button"
                   onClick={() => update({ sizes: toggle(filters.sizes, s) })}
                   aria-pressed={on}
-                  className={`min-w-10 rounded-lg border px-2.5 py-1.5 text-xs ${on ? 'border-ink bg-ink text-paper' : 'border-neutral-300 hover:border-ink'}`}
+                  className={`min-w-11 rounded-full px-4 py-2 text-sm ${on ? 'bg-ink text-paper' : 'bg-mist text-neutral-600 hover:bg-neutral-200'}`}
                 >
                   {s}
                 </button>
@@ -274,10 +291,10 @@ function FilterPanel({ filters, facets, update }: { filters: Filters; facets?: P
       )}
 
       <Group title="Customer rating">
-        <div className="space-y-1.5">
+        <div className="space-y-2.5">
           {[4, 3].map((r) => (
             <label key={r} className="flex cursor-pointer items-center gap-2">
-              <input type="radio" name="rating" checked={filters.rating === r} onChange={() => update({ rating: r })} className="accent-ink" />
+              <input type="radio" name={`${id}-rating`} checked={filters.rating === r} onChange={() => update({ rating: r })} className="accent-ink" />
               {r}★ & up
             </label>
           ))}
@@ -286,7 +303,7 @@ function FilterPanel({ filters, facets, update }: { filters: Filters; facets?: P
 
       {!!facets?.sellers.length && (
         <Group title="Shop">
-          <select aria-label="Filter by shop" value={filters.seller ?? ''} onChange={(e) => update({ seller: e.target.value || undefined })} className="w-full rounded-lg border border-neutral-300 bg-paper px-2 py-1.5">
+          <select aria-label="Filter by shop" value={filters.seller ?? ''} onChange={(e) => update({ seller: e.target.value || undefined })} className="w-full rounded-full border-r-12 border-transparent bg-mist py-2.5 pl-4">
             <option value="">All shops</option>
             {facets.sellers.map((s) => (
               <option key={s.id} value={s.id}>
@@ -318,10 +335,10 @@ function PriceRange({ filters, facets, update }: { filters: Filters; facets?: Pr
         update({ min: min ? Number(min) : undefined, max: max ? Number(max) : undefined })
       }}
     >
-      <input aria-label="Minimum price" inputMode="numeric" placeholder={`₹${facets?.price.min ?? 0}`} value={min} onChange={(e) => setMin(e.target.value.replace(/\D/g, ''))} className="w-full rounded-lg border border-neutral-300 px-2 py-1.5" />
+      <input aria-label="Minimum price" inputMode="numeric" placeholder={`₹${facets?.price.min ?? 0}`} value={min} onChange={(e) => setMin(e.target.value.replace(/\D/g, ''))} className="w-full min-w-0 rounded-full border border-neutral-300 px-3.5 py-2 text-sm" />
       <span aria-hidden>–</span>
-      <input aria-label="Maximum price" inputMode="numeric" placeholder={`₹${facets?.price.max ?? ''}`} value={max} onChange={(e) => setMax(e.target.value.replace(/\D/g, ''))} className="w-full rounded-lg border border-neutral-300 px-2 py-1.5" />
-      <button className="rounded-lg bg-ink px-3 py-1.5 text-paper">Go</button>
+      <input aria-label="Maximum price" inputMode="numeric" placeholder={`₹${facets?.price.max ?? ''}`} value={max} onChange={(e) => setMax(e.target.value.replace(/\D/g, ''))} className="w-full min-w-0 rounded-full border border-neutral-300 px-3.5 py-2 text-sm" />
+      <button className="rounded-full bg-ink px-4 py-2 text-sm text-paper">Go</button>
     </form>
   )
 }

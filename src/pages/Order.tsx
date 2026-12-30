@@ -39,9 +39,9 @@ export function Order() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
       {placed && (
-        <div className="mb-10 rounded-2xl bg-ink p-8 text-paper">
-          <p className="text-xs uppercase tracking-[0.3em] text-saffron">Thank you</p>
-          <h1 className="mt-3 font-display text-4xl font-light">Your order is confirmed.</h1>
+        <div className="mb-10 rounded-[20px] bg-ink p-8 text-paper">
+          <p className="text-xs uppercase tracking-[0.2em] text-neutral-400">Thank you</p>
+          <h1 className="page-title mt-3">Your order is confirmed.</h1>
           <p className="mt-3 text-neutral-400">
             Order <strong className="text-paper">{o.id}</strong>. In this demo it ships in about 2 minutes and arrives in about 10. Keep this page open to watch it move.
           </p>
@@ -54,8 +54,8 @@ export function Order() {
           <p className="text-sm text-neutral-500">Order {o.id}</p>
           {/* The page's main heading, unless the "order confirmed" banner above already is. */}
           {placed
-            ? <h2 className="font-display text-4xl font-light">{STATUS_TEXT[o.status]}</h2>
-            : <h1 className="font-display text-4xl font-light">{STATUS_TEXT[o.status]}</h1>}
+            ? <h2 className="page-title">{STATUS_TEXT[o.status]}</h2>
+            : <h1 className="page-title">{STATUS_TEXT[o.status]}</h1>}
         </div>
         <div className="sm:text-right">
           <p className="text-sm text-neutral-500">Placed {time(o.placedAt)}</p>
@@ -73,10 +73,10 @@ export function Order() {
           {o.timeline.map((t, i) => (
             <li key={t.step} className="relative flex items-center gap-3 sm:block">
               <div className="flex items-center">
-                <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-full text-sm ${t.done ? 'bg-saffron text-ink' : 'border-2 border-neutral-300 text-neutral-400'}`} aria-hidden>
+                <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-full text-sm ${t.done ? 'bg-ink text-paper' : 'border-2 border-neutral-300 text-neutral-400'}`} aria-hidden>
                   {t.done ? '✓' : i + 1}
                 </span>
-                {i < o.timeline.length - 1 && <span className={`ml-2 hidden h-0.5 flex-1 sm:block ${o.timeline[i + 1].done ? 'bg-saffron' : 'bg-neutral-200'}`} aria-hidden />}
+                {i < o.timeline.length - 1 && <span className={`ml-2 hidden h-0.5 flex-1 sm:block ${o.timeline[i + 1].done ? 'bg-ink' : 'bg-neutral-200'}`} aria-hidden />}
               </div>
               <div>
                 <p className={`text-sm font-medium sm:mt-3 ${t.done ? '' : 'text-neutral-500'}`}>{t.label}</p>
@@ -91,7 +91,7 @@ export function Order() {
       )}
 
       <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-3">
-        <div className="rounded-2xl border border-neutral-200 p-5 text-sm">
+        <div className="rounded-[20px] border border-neutral-200 p-5 text-sm">
           <p className="text-neutral-500">Delivering to</p>
           <p className="mt-1 font-medium">{a.full_name}</p>
           <p className="text-neutral-600">
@@ -99,12 +99,12 @@ export function Order() {
             {a.line2 ? `, ${a.line2}` : ''}, {a.city}, {a.state} {a.pincode}
           </p>
         </div>
-        <div className="rounded-2xl border border-neutral-200 p-5 text-sm">
+        <div className="rounded-[20px] border border-neutral-200 p-5 text-sm">
           <p className="text-neutral-500">Courier</p>
           <p className="mt-1 font-medium">{o.courier}</p>
           <p className="text-neutral-600">Tracking {o.trackingNumber}</p>
         </div>
-        <div className="rounded-2xl border border-neutral-200 p-5 text-sm">
+        <div className="rounded-[20px] border border-neutral-200 p-5 text-sm">
           <p className="text-neutral-500">Payment</p>
           <p className="mt-1 font-medium">{PAYMENT_METHODS[o.paymentMethod]}</p>
           <p className="text-neutral-600">{o.paymentStatus === 'cod_pending' ? `Pay ${formatINR(o.total)} on delivery` : o.paymentStatus === 'paid' ? 'Paid' : o.paymentStatus}</p>
@@ -112,13 +112,13 @@ export function Order() {
       </div>
 
       <section className="mt-10" aria-labelledby="oi-h">
-        <h3 id="oi-h" className="text-lg font-medium">
+        <h3 id="oi-h" className="text-xl font-bold">
           Items
         </h3>
         <ul className="mt-4 divide-y divide-neutral-200 border-y border-neutral-200">
           {o.items.map((i) => (
             <li key={i.id} className="flex gap-4 py-4">
-              <img src={sized(i.image, 160)} alt="" className="h-24 w-20 rounded-lg bg-mist object-cover" />
+              <img src={sized(i.image, 160)} alt="" className="h-24 w-24 rounded-xl bg-mist object-cover" />
               <div className="flex-1 text-sm">
                 <Link to={`/p/${i.slug}`} className="font-medium hover:underline">
                   {i.name}
@@ -155,7 +155,7 @@ export function Order() {
 
       {o.refunds.length > 0 && (
         <section className="mt-10" aria-labelledby="rf-h">
-          <h3 id="rf-h" className="text-lg font-medium">Refunds</h3>
+          <h3 id="rf-h" className="text-xl font-bold">Refunds</h3>
           <ul className="mt-3 space-y-2 text-sm">
             {o.refunds.map((r) => (
               <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-mist px-4 py-3">

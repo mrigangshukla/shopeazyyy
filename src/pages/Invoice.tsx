@@ -39,10 +39,10 @@ export function Invoice() {
         <button onClick={() => window.print()} className="rounded-full bg-ink px-5 py-2 text-sm font-medium text-paper hover:bg-charcoal">Download PDF</button>
       </div>
 
-      <article className="rounded-2xl border border-neutral-200 p-8 text-sm print:rounded-none print:border-0 print:p-0">
+      <article className="rounded-[20px] border border-neutral-200 p-8 text-sm print:rounded-none print:border-0 print:p-0">
         <header className="flex flex-wrap items-start justify-between gap-6 border-b border-neutral-200 pb-6">
           <div>
-            <p className="font-display text-3xl">ShopEazyyy</p>
+            <p className="heavy text-2xl">ShopEazyyy</p>
             <p className="mt-1 text-neutral-500">Marketplace of independent Indian shops</p>
           </div>
           <div className="text-right">

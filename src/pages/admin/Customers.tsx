@@ -22,7 +22,7 @@ export function Customers() {
     <Card title="Customers" action={
       <form onSubmit={(e) => { e.preventDefault(); setQ(text.trim()) }} className="flex gap-2">
         <label htmlFor="cq" className="sr-only">Search customers</label>
-        <input id="cq" value={text} onChange={(e) => setText(e.target.value)} placeholder="Username, name or ID" className="rounded-lg border border-neutral-300 px-2 py-1 text-sm" />
+        <input id="cq" value={text} onChange={(e) => setText(e.target.value)} placeholder="Username, name or ID" className="rounded-xl border border-neutral-300 px-2 py-1 text-sm" />
         <button className={btn}>Search</button>
       </form>
     }>
@@ -31,16 +31,16 @@ export function Customers() {
         {data?.customers.map((u) => (
           <li key={u.id}>
             <Link to={`/admin/customers/${u.id}`} className="flex flex-wrap items-center gap-3 py-3 text-sm hover:bg-neutral-50">
-              <span className="w-14 text-neutral-500">{u.id}</span>
-              <span className="min-w-0 flex-1"><strong className="font-medium">{u.username}</strong> {u.name && <span className="text-neutral-600">· {u.name}</span>}<br /><span className="text-xs text-neutral-500">{u.email}</span></span>
+              <span className="w-14 text-neutral-600">{u.id}</span>
+              <span className="min-w-0 flex-1"><strong className="font-medium">{u.username}</strong> {u.name && <span className="text-neutral-600">· {u.name}</span>}<br /><span className="text-xs text-neutral-600">{u.email}</span></span>
               {u.is_demo && <Chip tone="dark">demo</Chip>}
               <span className="w-20 text-neutral-600">{u.orders} orders</span>
-              <span className="w-36 text-right text-xs text-neutral-500">last chat {when(u.last_chat)}</span>
+              <span className="w-36 text-right text-xs text-neutral-600">last chat {when(u.last_chat)}</span>
             </Link>
           </li>
         ))}
       </ul>
-      {data && !data.customers.length && <p className="py-4 text-sm text-neutral-500">No one matches.</p>}
+      {data && !data.customers.length && <p className="py-4 text-sm text-neutral-600">No one matches.</p>}
     </Card>
   )
 }
@@ -59,7 +59,7 @@ export function Customer() {
   const { data, error, refetch } = useApi<Detail>(`admin/customers/${id}`)
   const [note, setNote] = useState('')
   if (error) return <p className="text-red-700">{error.message}</p>
-  if (!data) return <p className="text-neutral-500">Loading…</p>
+  if (!data) return <p className="text-neutral-600">Loading…</p>
   const c = data.customer
   const p = data.persona?.data
 
@@ -77,7 +77,7 @@ export function Customer() {
   return (
     <div className="space-y-4">
       <Link to="/admin/customers" className="text-sm text-neutral-600 hover:text-ink">← Customers</Link>
-      <h1 className="font-serif text-2xl">{c.name ?? c.username} <span className="text-base text-neutral-500">{c.username} · {c.id} · {c.email}</span></h1>
+      <h1 className="text-2xl font-bold break-words">{c.name ?? c.username} <span className="text-base font-normal text-neutral-600">{c.username} · {c.id} · {c.email}</span></h1>
       <p className="text-sm text-neutral-600">
         {c.is_demo ? 'Shared demo account. ' : ''}Joined {when(c.created_at)} · wallet {formatINR(c.wallet_balance)} · Sylvie learning from chats: {c.persona_learning ? 'on' : 'off'}
       </p>
@@ -92,11 +92,11 @@ export function Customer() {
               <Fact k="Style" v={p.shopping.style_notes.join('; ')} />
               <Fact k="Budget" v={p.shopping.usual_budget ? formatINR(p.shopping.usual_budget) : ''} />
               <Fact k="Talks" v={`${p.communication.language}, ${p.communication.reply_length} replies, prefers ${p.communication.preferred_channel}`} />
-              <div className="flex gap-2"><dt className="w-24 shrink-0 text-neutral-500">Past issues</dt><dd>{p.support.past_issues.length ? <ul className="list-disc space-y-0.5 pl-4">{p.support.past_issues.map((x) => <li key={x}>{x}</li>)}</ul> : '—'}</dd></div>
+              <div className="flex gap-2"><dt className="w-24 shrink-0 text-neutral-600">Past issues</dt><dd>{p.support.past_issues.length ? <ul className="list-disc space-y-0.5 pl-4">{p.support.past_issues.map((x) => <li key={x}>{x}</li>)}</ul> : '—'}</dd></div>
               <Fact k="Mood" v={[p.support.satisfaction, ...p.support.frustration_flags].join('; ')} />
-              <p className="pt-1 text-xs text-neutral-500">Updated {when(data.persona?.updated_at)}</p>
+              <p className="pt-1 text-xs text-neutral-600">Updated {when(data.persona?.updated_at)}</p>
             </dl>
-          ) : <p className="text-sm text-neutral-500">Nothing yet.</p>}
+          ) : <p className="text-sm text-neutral-600">Nothing yet.</p>}
         </Card>
         <Card title={`Orders (${data.orders.length})`}>
           {note && <p role="status" className="mb-2 text-sm text-emerald-800">{note}</p>}
@@ -110,21 +110,21 @@ export function Customer() {
               </li>
             ))}
           </ul>
-          {!data.orders.length && <p className="text-sm text-neutral-500">No orders.</p>}
+          {!data.orders.length && <p className="text-sm text-neutral-600">No orders.</p>}
         </Card>
         <Card title={`Tickets (${data.tickets.length})`}>
           <ul className="space-y-1 text-sm">
             {data.tickets.map((t) => <li key={t.id}><Link to={`/admin/tickets/${t.id}`} className="hover:underline">{t.id} {t.subject}</Link> <Chip>{t.status}</Chip></li>)}
           </ul>
-          {!data.tickets.length && <p className="text-sm text-neutral-500">None.</p>}
+          {!data.tickets.length && <p className="text-sm text-neutral-600">None.</p>}
         </Card>
         <Card title={`Chats (${data.conversations.length})`}>
           <ul className="space-y-2 text-sm">
             {data.conversations.map((v) => (
-              <li key={v.id}><Link to={`/admin/conversations/${v.id}`} className="hover:underline"><span className="text-xs text-neutral-500">{when(v.started_at)} · {v.channel}</span><br />{v.summary ?? 'No summary yet'}</Link></li>
+              <li key={v.id}><Link to={`/admin/conversations/${v.id}`} className="hover:underline"><span className="text-xs text-neutral-600">{when(v.started_at)} · {v.channel}</span><br />{v.summary ?? 'No summary yet'}</Link></li>
             ))}
           </ul>
-          {!data.conversations.length && <p className="text-sm text-neutral-500">None.</p>}
+          {!data.conversations.length && <p className="text-sm text-neutral-600">None.</p>}
         </Card>
       </div>
     </div>
@@ -132,5 +132,5 @@ export function Customer() {
 }
 
 function Fact({ k, v }: { k: string; v: string }) {
-  return <div className="flex gap-2"><dt className="w-24 shrink-0 text-neutral-500">{k}</dt><dd>{v || '—'}</dd></div>
+  return <div className="flex gap-2"><dt className="w-24 shrink-0 text-neutral-600">{k}</dt><dd>{v || '—'}</dd></div>
 }

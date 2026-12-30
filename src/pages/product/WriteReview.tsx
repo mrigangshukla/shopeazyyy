@@ -25,7 +25,7 @@ export function WriteReview({ p, onPosted }: { p: ProductDetail; onPosted: (r: R
   }
   if (!open) {
     return (
-      <button onClick={() => setOpen(true)} className="mt-6 rounded-full bg-ink px-5 py-2.5 text-sm font-medium text-paper">
+      <button onClick={() => setOpen(true)} className="mt-5 rounded-full bg-ink px-6 py-3 font-medium text-paper">
         Write a review
       </button>
     )
@@ -74,7 +74,7 @@ function ReviewForm({ p, onCancel, onPosted }: { p: ProductDetail; onCancel: () 
   }
 
   return (
-    <form onSubmit={submit} noValidate className="mt-6 max-w-2xl space-y-5 rounded-2xl border border-neutral-200 p-6">
+    <form onSubmit={submit} noValidate className="mt-6 max-w-2xl space-y-5 rounded-[20px] border border-neutral-200 p-6">
       <h3 className="text-lg font-medium">Your review</h3>
       <FormError message={formError} />
       <fieldset className="min-w-0">

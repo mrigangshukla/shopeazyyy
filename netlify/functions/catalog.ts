@@ -66,7 +66,7 @@ async function listing(search: URLSearchParams): Promise<ProductList> {
 
 async function home() {
   const sql = db()
-  const [cats, deals, arrivals, best, testimonials] = (await sql.transaction([
+  const [cats, deals, arrivals, best, testimonials, shops] = (await sql.transaction([
     sql.query(`SELECT c.id, c.name, c.returnable, count(p.id)::int AS count,
         (SELECT p2.image FROM products p2 WHERE p2.category_id = c.id AND p2.listed ORDER BY p2.sales_count DESC LIMIT 1) AS image
       FROM categories c LEFT JOIN products p ON p.category_id = c.id AND p.listed
@@ -82,7 +82,9 @@ async function home() {
       FROM reviews rv JOIN products p ON p.id = rv.product_id
       WHERE rv.rating = 5 AND rv.verified AND length(rv.body) > 55 AND p.listed
       ORDER BY md5(to_char(now() AT TIME ZONE 'Asia/Kolkata', 'YYYY-MM-DD') || rv.id) LIMIT 6`),
-  ])) as [Record<string, unknown>[], CardRow[], (CardRow & { rn: number })[], CardRow[], Record<string, unknown>[]]
+    // The store's own nine shops; visitors' shops aren't advertised on the home page.
+    sql`SELECT slug, name FROM sellers WHERE is_seed ORDER BY name`,
+  ])) as [Record<string, unknown>[], CardRow[], (CardRow & { rn: number })[], CardRow[], Record<string, unknown>[], { slug: string; name: string }[]]
 
   const newArrivals: Record<string, ReturnType<typeof toCard>[]> = {}
   for (const r of arrivals) (newArrivals[r.category_id] ??= []).push(toCard(r))
@@ -92,6 +94,7 @@ async function home() {
     dealsEndAt: nextMidnightIST().toISOString(),
     newArrivals,
     bestsellers: best.map(toCard),
+    shops,
     testimonials: testimonials.map((t) => ({ author: t.author_name, title: t.title, body: t.body, rating: t.rating, product: t.product, slug: t.slug, image: t.image })),
   }
 }
@@ -107,7 +110,7 @@ const REVIEW_SORT = { new: 'created_at DESC, id', high: 'rating DESC, created_at
 
 async function detail(slug: string, user: UserRow | null): Promise<ProductDetail> {
   const sql = db()
-  const [, rows, variants, breakdown, reviews, summary] = (await sql.transaction([
+  const [, rows, variants, breakdown, reviews, summary, similar] = (await sql.transaction([
     sql`SELECT release_expired_holds()`,
     sql.query(`WITH ${CARD_CTES} SELECT ${CARD_COLUMNS}, p.description, p.option_label, p.tags, p.images, c.name AS category_name, c.returnable,
         s.id AS seller_id, s.slug AS seller_slug, s.city AS seller_city, s.rating AS seller_rating, s.is_seed AS seller_is_seed
@@ -116,7 +119,11 @@ async function detail(slug: string, user: UserRow | null): Promise<ProductDetail
     sql`SELECT rv.rating, rv.fit, count(*)::int AS n FROM reviews rv JOIN products p ON p.id = rv.product_id WHERE p.slug = ${slug} GROUP BY rv.rating, rv.fit`,
     sql.query(`SELECT * FROM (SELECT rv.* FROM reviews rv JOIN products p ON p.id = rv.product_id WHERE p.slug = $1) t ORDER BY ${REVIEW_SORT.new} LIMIT 8`, [slug]),
     sql`SELECT s.summary, s.review_count FROM review_summaries s JOIN products p ON p.id = s.product_id WHERE p.slug = ${slug}`,
-  ])) as [unknown, Record<string, unknown>[], ProductDetail['variants'], { rating: number; fit: string | null; n: number }[], ReviewRow[], { summary: ReviewSummary; review_count: number }[]]
+    sql.query(`WITH ${CARD_CTES}, me AS (SELECT id AS me_id, category_id AS me_category, type AS me_type FROM products WHERE slug = $1)
+      SELECT ${CARD_COLUMNS} ${CARD_JOINS} JOIN me ON me.me_category = p.category_id
+      WHERE p.listed AND p.id <> me.me_id AND coalesce(v.stock, 0) > 0
+      ORDER BY (p.type = me.me_type) DESC, p.sales_count DESC, p.id LIMIT 4`, [slug]),
+  ])) as [unknown, Record<string, unknown>[], ProductDetail['variants'], { rating: number; fit: string | null; n: number }[], ReviewRow[], { summary: ReviewSummary; review_count: number }[], CardRow[]]
 
   const p = rows[0]
   if (!p) throw new HttpError(404, 'This product is not listed any more.')
@@ -135,6 +142,7 @@ async function detail(slug: string, user: UserRow | null): Promise<ProductDetail
     ratingBreakdown, fit, reviews: reviews.map(toReview),
     reviewSummary: summary[0] ? { ...summary[0].summary, count: summary[0].review_count } : null,
     sizeAdvice: user ? await sizeAdviceFor(sql, user.id, p.id as string) : null,
+    similar: similar.map(toCard),
   }
 }
 

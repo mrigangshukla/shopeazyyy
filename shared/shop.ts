@@ -28,6 +28,8 @@ export interface ProductDetail extends ProductCard {
   reviewSummary: (ReviewSummary & { count: number }) | null
   /** Signed-in customers only: which size to pick and why. */
   sizeAdvice: SizeAdvice | null
+  /** "You might also like": the same kind of thing first, then popular ones from the same category. */
+  similar: ProductCard[]
 }
 
 export interface Facets { colors: string[]; sizes: string[]; /** id is the shop's slug */ sellers: { id: string; name: string }[]; price: { min: number; max: number } }

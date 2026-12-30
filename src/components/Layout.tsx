@@ -8,6 +8,8 @@ import { ChatWidget } from '../chat/ChatWidget.tsx'
 import { CompareTray } from './CompareTray.tsx'
 import { Bell } from './Bell.tsx'
 import { CartDrawer } from './CartDrawer.tsx'
+import { Footer } from './Footer.tsx'
+import { TopBar } from './TopBar.tsx'
 
 const NAV = [
   { to: '/shop', label: 'Shop all' },
@@ -55,7 +57,7 @@ function SearchBox({ onDone, className = '', id }: { onDone?: () => void; classN
         value={q}
         onChange={(e) => setQ(e.target.value)}
         placeholder={ai ? 'e.g. running shoes under ₹3,000' : 'Search kurtas, earbuds, books…'}
-        className={`w-full rounded-full border bg-mist py-2 pl-9 text-sm ${ai ? 'pr-28' : 'pr-20'} outline-none focus:bg-paper ${ai ? 'border-saffron focus:border-saffron-dark' : 'border-neutral-300 focus:border-ink'}`}
+        className={`w-full rounded-full border bg-mist py-2.5 pl-9 text-sm ${ai ? 'pr-28' : 'pr-20'} outline-none focus:bg-paper ${ai ? 'border-saffron focus:border-saffron-dark' : 'border-transparent focus:border-ink'}`}
       />
       {ai && <PhotoButton onPhoto={searchPhoto} onError={setPhotoError} className="absolute right-[4.6rem] top-1/2 h-7 w-7 -translate-y-1/2 text-neutral-600 hover:bg-neutral-200" />}
       {photoError && <p role="alert" className="absolute left-3 top-full mt-1 rounded bg-paper px-2 py-1 text-xs text-red-700 shadow">{photoError}</p>}
@@ -95,19 +97,27 @@ export function Layout() {
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-ink focus:px-3 focus:py-2 focus:text-paper">
         Skip to content
       </a>
+      <TopBar />
       <header className="sticky top-0 z-40 border-b print:hidden border-neutral-200 bg-paper/90 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
-          <Link to="/" className="font-display text-2xl tracking-tight">
-            ShopEazyyy
-          </Link>
-          <nav className="hidden items-center gap-6 text-sm lg:flex" aria-label="Main">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-4 lg:h-20 sm:px-6">
+          <div className="flex items-center gap-1">
+            <button className="-ml-2 p-2 lg:hidden" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label="Menu">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
+                {open ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
+              </svg>
+            </button>
+            <Link to="/" className="heavy text-lg sm:text-2xl">
+              ShopEazyyy
+            </Link>
+          </div>
+          <nav className="ml-6 hidden shrink-0 items-center gap-5 text-[15px] lg:flex" aria-label="Main">
             {NAV.map((n) => (
               <NavLink key={n.to} to={n.to} end className={({ isActive }) => (isActive ? 'font-medium text-ink' : 'text-neutral-600 hover:text-ink')}>
                 {n.label}
               </NavLink>
             ))}
           </nav>
-          <SearchBox id="site-search" className="mx-4 hidden max-w-sm flex-1 md:block" />
+          <SearchBox id="site-search" className="mx-4 hidden max-w-md flex-1 md:block" />
           <div className="flex items-center gap-1 text-sm sm:gap-2">
             {user && (
               <Link to="/orders" className="hidden px-2 text-neutral-700 hover:text-ink sm:inline">
@@ -142,11 +152,6 @@ export function Layout() {
                 </Link>
               </>
             )}
-            <button className="p-2 lg:hidden" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label="Menu">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
-                {open ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
-              </svg>
-            </button>
           </div>
         </div>
         {open && (
@@ -173,28 +178,7 @@ export function Layout() {
         <CompareTray />
       </div>
 
-      <footer className="bg-ink text-neutral-400 print:hidden">
-        {/* pb-24 on phones: room for the floating "Ask Sylvie" button, so it doesn't cover the links. */}
-        <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 pt-10 pb-24 text-sm sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-10">
-          <p>
-            <span className="font-display text-lg text-paper">ShopEazyyy</span> · A portfolio demo. All products, people and orders are fake.
-          </p>
-          <nav className="flex flex-wrap gap-x-6 gap-y-1 [&>a]:py-2" aria-label="Footer">
-            <Link to="/help" className="hover:text-paper">
-              Help Center
-            </Link>
-            <Link to="/sell" className="hover:text-paper">
-              Sell on ShopEazyyy
-            </Link>
-            <Link to="/privacy" className="hover:text-paper">
-              Privacy
-            </Link>
-            <a href="https://github.com/mrigangshukla/shopeazyyy" className="hover:text-paper">
-              Source code
-            </a>
-          </nav>
-        </div>
-      </footer>
+      <Footer />
     </div>
   )
 }

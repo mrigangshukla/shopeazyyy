@@ -23,7 +23,7 @@ const PHASE_TEXT: Record<Phase, string> = {
 function Unsupported({ onBack }: { onBack: () => void }) {
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-3 px-8 text-center">
-      <p className="font-display text-2xl">Calls need Chrome or Edge</p>
+      <p className="text-2xl font-bold">Calls need Chrome or Edge</p>
       <p className="text-sm text-neutral-600">This browser can't turn speech into text. Open ShopEazyyy in Chrome or Edge to talk to Sylvie, or keep chatting here.</p>
       <button onClick={onBack} className="mt-2 rounded-full bg-ink px-5 py-2 text-sm font-medium text-paper hover:bg-charcoal">Back to chat</button>
     </div>
@@ -35,7 +35,7 @@ function Avatar({ phase, small = false }: { phase: Phase; small?: boolean }) {
   return (
     <span className={`relative grid shrink-0 place-items-center ${small ? 'h-16 w-16' : 'h-28 w-28'}`}>
       {ring && <span className={`absolute inset-0 rounded-full ${ring}`} aria-hidden />}
-      <span className={`relative grid place-items-center rounded-full bg-saffron font-display text-ink ${small ? 'h-14 w-14 text-3xl' : 'h-24 w-24 text-5xl'}`} aria-hidden>S</span>
+      <span className={`relative grid place-items-center rounded-full bg-saffron font-bold text-ink ${small ? 'h-14 w-14 text-3xl' : 'h-24 w-24 text-5xl'}`} aria-hidden>S</span>
     </span>
   )
 }
@@ -89,7 +89,7 @@ export function CallView({ onClose }: { onClose: () => void }) {
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-4 px-8 text-center">
         <Avatar phase="starting" />
-        <p className="font-display text-2xl">Talk to Sylvie</p>
+        <p className="text-2xl font-bold">Talk to Sylvie</p>
         <p className="text-sm text-neutral-600">
           Your browser turns your voice into text: Chrome and Edge send the audio to Google or Microsoft to do this. Sylvie then answers out loud. Speak in English; Hinglish words are fine.{' '}
           <Link to="/privacy" className="underline">Privacy</Link>

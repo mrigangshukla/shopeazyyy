@@ -18,7 +18,15 @@ test.describe('signed in', () => {
 
     const cart = page.getByRole('dialog', { name: 'Your cart' })
     await expect(cart.getByText(product.name)).toBeVisible()
-    await cart.getByRole('button', { name: 'Checkout' }).click()
+    // through the full cart page, which can change the quantity too
+    await cart.getByRole('link', { name: 'View full cart' }).click()
+    await expect(page.getByRole('heading', { level: 1, name: 'Your cart' })).toBeVisible()
+    const items = page.getByRole('region', { name: 'Items' })
+    await items.getByRole('button', { name: `One more ${product.name}` }).click()
+    await expect(items.getByRole('group', { name: `Quantity of ${product.name}` })).toContainText('2')
+    await items.getByRole('button', { name: `One fewer ${product.name}` }).click()
+    await expect(items.getByRole('group', { name: `Quantity of ${product.name}` })).toContainText('1')
+    await page.getByRole('link', { name: 'Go to checkout' }).click()
 
     await expect(page.getByRole('heading', { name: 'Checkout' })).toBeVisible()
     await expect(page.getByRole('radiogroup', { name: 'Delivery address' }).getByText('12 Test Lane')).toBeVisible()
@@ -74,6 +82,31 @@ test.describe('signed in', () => {
     await expect(chat.getByText('You can return most items within 7 days. The courier picks them up.')).toBeVisible()
     await chat.getByRole('link', { name: 'Returns' }).click()
     await expect(page).toHaveURL(/\/help\/returns$/)
+  })
+
+  test('a message sent before the saved chat has loaded stays on screen', async ({ page }) => {
+    let release = () => {}
+    const held = new Promise<void>((r) => { release = r })
+    await page.route(/\/api\/chat(\?|$)/, async (route) => {
+      if (route.request().method() === 'POST') {
+        const events = [{ type: 'start', conversationId: 'CVE2E' }, { type: 'text', delta: 'Happy to help.' }, { type: 'done', provider: 'test', model: 'canned' }]
+        return route.fulfill({ status: 200, contentType: 'application/x-ndjson', body: events.map((e) => JSON.stringify(e)).join('\n') + '\n' })
+      }
+      await held
+      await route.continue()
+    })
+    await page.goto('/')
+    await page.getByRole('button', { name: 'Ask Sylvie', exact: true }).last().click()
+    const chat = page.getByRole('dialog', { name: 'Chat with Sylvie' })
+    await chat.getByRole('textbox').fill('Hello there')
+    await chat.getByRole('button', { name: 'Send' }).click()
+    await expect(chat.getByText('Happy to help.')).toBeVisible()
+    const loaded = page.waitForResponse((r) => /\/api\/chat(\?|$)/.test(r.url()) && r.request().method() === 'GET')
+    release()
+    await (await loaded).finished()
+    await page.waitForTimeout(300)
+    await expect(chat.getByText('Hello there')).toBeVisible()
+    await expect(chat.getByText('Happy to help.')).toBeVisible()
   })
 })
 

@@ -2,7 +2,8 @@
 // chat after a reload. The browser remembers which conversation it's in (plus, for guests, the
 // token that proves it's theirs) in localStorage; signing out forgets it.
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import type { Channel, ChatEvent, ChatHistory } from '../../shared/chat.ts'
+import type { Channel, ChatEvent, ChatHistory, ChatMessage, LiveUpdate } from '../../shared/chat.ts'
+import { LIVE_POLL_MS, type LiveState } from '../../shared/live.ts'
 import { DEFAULT_PHOTO_ASK } from '../../shared/photo.ts'
 import { useAuth } from '../auth/context.ts'
 import { useCart } from '../cart/context.ts'
@@ -43,13 +44,30 @@ export function ChatProvider({ children }: { children: ReactNode }) {
   const [draft, setDraft] = useState('')
   const [composed, setComposed] = useState(0)
   const [restoring, setRestoring] = useState(false)
+  const [live, setLive] = useState<LiveState>('sylvie')
   const conv = useRef<Saved>({ userId: null, id: null })
+  /** The newest stored message this tab has shown, for the live poll's `after`. */
+  const lastId = useRef(0)
+  /** Something was sent (or a new chat started) since the saved chat began loading. */
+  const touched = useRef(false)
   const userId = user?.id ?? null
+
+  /** Adds stored messages (live updates) that aren't on screen yet. */
+  const addStored = useCallback((ms: ChatMessage[]) => {
+    if (!ms.length) return
+    lastId.current = Math.max(lastId.current, ...ms.map((m) => m.id))
+    setBubbles((bs) => {
+      const shown = new Set(bs.map((b) => b.id).filter(Boolean))
+      const fresh = ms.filter((m) => !shown.has(m.id)).map((m): Bubble => ({ key: nextKey(), id: m.id, role: m.role, text: m.content }))
+      return fresh.length ? [...bs, ...fresh] : bs
+    })
+  }, [])
 
   // Restore the conversation once we know who is signed in (and again when that changes).
   useEffect(() => {
     if (authLoading) return
     let cancelled = false
+    touched.current = false
     // State is set from a microtask, not synchronously inside the effect.
     const later = (fn: () => void) => queueMicrotask(() => { if (!cancelled) fn() })
     let saved = load()
@@ -71,15 +89,19 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     fetch(`/api/chat?${params}`, { credentials: 'same-origin' })
       .then((r) => (r.ok ? (r.json() as Promise<ChatHistory>) : null))
       .then((h) => {
-        if (cancelled || !h) return
+        // Too late to show the saved chat: it would wipe what they just wrote. It's all there on the next visit.
+        if (cancelled || !h || touched.current) return
         if (!h.conversationId) {
           conv.current = { userId, id: null }
           setBubbles([])
+          setLive('sylvie')
           return
         }
         conv.current = { userId: userId ?? conv.current.userId, id: h.conversationId, token: conv.current.token }
         save(conv.current)
-        const restored: Bubble[] = h.messages.map((m) => ({ key: nextKey(), role: m.role, text: m.content }))
+        const restored: Bubble[] = h.messages.map((m) => ({ key: nextKey(), id: m.id, role: m.role, text: m.content }))
+        lastId.current = Math.max(0, ...h.messages.map((m) => m.id))
+        setLive(h.live)
         // A proposal still waiting for a yes gets its buttons back on the last reply.
         const last = [...restored].reverse().find((b) => b.role === 'sylvie')
         if (h.pendingAction && last) last.reply = { ...emptyReply(), text: last.text, status: null, done: true, action: h.pendingAction }
@@ -97,9 +119,11 @@ export function ChatProvider({ children }: { children: ReactNode }) {
       return
     }
     if (!opts.quiet) setOpen(true)
+    touched.current = true
     setBusy(true)
     setDraft('')
     const sylvieKey = nextKey()
+    let toTeam = false
     let reply: Reply = opts.photo ? { ...emptyReply(), status: 'Looking at your photo…' } : emptyReply()
     setBubbles((bs) => [...bs, { key: nextKey(), role: 'customer', text, photo: opts.photo }, { key: sylvieKey, role: 'sylvie', text: '', reply }])
     const fail = (message: string) => {
@@ -129,10 +153,20 @@ export function ChatProvider({ children }: { children: ReactNode }) {
           save(conv.current)
           return
         }
+        if (e.type === 'live') {
+          setLive(e.state)
+          // A team member has the chat: no reply from Sylvie is coming, so drop her empty bubble.
+          if (e.state === 'human') {
+            toTeam = true
+            setBubbles((bs) => bs.filter((b) => b.key !== sylvieKey))
+          }
+          opts.onEvent?.(e)
+          return
+        }
         update(applyEvent(reply, e))
         opts.onEvent?.(e)
       })
-      if (!reply.done) {
+      if (!reply.done && !toTeam) {
         if (reply.text) {
           update({ ...reply, status: null, done: true })
           opts.onEvent?.({ type: 'done', provider: null, model: null })
@@ -149,6 +183,51 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     }
   }, [busy, userId, refreshCart])
 
+  const requestHuman = useCallback(async () => {
+    const id = conv.current.id
+    if (!id || busy) return
+    try {
+      const res = await fetch('/api/chat/human', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ conversationId: id, token: conv.current.token }),
+      })
+      if (!res.ok) return
+      const r = (await res.json()) as { live: LiveState; message: ChatMessage }
+      setLive(r.live)
+      addStored([r.message])
+    } catch {
+      // offline: the button stays, they can try again
+    }
+  }, [busy, addStored])
+
+  // While a person is asked for or in the chat, and the panel is open, check for their messages.
+  useEffect(() => {
+    if (!open || live === 'sylvie') return
+    let stopped = false
+    const poll = async () => {
+      const id = conv.current.id
+      if (!id) return
+      const params = new URLSearchParams({ conversationId: id, after: String(lastId.current) })
+      if (conv.current.token) params.set('token', conv.current.token)
+      try {
+        const res = await fetch(`/api/chat/live?${params}`, { credentials: 'same-origin' })
+        if (!res.ok || stopped) return
+        const u = (await res.json()) as LiveUpdate
+        addStored(u.messages)
+        setLive(u.live)
+      } catch {
+        // try again next time
+      }
+    }
+    const t = setInterval(() => void poll(), LIVE_POLL_MS)
+    return () => {
+      stopped = true
+      clearInterval(t)
+    }
+  }, [open, live, addStored])
+
   const compose = useCallback((text: string) => {
     setDraft(text)
     setOpen(true)
@@ -157,15 +236,18 @@ export function ChatProvider({ children }: { children: ReactNode }) {
 
   const newChat = useCallback(() => {
     if (busy) return
+    touched.current = true
     conv.current = { userId, id: null }
     save(conv.current)
+    lastId.current = 0
     setBubbles([])
     setDraft('')
+    setLive('sylvie')
   }, [busy, userId])
 
   const value = useMemo<ChatState>(
-    () => ({ open, setOpen, bubbles, busy, draft, setDraft, send, compose, composed, newChat, restoring }),
-    [open, bubbles, busy, draft, send, compose, composed, newChat, restoring],
+    () => ({ open, setOpen, bubbles, busy, draft, setDraft, send, compose, composed, newChat, restoring, live, requestHuman }),
+    [open, bubbles, busy, draft, send, compose, composed, newChat, restoring, live, requestHuman],
   )
   return <ChatContext.Provider value={value}>{children}</ChatContext.Provider>
 }

@@ -104,8 +104,8 @@ function Form({ listing }: { listing?: Loaded }) {
       <Link to="/sell" className="text-sm text-neutral-600 underline underline-offset-4 hover:text-ink">
         ← Seller dashboard
       </Link>
-      <h1 className="mt-4 font-display text-4xl font-light">{listing ? 'Edit listing' : 'New listing'}</h1>
-      {listing?.hidden && <p className="mt-4 rounded-lg bg-red-50 p-4 text-sm text-red-700">The store took this listing down. You can still edit it, but it won't be shown.</p>}
+      <h1 className="mt-4 page-title">{listing ? 'Edit listing' : 'New listing'}</h1>
+      {listing?.hidden && <p className="mt-4 rounded-xl bg-red-50 p-4 text-sm text-red-700">The store took this listing down. You can still edit it, but it won't be shown.</p>}
       {!listing && <p className="mt-2 text-neutral-600">It goes on sale as soon as you save it.</p>}
 
       <form onSubmit={submit} noValidate className="mt-8 space-y-8">
@@ -120,7 +120,7 @@ function Form({ listing }: { listing?: Loaded }) {
               <label htmlFor="l-cat" className="block text-sm font-medium">
                 Category
               </label>
-              <select id="l-cat" value={f.categoryId} onChange={set('categoryId')} aria-invalid={errors.categoryId ? true : undefined} className={`mt-1.5 w-full rounded-lg border bg-paper px-3 py-2.5 text-[15px] ${errors.categoryId ? 'border-red-500' : 'border-neutral-300'}`}>
+              <select id="l-cat" value={f.categoryId} onChange={set('categoryId')} aria-invalid={errors.categoryId ? true : undefined} className={`mt-1.5 w-full rounded-full border bg-paper px-4 py-2.5 text-[15px] ${errors.categoryId ? 'border-red-500' : 'border-neutral-300'}`}>
                 <option value="">Choose…</option>
                 {STORE_CATEGORIES.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -137,7 +137,7 @@ function Form({ listing }: { listing?: Loaded }) {
             <label htmlFor="l-desc" className="block text-sm font-medium">
               Description
             </label>
-            <textarea id="l-desc" rows={5} maxLength={2000} value={f.description} onChange={set('description')} aria-invalid={errors.description ? true : undefined} className={`mt-1.5 w-full rounded-lg border bg-paper px-3.5 py-2.5 text-[15px] ${errors.description ? 'border-red-500' : 'border-neutral-300'}`} />
+            <textarea id="l-desc" rows={5} maxLength={2000} value={f.description} onChange={set('description')} aria-invalid={errors.description ? true : undefined} className={`mt-1.5 w-full rounded-xl border bg-paper px-3.5 py-2.5 text-[15px] ${errors.description ? 'border-red-500' : 'border-neutral-300'}`} />
             {errors.description && <p className="mt-1.5 text-sm text-red-600">{errors.description}</p>}
           </div>
           <Field label="Search words (optional)" value={f.tags} onChange={set('tags')} error={errors.tags} hint="Separate with commas, e.g. cotton, festive, summer" />
@@ -189,7 +189,7 @@ function Form({ listing }: { listing?: Loaded }) {
                         value={v[k]}
                         onChange={(e) => setVariant(v.key, { [k]: k === 'stock' ? e.target.value.replace(/\D/g, '') : k === 'priceDelta' ? e.target.value.replace(/[^\d-]/g, '') : e.target.value })}
                         aria-invalid={err(k) ? true : undefined}
-                        className={`w-full rounded-lg border px-2.5 py-2 ${err(k) ? 'border-red-500' : 'border-neutral-300'}`}
+                        className={`w-full rounded-xl border px-2.5 py-2 ${err(k) ? 'border-red-500' : 'border-neutral-300'}`}
                       />
                       {err(k) && <span className="mt-1 block text-xs text-red-600">{err(k)}</span>}
                     </td>
@@ -226,7 +226,7 @@ function Form({ listing }: { listing?: Loaded }) {
           <Button type="submit" loading={busy} disabled={uploading}>
             {uploading ? 'Waiting for photos…' : listing ? 'Save changes' : 'Publish listing'}
           </Button>
-          <Link to="/sell" className="rounded-lg px-5 py-2.5 text-[15px] underline">
+          <Link to="/sell" className="rounded-full px-5 py-2.5 text-[15px] underline">
             Cancel
           </Link>
         </div>
@@ -237,8 +237,8 @@ function Form({ listing }: { listing?: Loaded }) {
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <fieldset className="min-w-0 space-y-5 rounded-2xl border border-neutral-200 p-6">
-      <legend className="px-2 text-lg font-medium">{title}</legend>
+    <fieldset className="min-w-0 space-y-5 rounded-[20px] border border-neutral-200 p-6">
+      <legend className="px-2 text-xl font-bold">{title}</legend>
       {children}
     </fieldset>
   )

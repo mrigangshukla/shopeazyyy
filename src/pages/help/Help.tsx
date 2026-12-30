@@ -17,8 +17,8 @@ const bySlug = new Map(HELP_ARTICLES.map((a) => [a.slug, a]))
 
 function ArticleLink({ a }: { a: HelpArticle }) {
   return (
-    <Link to={`/help/${a.slug}`} className="block rounded-xl border border-neutral-200 p-4 hover:border-ink">
-      <span className="block font-medium">{a.title}</span>
+    <Link to={`/help/${a.slug}`} className="block rounded-[20px] border border-neutral-200 p-4 hover:border-ink">
+      <span className="block font-bold">{a.title}</span>
       <span className="mt-0.5 block text-sm text-neutral-600">{a.summary}</span>
     </Link>
   )
@@ -34,7 +34,7 @@ export function Help() {
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-8 sm:py-12">
-      <h1 className="font-display text-3xl sm:text-5xl">Help Center</h1>
+      <h1 className="page-title">Help Center</h1>
       <p className="mt-2 text-neutral-600">Quick answers about orders, refunds, your account and more.</p>
       <div className="relative mt-6">
         <label htmlFor="help-search" className="sr-only">Search the Help Center</label>
@@ -50,7 +50,7 @@ export function Help() {
           {hits.length ? (
             <div className="grid gap-3">{hits.map((h) => <ArticleLink key={h.article.slug} a={h.article} />)}</div>
           ) : (
-            <div className="rounded-2xl bg-mist p-6">
+            <div className="rounded-[20px] bg-mist p-6">
               <p className="font-medium">No article matches that.</p>
               <p className="mt-1 text-sm text-neutral-600">Sylvie can probably help, and she'll pass it to our team if she can't.</p>
               <AskSylvie text={q} label="Ask Sylvie instead" />
@@ -61,7 +61,7 @@ export function Help() {
         <div className="mt-8 space-y-8">
           {[...GROUPS, ...(more.length ? [{ title: 'More', slugs: more.map((a) => a.slug) }] : [])].map((g) => (
             <section key={g.title}>
-              <h2 className="font-display text-2xl">{g.title}</h2>
+              <h2 className="text-2xl font-bold">{g.title}</h2>
               <div className="mt-3 grid gap-3 sm:grid-cols-2">
                 {g.slugs.map((s) => bySlug.get(s)).filter((a): a is HelpArticle => Boolean(a)).map((a) => <ArticleLink key={a.slug} a={a} />)}
               </div>
